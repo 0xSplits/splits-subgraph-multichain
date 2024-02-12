@@ -28,6 +28,7 @@ import {
   ContractEarningsWithdrawal,
   ContractEarningsInternalBalance,
 } from '../generated/schema'
+import { ERC20 } from '../generated/SplitMain/ERC20'
 
 export const PERCENTAGE_SCALE = BigInt.fromI64(1e6 as i64)
 export const ZERO = BigInt.fromI32(0)
@@ -861,6 +862,24 @@ export function saveToken(address: string): Token {
   let token = Token.load(address);
   if (!token) {
     token = new Token(address);
+
+    let erc20Contract = ERC20.bind(Address.fromString(address))
+    let symbolResult = erc20Contract.try_symbol()
+    if (symbolResult.reverted) {
+      log.warning('symbol reverted: %', [address])
+    } else {
+      let symbol = symbolResult.value
+      token.symbol = symbol
+    }
+
+    let decimalsResult = erc20Contract.try_decimals()
+    if (decimalsResult.reverted) {
+      log.warning('decimals reverted: %', [address])
+    } else {
+      let decimals = decimalsResult.value
+      token.decimals = decimals
+    }
+
     token.save();
   }
   return token;

@@ -35,6 +35,8 @@ type Token @entity(immutable: true) {
   id: ID! # ethereum address
   internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "token")
   withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "token")
+  symbol: String
+  decimals: Int
 }
 
 interface TokenBalance {

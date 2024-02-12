@@ -21,6 +21,8 @@ dataSources:
       abis:
         - name: SplitMain
           file: ./abis/SplitMain.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
           {{#ethereum}}
         - event: CreateSplit(indexed address)
