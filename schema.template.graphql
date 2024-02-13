@@ -134,7 +134,7 @@ type Split implements Account @entity {
   distributorFee: BigInt!
   # can't use derived relations inside mapping.ts
   # recipients: [Recipient!]! @derivedFrom(field: "split")
-  recipients: [Recipient!]!
+  recipients: [SplitRecipient!]! @derivedFrom(field: "split")
 
   liquidSplit: LiquidSplit @derivedFrom(field: "split")
 
@@ -143,7 +143,7 @@ type Split implements Account @entity {
   vestingModules: [VestingModule!] @derivedFrom(field: "splitBeneficiary")
 }
 
-type Recipient @entity {
+type SplitRecipient @entity {
   id: ID! # ${splitId}-${accountId}
   split: Split!
   account: Account!

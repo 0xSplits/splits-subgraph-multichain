@@ -1,7 +1,6 @@
 import { BigInt, Address, log } from '@graphprotocol/graph-ts'
 import {
   Split,
-  Recipient,
   Token,
   TokenInternalBalance,
   TokenWithdrawal,
@@ -360,11 +359,9 @@ export function distributeSplit(
     }
   }
 
-  let recipients = split.recipients
+  let recipients = split.recipients.load()
   for (let i: i32 = 0; i < recipients.length; i++) {
-    let recipientId = recipients[i]
-    // must exist
-    let recipient = Recipient.load(recipientId) as Recipient
+    let recipient = recipients[i]
     let ownership = recipient.ownership
     let recipientAmount = (amount * ownership) / PERCENTAGE_SCALE
     addInternalBalance(
