@@ -1,4 +1,4 @@
-import { BigInt, Bytes, ethereum, log } from '@graphprotocol/graph-ts'
+import { BigInt, Bytes, ethereum } from '@graphprotocol/graph-ts'
 import { CreatePassThroughWallet } from '../generated/PassThroughWalletFactory/PassThroughWalletFactory'
 import {
   ExecCalls,
@@ -9,9 +9,7 @@ import {
 } from '../generated/templates/PassThroughWallet/PassThroughWallet'
 import { PassThroughWallet as PassThroughWalletTemplate } from '../generated/templates'
 import {
-  User,
   PassThroughWallet,
-  Recipient,
   Swapper,
   CreatePassThroughWalletEvent,
   UpdatePassThroughAccountEvent,
@@ -24,12 +22,10 @@ import {
   OwnerSwapDiversifierFundsEvent,
   SwapDiversifierFundsBalance,
   ReceiveOwnerSwappedDiversifierFundsEvent,
-  TokenRelease,
 } from '../generated/schema'
 import {
   createJointId,
   createTransactionIfMissing,
-  createUserIfMissing,
   getAddressHexFromBytes32,
   getPassThroughWallet,
   getSplit,
@@ -42,6 +38,8 @@ import {
   WETH_WITHDRAWAL_EVENT_TOPIC,
   ZERO,
   ZERO_ADDRESS,
+  createAccount,
+  updateAccount,
 } from './helpers'
 
 const CREATE_PASS_THROUGH_WALLET_EVENT_PREFIX = 'cptwe'
@@ -57,40 +55,26 @@ export function handleCreatePassThroughWallet(
 ): void {
   let passThroughWalletId = event.params.passThroughWallet.toHexString()
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let passThroughWalletUser = User.load(passThroughWalletId)
-  if (passThroughWalletUser) {
-    log.warning(
-      'Trying to create a pass through wallet, but a user already exists: {}',
-      [passThroughWalletId],
-    )
-    return
-  }
-
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
+  createAccount(passThroughWalletId, 'passThroughWallet', blockNumber, timestamp)
   let passThroughWallet = new PassThroughWallet(passThroughWalletId)
+  passThroughWallet.account = passThroughWalletId
 
   let owner = event.params.params[0].toAddress().toHexString()
   let paused = event.params.params[1].toBoolean()
   let passThroughAccount = event.params.params[2].toAddress().toHexString()
 
-  createUserIfMissing(owner, blockNumber, timestamp)
-  createUserIfMissing(passThroughAccount, blockNumber, timestamp)
+  createAccount(owner, 'user', blockNumber, timestamp)
+  createAccount(passThroughAccount, 'user', blockNumber, timestamp)
 
-  passThroughWallet.type = 'passThroughWallet'
   passThroughWallet.owner = owner
   passThroughWallet.paused = paused
   passThroughWallet.passThroughAccount = passThroughAccount
-  passThroughWallet.createdBlock = blockNumber
-  passThroughWallet.latestBlock = blockNumber
-  passThroughWallet.latestActivity = timestamp
 
   passThroughWallet.save()
   PassThroughWalletTemplate.create(event.params.passThroughWallet)
@@ -115,8 +99,7 @@ export function handleCreatePassThroughWallet(
 export function handleSetPassThrough(event: SetPassThrough): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
-  if (!passThroughWallet) return
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -124,13 +107,10 @@ export function handleSetPassThrough(event: SetPassThrough): void {
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > passThroughWallet.latestBlock) {
-    passThroughWallet.latestBlock = event.block.number.toI32()
-    passThroughWallet.latestActivity = event.block.timestamp
-  }
+  updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   let newPassThrough = event.params.passThrough.toHexString()
-  createUserIfMissing(newPassThrough, blockNumber, timestamp)
+  createAccount(newPassThrough, 'user', blockNumber, timestamp)
 
   let oldPassThrough = passThroughWallet.passThroughAccount
   passThroughWallet.passThroughAccount = newPassThrough
@@ -143,17 +123,14 @@ export function handleSetPassThrough(event: SetPassThrough): void {
       DIVERSIFIER_FACTORY_ADDRESS.toLowerCase() &&
     oldPassThrough == ZERO_ADDRESS
   ) {
-    let split = getSplit(passThroughWallet.passThroughAccount)
-    if (!split) return
+    let split = getSplit(passThroughWallet.passThroughAccount) as Split
 
     split.parentEntityType = 'diversifier'
     split.save()
 
-    let recipients = split.recipients
+    let recipients = split.recipients.load()
     for (let i: i32 = 0; i < recipients.length; i++) {
-      let recipientId = recipients[i]
-      // must exist
-      let recipient = Recipient.load(recipientId) as Recipient
+      let recipient = recipients[i]
       let swapper = Swapper.load(recipient.account) // TODO: check for other account types?
       if (swapper) {
         swapper.parentEntityType = 'diversifier'
@@ -183,18 +160,15 @@ export function handleSetPassThrough(event: SetPassThrough): void {
 export function handleSetPaused(event: SetPaused): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
-  if (!passThroughWallet) return
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
 
-  // let timestamp = event.block.timestamp;
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp;
   // let txHash = event.transaction.hash.toHexString();
   // createTransactionIfMissing(txHash);
   // let logIdx = event.logIndex;
 
-  if (event.block.number.toI32() > passThroughWallet.latestBlock) {
-    passThroughWallet.latestBlock = event.block.number.toI32()
-    passThroughWallet.latestActivity = event.block.timestamp
-  }
+  updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   passThroughWallet.paused = event.params.paused
   passThroughWallet.save()
@@ -205,8 +179,7 @@ export function handleSetPaused(event: SetPaused): void {
 export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
-  if (!passThroughWallet) return
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -214,13 +187,10 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   // createTransactionIfMissing(txHash);
   // let logIdx = event.logIndex;
 
-  if (event.block.number.toI32() > passThroughWallet.latestBlock) {
-    passThroughWallet.latestBlock = event.block.number.toI32()
-    passThroughWallet.latestActivity = event.block.timestamp
-  }
+  updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   let newOwner = event.params.newOwner.toHexString()
-  createUserIfMissing(newOwner, blockNumber, timestamp)
+  createAccount(newOwner, 'user', blockNumber, timestamp)
   passThroughWallet.owner = newOwner
   passThroughWallet.save()
 
@@ -230,16 +200,12 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
 export function handleExecCalls(event: ExecCalls): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
-  if (!passThroughWallet) return
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  if (blockNumber > passThroughWallet.latestBlock) {
-    passThroughWallet.latestBlock = blockNumber
-    passThroughWallet.latestActivity = timestamp
-  }
+  updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   handleOwnerSwap(passThroughWallet, event)
 
@@ -249,18 +215,15 @@ export function handleExecCalls(event: ExecCalls): void {
 export function handlePassThrough(event: PassThrough): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
-  if (!passThroughWallet) return
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
 
+  let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > passThroughWallet.latestBlock) {
-    passThroughWallet.latestBlock = event.block.number.toI32()
-    passThroughWallet.latestActivity = event.block.timestamp
-  }
+  updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   let tokenIds = event.params.tokens
   let amounts = event.params.amounts
@@ -333,6 +296,7 @@ function handleOwnerSwap(
 
   let split = Split.load(passThroughWallet.passThroughAccount)
   if (!split) return
+  let splitRecipients = split.recipients.load()
 
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
@@ -341,9 +305,8 @@ function handleOwnerSwap(
 
   let ethTransfers: EthTransferData[] = []
   let swapperBeneficiaries: string[] = []
-  for (let i: i32 = 0; i < split.recipients.length; i++) {
-    let recipientId = split.recipients[i]
-    let recipient = Recipient.load(recipientId) as Recipient
+  for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+    let recipient = splitRecipients[recipientIndex]
     let swapper = Swapper.load(recipient.account)
     if (swapper) {
       swapperBeneficiaries.push(swapper.beneficiary)
@@ -351,13 +314,12 @@ function handleOwnerSwap(
   }
 
   let calls = event.params.calls
-  for (let i: i32 = 0; i < calls.length; i++) {
-    let toAddress = calls[i].to.toHexString()
-    let value = calls[i].value
+  for (let callIndex: i32 = 0; callIndex < calls.length; callIndex++) {
+    let toAddress = calls[callIndex].to.toHexString()
+    let value = calls[callIndex].value
 
-    for (let j: i32 = 0; j < split.recipients.length; j++) {
-      let recipientId = split.recipients[j]
-      let recipient = Recipient.load(recipientId) as Recipient
+    for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+      let recipient = splitRecipients[recipientIndex]
       let beneficiary = recipient.account
 
       let swapper = Swapper.load(recipient.account)
@@ -388,8 +350,8 @@ function handleOwnerSwap(
     let ethToWethAmount = ZERO
     let ethToWethToken = ''
 
-    for (let i: i32 = 0; i < receiptLogs.length; i++) {
-      let receiptLog = receiptLogs[i]
+    for (let logIndex: i32 = 0; logIndex < receiptLogs.length; logIndex++) {
+      let receiptLog = receiptLogs[logIndex]
       let topic0 = receiptLog.topics[0].toHexString()
 
       if (topic0 == TRANSFER_EVENT_TOPIC) {
@@ -408,9 +370,8 @@ function handleOwnerSwap(
           pendingInputToken = token
           pendingInputAmount = amount
 
-          for (let j: i32 = 0; j < split.recipients.length; j++) {
-            let recipientId = split.recipients[j]
-            let recipient = Recipient.load(recipientId) as Recipient
+          for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+            let recipient = splitRecipients[recipientIndex]
             let beneficiary = recipient.account
 
             let swapper = Swapper.load(recipient.account)
@@ -475,9 +436,8 @@ function handleOwnerSwap(
             pendingOutputBeneficiary = ''
           }
         } else {
-          for (let j: i32 = 0; j < split.recipients.length; j++) {
-            let recipientId = split.recipients[j]
-            let recipient = Recipient.load(recipientId) as Recipient
+          for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+            let recipient = splitRecipients[recipientIndex]
             let beneficiary = recipient.account
 
             let swapper = Swapper.load(recipient.account)
@@ -529,11 +489,11 @@ function handleOwnerSwap(
           // swap balance, and also remove from eth --> eth array.
 
           let beneficiary = ''
-          for (let j: i32 = ethTransfers.length - 1; j >= 0; j--) {
-            let ethTransferData = ethTransfers[j]
+          for (let transfersIndex: i32 = ethTransfers.length - 1; transfersIndex >= 0; transfersIndex--) {
+            let ethTransferData = ethTransfers[transfersIndex]
             if (ethTransferData.amount == amount) {
               beneficiary = ethTransferData.beneficiary
-              ethTransfers.splice(j, 1)
+              ethTransfers.splice(transfersIndex, 1)
               break
             }
           }
@@ -614,8 +574,8 @@ function handleOwnerSwap(
   }
 
   // Update swap balances for the eth --> eth transfers
-  for (let i: i32 = 0; i < ethTransfers.length; i++) {
-    let ethTransferData = ethTransfers[i]
+  for (let transfersIndex: i32 = 0; transfersIndex < ethTransfers.length; transfersIndex++) {
+    let ethTransferData = ethTransfers[transfersIndex]
     updateSwapBalance(
       passThroughWallet.id,
       ethTransferData.beneficiary,

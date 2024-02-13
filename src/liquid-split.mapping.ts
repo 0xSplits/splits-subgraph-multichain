@@ -1,4 +1,4 @@
-import { Address, BigInt, log, store } from '@graphprotocol/graph-ts'
+import { Address, BigInt, store } from '@graphprotocol/graph-ts'
 import {
   CreateLS1155Clone,
 } from '../generated/LiquidSplitFactory/LiquidSplitFactory'
@@ -18,7 +18,6 @@ import {
   LiquidSplit,
   Holder,
   Split,
-  User,
   CreateLiquidSplitEvent,
   LiquidSplitNFTTransferEvent,
   LiquidSplitNFTAddedEvent,
@@ -26,9 +25,9 @@ import {
 } from '../generated/schema'
 import {
   ADDED_PREFIX,
+  createAccount,
   createJointId,
   createTransactionIfMissing,
-  createUserIfMissing,
   getLiquidSplit,
   PERCENTAGE_SCALE,
   REMOVED_PREFIX,
@@ -89,8 +88,7 @@ export function handleCreateLiquidSplitClone(event: CreateLS1155Clone): void {
 export function handleTransferSingle1155(event: TransferSingle): void {
   let liquidSplitId = event.address.toHexString()
 
-  let liquidSplit = getLiquidSplit(liquidSplitId)
-  if (!liquidSplit) return
+  let liquidSplit = getLiquidSplit(liquidSplitId) as LiquidSplit
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -147,8 +145,7 @@ export function handleTransferSingle1155(event: TransferSingle): void {
 export function handleTransferBatch1155(event: TransferBatch): void {
   let liquidSplitId = event.address.toHexString()
 
-  let liquidSplit = getLiquidSplit(liquidSplitId)
-  if (!liquidSplit) return
+  let liquidSplit = getLiquidSplit(liquidSplitId) as LiquidSplit
 
   let fromAddressString = event.params.from.toHexString()
   let toAddressString = event.params.to.toHexString()
@@ -278,9 +275,6 @@ export function handleTransferChaos721(event: TransferChaos): void {
 export function handleTransfer721(event: Transfer): void {
   let liquidSplitId = event.address.toHexString()
 
-  let liquidSplit = getLiquidSplit(liquidSplitId)
-  if (!liquidSplit) return
-
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
@@ -316,23 +310,9 @@ function handleLiquidSplitCreation(
   let liquidSplitId = liquidSplitAddress.toHexString()
   createTransactionIfMissing(txHash)
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let liquidSplitUser = User.load(liquidSplitId)
-  if (liquidSplitUser) {
-    log.warning(
-      'Trying to create a liquid split, but a user already exists: {}',
-      [liquidSplitId],
-    )
-    return
-  }
-
+  createAccount(liquidSplitId, 'liquidSplit', blockNumber, timestamp)
   let liquidSplit = new LiquidSplit(liquidSplitId)
-  liquidSplit.type = 'liquidSplit'
-  liquidSplit.createdBlock = blockNumber
-  liquidSplit.latestBlock = blockNumber
-  liquidSplit.latestActivity = timestamp
+  liquidSplit.account = liquidSplitId
   liquidSplit.isFactoryGenerated = isFactoryGenerated
 
   // Fetch distributor fee and payout split
@@ -371,7 +351,7 @@ function getHolder(
   let holderId = createJointId([liquidSplitId, accountId])
   let holder = Holder.load(holderId)
   if (!holder) {
-    createUserIfMissing(accountId, blockNumber, timestamp)
+    createAccount(accountId, 'user', blockNumber, timestamp)
     holder = new Holder(holderId)
     holder.liquidSplit = liquidSplitId
     holder.account = accountId
