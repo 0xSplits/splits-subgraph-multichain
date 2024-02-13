@@ -107,6 +107,8 @@ dataSources:
       abis:
         - name: WaterfallModuleFactory
           file: ./abis/WaterfallModuleFactory.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: CreateWaterfallModule(indexed address,address,address,address[],uint256[])
           handler: handleCreateWaterfallModule
@@ -220,6 +222,8 @@ dataSources:
           file: ./abis/UniV3OracleFactory.json
         - name: UniV3Pool
           file: ./abis/UniV3Pool.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: CreateUniV3Oracle(indexed address,(address,bool,uint32,((address,address),(address,uint32))[]))
           handler: handleCreateUniV3Oracle
@@ -244,6 +248,8 @@ dataSources:
           file: ./abis/ChainlinkOracleFactory.json
         - name: ChainlinkOracle
           file: ./abis/ChainlinkOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: CreateChainlinkOracle(indexed address,(address,bool,((address,address),(bytes,bool))[]))
           handler: handleCreateChainlinkOracle
@@ -264,6 +270,8 @@ dataSources:
       abis:
         - name: SwapperFactory
           file: ./abis/SwapperFactory.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: CreateSwapper(indexed address,(address,bool,address,address,address,uint32,((address,address),uint32)[]))
           handler: handleCreateSwapper
@@ -324,6 +332,8 @@ templates:
       abis:
         - name: VestingModule
           file: ./abis/VestingModule.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: CreateVestingStream(indexed uint256,indexed address,uint256)
           handler: handleCreateVestingStream
@@ -344,6 +354,8 @@ templates:
       abis:
         - name: WaterfallModule
           file: ./abis/WaterfallModule.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: WaterfallFunds(address[],uint256[],uint256)
           handler: handleWaterfallFunds
@@ -390,6 +402,8 @@ templates:
           file: ./abis/UniV3Oracle.json
         - name: UniV3Pool
           file: ./abis/UniV3Pool.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: SetDefaultPeriod(uint32)
           handler: handleSetDefaultPeriod
@@ -415,6 +429,8 @@ templates:
       abis:
         - name: ChainlinkOracle
           file: ./abis/ChainlinkOracle.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: SetPairDetails(((address,address),(bytes,bool))[])
           handler: handleSetPairDetails
@@ -438,6 +454,8 @@ templates:
       abis:
         - name: Swapper
           file: ./abis/Swapper.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: SetBeneficiary(address)
           handler: handleSetBeneficiary
@@ -474,6 +492,8 @@ templates:
       abis:
         - name: PassThroughWallet
           file: ./abis/PassThroughWallet.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: SetPassThrough(address)
           handler: handleSetPassThrough
