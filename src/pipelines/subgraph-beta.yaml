@@ -4,11 +4,11 @@ sources:
       name: chainlink_feed
     referenceName: chainlink_feed
     deployments:
-      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
-      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
-      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
-      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
-      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr # base v0.0.2
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu # zora v0.0.2
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF # mainnet v0.0.1
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h # polygon v0.0.1
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2 # optimism v0.0.1
   - type: subgraphEntity
     entity:
       name: chainlink_oracle
