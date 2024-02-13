@@ -1,0 +1,1259 @@
+sources:
+  - type: subgraphEntity
+    entity:
+      name: chainlink_feed
+    referenceName: chainlink_feed
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: chainlink_oracle
+    referenceName: chainlink_oracle
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: chainlink_pair_detail
+    referenceName: chainlink_pair_detail
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: contract_earnings
+    referenceName: contract_earnings
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: contract_earnings_internal_balance
+    referenceName: contract_earnings_internal_balance
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: contract_earnings_withdrawal
+    referenceName: contract_earnings_withdrawal
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: control_transfer_event
+    referenceName: control_transfer_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: create_liquid_split_event
+    referenceName: create_liquid_split_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: create_pass_through_wallet_event
+    referenceName: create_pass_through_wallet_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: create_swapper_event
+    referenceName: create_swapper_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: create_vesting_module_event
+    referenceName: create_vesting_module_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: create_vesting_stream_event
+    referenceName: create_vesting_stream_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: create_waterfall_module_event
+    referenceName: create_waterfall_module_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+      
+  - type: subgraphEntity
+    entity:
+      name: distribute_distribution_event
+    referenceName: distribute_distribution_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: distribution_event
+    referenceName: distribution_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: from_user_control_transfer_event
+    referenceName: from_user_control_transfer_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: holder
+    referenceName: holder
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: liquid_split
+    referenceName: liquid_split
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: liquid_split_nft_added_event
+    referenceName: liquid_split_nft_added_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: liquid_split_nft_removed_event
+    referenceName: liquid_split_nft_removed_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: liquid_split_nft_transfer_event
+    referenceName: liquid_split_nft_transfer_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: owner_swap_diversifier_funds_event
+    referenceName: owner_swap_diversifier_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: pass_through_funds_balance
+    referenceName: pass_through_funds_balance
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: pass_through_funds_event
+    referenceName: pass_through_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: pass_through_wallet
+    referenceName: pass_through_wallet
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: pass_through_wallet_swap_balance
+    referenceName: pass_through_wallet_swap_balance
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: pass_through_wallet_swap_balance_output
+    referenceName: pass_through_wallet_swap_balance_output
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_distribution_event
+    referenceName: receive_distribution_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_non_waterfall_funds_event
+    referenceName: receive_non_waterfall_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_owner_swapped_diversifier_funds_event
+    referenceName: receive_owner_swapped_diversifier_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_pass_through_funds_event
+    referenceName: receive_pass_through_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_swapped_funds_event
+    referenceName: receive_swapped_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_vested_funds_event
+    referenceName: receive_vested_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: receive_waterfall_funds_event
+    referenceName: receive_waterfall_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: recipient
+    referenceName: recipient
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: recipient_added_event
+    referenceName: recipient_added_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: recipient_removed_event
+    referenceName: recipient_removed_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: recover_non_waterfall_funds_event
+    referenceName: recover_non_waterfall_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: release_vesting_funds_event
+    referenceName: release_vesting_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: set_split_event
+    referenceName: set_split_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: split
+    referenceName: split
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swap_balance
+    referenceName: swap_balance
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swap_diversifier_funds_balance
+    referenceName: swap_diversifier_funds_balance
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swap_funds_event
+    referenceName: swap_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swapper
+    referenceName: swapper
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swapper_beneficiary_added_event
+    referenceName: swapper_beneficiary_added_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swapper_beneficiary_removed_event
+    referenceName: swapper_beneficiary_removed_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: swapper_pair_override
+    referenceName: swapper_pair_override
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: to_user_control_transfer_event
+    referenceName: to_user_control_transfer_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: token
+    referenceName: token
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: token_distribution
+    referenceName: token_distribution
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: token_internal_balance
+    referenceName: token_internal_balance
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: token_release
+    referenceName: token_release
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: token_withdrawal
+    referenceName: token_withdrawal
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: token_withdrawal_event
+    referenceName: token_withdrawal_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: transaction
+    referenceName: transaction
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: uniswap_v3twap_oracle
+    referenceName: uniswap_v3twap_oracle
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: uniswap_v3twap_pair_detail
+    referenceName: uniswap_v3twap_pair_detail
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: unknown_oracle
+    referenceName: unknown_oracle
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: update_pass_through_account_event
+    referenceName: update_pass_through_account_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_beneficiary_event
+    referenceName: update_swapper_beneficiary_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_default_scaled_offer_factor_event
+    referenceName: update_swapper_default_scaled_offer_factor_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_oracle_event
+    referenceName: update_swapper_oracle_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_scaled_offer_factor_overrides_event
+    referenceName: update_swapper_scaled_offer_factor_overrides_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_token_event
+    referenceName: update_swapper_token_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: user
+    referenceName: user
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: vesting_module
+    referenceName: vesting_module
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: vesting_stream
+    referenceName: vesting_stream
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: waterfall_funds_event
+    referenceName: waterfall_funds_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: waterfall_module
+    referenceName: waterfall_module
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: waterfall_recipient_added_event
+    referenceName: waterfall_recipient_added_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: waterfall_tranche
+    referenceName: waterfall_tranche
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+  - type: subgraphEntity
+    entity:
+      name: withdrawal_event
+    referenceName: withdrawal_event
+    deployments:
+      - id: QmSnENfttvejf7TCBcyqScmX1DyWb7TuTXGYYzRNqm8PLr
+      - id: Qmdm237J3DHXVjwyRRkECbnX3FHJDz9on4hQt1qybFnDFu
+      - id: QmWoSmVMceQ6WXRQ5HiHFy2YtkCQy4G9mcSKNCLzjiigiF
+      - id: QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h
+      - id: QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2
+
+transforms: []
+
+sinks:
+  - type: postgres
+    table: chainlink_feeds
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: chainlink_feed'
+    referenceName: postgres.chainlink_feed
+    sourceStreamName: chainlink_feed
+  - type: postgres
+    table: chainlink_oracles
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: chainlink_oracle'
+    referenceName: postgres.chainlink_oracle
+    sourceStreamName: chainlink_oracle
+  - type: postgres
+    table: chainlink_pair_details
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: chainlink_pair_detail'
+    referenceName: postgres.chainlink_pair_detail
+    sourceStreamName: chainlink_pair_detail
+  - type: postgres
+    table: contract_earnings
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: contract_earnings'
+    referenceName: postgres.contract_earnings
+    sourceStreamName: contract_earnings
+  - type: postgres
+    table: contract_earnings_internal_balances
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: contract_earnings_internal_balance'
+    referenceName: postgres.contract_earnings_internal_balance
+    sourceStreamName: contract_earnings_internal_balance
+  - type: postgres
+    table: contract_earnings_withdrawals
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: contract_earnings_withdrawal'
+    referenceName: postgres.contract_earnings_withdrawal
+    sourceStreamName: contract_earnings_withdrawal
+  - type: postgres
+    table: control_transfer_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: control_transfer_event'
+    referenceName: postgres.control_transfer_event
+    sourceStreamName: control_transfer_event
+  - type: postgres
+    table: create_liquid_split_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: create_liquid_split_event'
+    referenceName: postgres.create_liquid_split_event
+    sourceStreamName: create_liquid_split_event
+  - type: postgres
+    table: create_pass_through_wallet_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: create_pass_through_wallet_event'
+    referenceName: postgres.create_pass_through_wallet_event
+    sourceStreamName: create_pass_through_wallet_event
+  - type: postgres
+    table: create_swapper_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: create_swapper_event'
+    referenceName: postgres.create_swapper_event
+    sourceStreamName: create_swapper_event
+  - type: postgres
+    table: create_vesting_module_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: create_vesting_module_event'
+    referenceName: postgres.create_vesting_module_event
+    sourceStreamName: create_vesting_module_event
+  - type: postgres
+    table: create_vesting_stream_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: create_vesting_stream_event'
+    referenceName: postgres.create_vesting_stream_event
+    sourceStreamName: create_vesting_stream_event
+  - type: postgres
+    table: create_waterfall_module_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: create_waterfall_module_event'
+    referenceName: postgres.create_waterfall_module_event
+    sourceStreamName: create_waterfall_module_event
+  - type: postgres
+    table: distribute_distribution_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: distribute_distribution_event'
+    referenceName: postgres.distribute_distribution_event
+    sourceStreamName: distribute_distribution_event
+  - type: postgres
+    table: distribution_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: distribution_event'
+    referenceName: postgres.distribution_event
+    sourceStreamName: distribution_event
+  - type: postgres
+    table: from_user_control_transfer_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: from_user_control_transfer_event'
+    referenceName: postgres.from_user_control_transfer_event
+    sourceStreamName: from_user_control_transfer_event
+  - type: postgres
+    table: holders
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: holder'
+    referenceName: postgres.holder
+    sourceStreamName: holder
+  - type: postgres
+    table: liquid_splits
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: liquid_split'
+    referenceName: postgres.liquid_split
+    sourceStreamName: liquid_split
+  - type: postgres
+    table: liquid_split_nft_added_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: liquid_split_nft_added_event'
+    referenceName: postgres.liquid_split_nft_added_event
+    sourceStreamName: liquid_split_nft_added_event
+  - type: postgres
+    table: liquid_split_nft_removed_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: liquid_split_nft_removed_event'
+    referenceName: postgres.liquid_split_nft_removed_event
+    sourceStreamName: liquid_split_nft_removed_event
+  - type: postgres
+    table: liquid_split_nft_transfer_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: liquid_split_nft_transfer_event'
+    referenceName: postgres.liquid_split_nft_transfer_event
+    sourceStreamName: liquid_split_nft_transfer_event
+  - type: postgres
+    table: owner_swap_diversifier_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: owner_swap_diversifier_funds_event'
+    referenceName: postgres.owner_swap_diversifier_funds_event
+    sourceStreamName: owner_swap_diversifier_funds_event
+  - type: postgres
+    table: pass_through_funds_balances
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: pass_through_funds_balance'
+    referenceName: postgres.pass_through_funds_balance
+    sourceStreamName: pass_through_funds_balance
+  - type: postgres
+    table: pass_through_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: pass_through_funds_event'
+    referenceName: postgres.pass_through_funds_event
+    sourceStreamName: pass_through_funds_event
+  - type: postgres
+    table: pass_through_wallets
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: pass_through_wallet'
+    referenceName: postgres.pass_through_wallet
+    sourceStreamName: pass_through_wallet
+  - type: postgres
+    table: pass_through_wallet_swap_balances
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: pass_through_wallet_swap_balance'
+    referenceName: postgres.pass_through_wallet_swap_balance
+    sourceStreamName: pass_through_wallet_swap_balance
+  - type: postgres
+    table: >-
+      pass_through_wallet_swap_balance_outputs
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: >-
+      Postgres sink for subgraph entity:
+      pass_through_wallet_swap_balance_output
+    referenceName: postgres.pass_through_wallet_swap_balance_output
+    sourceStreamName: pass_through_wallet_swap_balance_output
+  - type: postgres
+    table: receive_distribution_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: receive_distribution_event'
+    referenceName: postgres.receive_distribution_event
+    sourceStreamName: receive_distribution_event
+  - type: postgres
+    table: receive_non_waterfall_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: receive_non_waterfall_funds_event'
+    referenceName: postgres.receive_non_waterfall_funds_event
+    sourceStreamName: receive_non_waterfall_funds_event
+  - type: postgres
+    table: >-
+      receive_owner_swapped_diversifier_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: >-
+      Postgres sink for subgraph entity:
+      receive_owner_swapped_diversifier_funds_event
+    referenceName: postgres.receive_owner_swapped_diversifier_funds_event
+    sourceStreamName: receive_owner_swapped_diversifier_funds_event
+  - type: postgres
+    table: receive_pass_through_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: receive_pass_through_funds_event'
+    referenceName: postgres.receive_pass_through_funds_event
+    sourceStreamName: receive_pass_through_funds_event
+  - type: postgres
+    table: receive_swapped_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: receive_swapped_funds_event'
+    referenceName: postgres.receive_swapped_funds_event
+    sourceStreamName: receive_swapped_funds_event
+  - type: postgres
+    table: receive_vested_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: receive_vested_funds_event'
+    referenceName: postgres.receive_vested_funds_event
+    sourceStreamName: receive_vested_funds_event
+  - type: postgres
+    table: receive_waterfall_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: receive_waterfall_funds_event'
+    referenceName: postgres.receive_waterfall_funds_event
+    sourceStreamName: receive_waterfall_funds_event
+  - type: postgres
+    table: recipients
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: recipient'
+    referenceName: postgres.recipient
+    sourceStreamName: recipient
+  - type: postgres
+    table: recipient_added_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: recipient_added_event'
+    referenceName: postgres.recipient_added_event
+    sourceStreamName: recipient_added_event
+  - type: postgres
+    table: recipient_removed_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: recipient_removed_event'
+    referenceName: postgres.recipient_removed_event
+    sourceStreamName: recipient_removed_event
+  - type: postgres
+    table: recover_non_waterfall_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: recover_non_waterfall_funds_event'
+    referenceName: postgres.recover_non_waterfall_funds_event
+    sourceStreamName: recover_non_waterfall_funds_event
+  - type: postgres
+    table: release_vesting_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: release_vesting_funds_event'
+    referenceName: postgres.release_vesting_funds_event
+    sourceStreamName: release_vesting_funds_event
+  - type: postgres
+    table: set_split_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: set_split_event'
+    referenceName: postgres.set_split_event
+    sourceStreamName: set_split_event
+  - type: postgres
+    table: splits
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: split'
+    referenceName: postgres.split
+    sourceStreamName: split
+  - type: postgres
+    table: swap_balances
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swap_balance'
+    referenceName: postgres.swap_balance
+    sourceStreamName: swap_balance
+  - type: postgres
+    table: swap_diversifier_funds_balances
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swap_diversifier_funds_balance'
+    referenceName: postgres.swap_diversifier_funds_balance
+    sourceStreamName: swap_diversifier_funds_balance
+  - type: postgres
+    table: swap_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swap_funds_event'
+    referenceName: postgres.swap_funds_event
+    sourceStreamName: swap_funds_event
+  - type: postgres
+    table: swappers
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swapper'
+    referenceName: postgres.swapper
+    sourceStreamName: swapper
+  - type: postgres
+    table: swapper_beneficiary_added_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swapper_beneficiary_added_event'
+    referenceName: postgres.swapper_beneficiary_added_event
+    sourceStreamName: swapper_beneficiary_added_event
+  - type: postgres
+    table: swapper_beneficiary_removed_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swapper_beneficiary_removed_event'
+    referenceName: postgres.swapper_beneficiary_removed_event
+    sourceStreamName: swapper_beneficiary_removed_event
+  - type: postgres
+    table: swapper_pair_overrides
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: swapper_pair_override'
+    referenceName: postgres.swapper_pair_override
+    sourceStreamName: swapper_pair_override
+  - type: postgres
+    table: to_user_control_transfer_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: to_user_control_transfer_event'
+    referenceName: postgres.to_user_control_transfer_event
+    sourceStreamName: to_user_control_transfer_event
+  - type: postgres
+    table: tokens
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: token'
+    referenceName: postgres.token
+    sourceStreamName: token
+  - type: postgres
+    table: token_distributions
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: token_distribution'
+    referenceName: postgres.token_distribution
+    sourceStreamName: token_distribution
+  - type: postgres
+    table: token_internal_balances
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: token_internal_balance'
+    referenceName: postgres.token_internal_balance
+    sourceStreamName: token_internal_balance
+  - type: postgres
+    table: token_releases
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: token_release'
+    referenceName: postgres.token_release
+    sourceStreamName: token_release
+  - type: postgres
+    table: token_withdrawals
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: token_withdrawal'
+    referenceName: postgres.token_withdrawal
+    sourceStreamName: token_withdrawal
+  - type: postgres
+    table: token_withdrawal_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: token_withdrawal_event'
+    referenceName: postgres.token_withdrawal_event
+    sourceStreamName: token_withdrawal_event
+  - type: postgres
+    table: transactions
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: transaction'
+    referenceName: postgres.transaction
+    sourceStreamName: transaction
+  - type: postgres
+    table: uniswap_v3twap_oracles
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: uniswap_v3twap_oracle'
+    referenceName: postgres.uniswap_v3twap_oracle
+    sourceStreamName: uniswap_v3twap_oracle
+  - type: postgres
+    table: uniswap_v3twap_pair_details
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: uniswap_v3twap_pair_detail'
+    referenceName: postgres.uniswap_v3twap_pair_detail
+    sourceStreamName: uniswap_v3twap_pair_detail
+  - type: postgres
+    table: unknown_oracles
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: unknown_oracle'
+    referenceName: postgres.unknown_oracle
+    sourceStreamName: unknown_oracle
+  - type: postgres
+    table: update_pass_through_account_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: update_pass_through_account_event'
+    referenceName: postgres.update_pass_through_account_event
+    sourceStreamName: update_pass_through_account_event
+  - type: postgres
+    table: update_swapper_beneficiary_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: update_swapper_beneficiary_event'
+    referenceName: postgres.update_swapper_beneficiary_event
+    sourceStreamName: update_swapper_beneficiary_event
+  - type: postgres
+    table: >-
+      update_swapper_default_scaled_offer_factor_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: >-
+      Postgres sink for subgraph entity:
+      update_swapper_default_scaled_offer_factor_event
+    referenceName: postgres.update_swapper_default_scaled_offer_factor_event
+    sourceStreamName: update_swapper_default_scaled_offer_factor_event
+  - type: postgres
+    table: update_swapper_oracle_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: update_swapper_oracle_event'
+    referenceName: postgres.update_swapper_oracle_event
+    sourceStreamName: update_swapper_oracle_event
+  - type: postgres
+    table: >-
+      update_swapper_scaled_offer_factor_overrides_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: >-
+      Postgres sink for subgraph entity:
+      update_swapper_scaled_offer_factor_overrides_event
+    referenceName: postgres.update_swapper_scaled_offer_factor_overrides_event
+    sourceStreamName: update_swapper_scaled_offer_factor_overrides_event
+  - type: postgres
+    table: update_swapper_token_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: update_swapper_token_event'
+    referenceName: postgres.update_swapper_token_event
+    sourceStreamName: update_swapper_token_event
+  - type: postgres
+    table: users
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: user'
+    referenceName: postgres.user
+    sourceStreamName: user
+  - type: postgres
+    table: vesting_modules
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: vesting_module'
+    referenceName: postgres.vesting_module
+    sourceStreamName: vesting_module
+  - type: postgres
+    table: vesting_streams
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: vesting_stream'
+    referenceName: postgres.vesting_stream
+    sourceStreamName: vesting_stream
+  - type: postgres
+    table: waterfall_funds_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: waterfall_funds_event'
+    referenceName: postgres.waterfall_funds_event
+    sourceStreamName: waterfall_funds_event
+  - type: postgres
+    table: waterfall_modules
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: waterfall_module'
+    referenceName: postgres.waterfall_module
+    sourceStreamName: waterfall_module
+  - type: postgres
+    table: waterfall_recipient_added_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: waterfall_recipient_added_event'
+    referenceName: postgres.waterfall_recipient_added_event
+    sourceStreamName: waterfall_recipient_added_event
+  - type: postgres
+    table: waterfall_tranches
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: waterfall_tranche'
+    referenceName: postgres.waterfall_tranche
+    sourceStreamName: waterfall_tranche
+  - type: postgres
+    table: withdrawal_events
+    schema: public
+    secretName: SPLITS_SUBGRAPH_BETA
+    description: 'Postgres sink for subgraph entity: withdrawal_event'
+    referenceName: postgres.withdrawal_event
+    sourceStreamName: withdrawal_event
