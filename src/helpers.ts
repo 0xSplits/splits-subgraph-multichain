@@ -228,10 +228,10 @@ export function getAccountIdForSplitEvents(splitId: string): string {
   let split = getSplit(splitId)
   if (!split) return splitId
 
-  if (split.controller.toHexString() != ZERO_ADDRESS) {
-    let liquidSplit = LiquidSplit.load(split.controller.toHexString())
+  if (split.controller != ZERO_ADDRESS) {
+    let liquidSplit = LiquidSplit.load(split.controller)
     if (liquidSplit) {
-      return split.controller.toHexString()
+      return split.controller
     }
   }
 

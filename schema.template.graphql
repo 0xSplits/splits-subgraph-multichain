@@ -122,8 +122,8 @@ type Split implements Account @entity {
   latestActivity: BigInt!
   parentEntityType: ParentEntityType
 
-  controller: Bytes!
-  newPotentialController: Bytes!
+  controller: Account!
+  newPotentialController: Account!
   distributorFee: BigInt!
   # can't use derived relations inside mapping.ts
   # recipients: [Recipient!]! @derivedFrom(field: "split")

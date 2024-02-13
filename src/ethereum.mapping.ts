@@ -54,7 +54,7 @@ export function handleCancelControlTransfer(
   if (!split) return
 
   let oldPotentialController = split.newPotentialController
-  split.newPotentialController = Address.zero()
+  split.newPotentialController = Address.zero().toHexString()
   split.save()
 
   let timestamp = event.block.timestamp
@@ -67,8 +67,8 @@ export function handleCancelControlTransfer(
     logIdx,
     split.id,
     'cancel',
-    split.controller.toHexString(),
-    oldPotentialController.toHexString(),
+    split.controller,
+    oldPotentialController,
   )
 }
 
@@ -78,8 +78,8 @@ export function handleControlTransfer(event: ControlTransfer): void {
   if (!split) return
 
   let oldController = split.controller
-  split.controller = event.params.newController
-  split.newPotentialController = Address.zero()
+  split.controller = event.params.newController.toHexString()
+  split.newPotentialController = Address.zero().toHexString()
   split.save()
 
   let timestamp = event.block.timestamp
@@ -92,8 +92,8 @@ export function handleControlTransfer(event: ControlTransfer): void {
     logIdx,
     split.id,
     'transfer',
-    oldController.toHexString(),
-    split.controller.toHexString(),
+    oldController,
+    split.controller,
   )
 }
 
@@ -154,8 +154,8 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
   split.latestBlock = blockNumber
   split.latestActivity = timestamp
 
-  split.controller = call.inputs.controller
-  split.newPotentialController = Address.zero()
+  split.controller = controllerId
+  split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = call.inputs.distributorFee
 
   let accounts = call.inputs.accounts
@@ -352,7 +352,7 @@ export function handleInitiateControlTransfer(
     timestamp,
   )
 
-  split.newPotentialController = event.params.newPotentialController
+  split.newPotentialController = event.params.newPotentialController.toHexString()
   split.save()
 
   let txHash = event.transaction.hash.toHexString()
@@ -364,8 +364,8 @@ export function handleInitiateControlTransfer(
     logIdx,
     split.id,
     'initiate',
-    split.controller.toHexString(),
-    split.newPotentialController.toHexString(),
+    split.controller,
+    split.newPotentialController,
   )
 }
 
