@@ -271,8 +271,6 @@ export function handlePassThrough(event: PassThrough): void {
     saveToken(tokenId)
 
     updateDistributionAmount(passThroughWalletId, tokenId, amount)
-    // token release is deprecated
-    updateTokenRelease(passThroughWalletId, tokenId, amount)
   }
 
   passThroughWallet.save()
@@ -736,32 +734,4 @@ function updateSwapBalance(
     receiveOwnerSwappedDiversifierFundsEvent.swapDiversifierFundsBalance = swapDiversifierFundsBalanceId
     receiveOwnerSwappedDiversifierFundsEvent.save()
   }
-}
-
-function updateTokenRelease(
-  passThroughWalletId: string,
-  tokenId: string,
-  amount: BigInt,
-): void {
-  let passThroughWalletTokenBalanceId = createJointId([
-    passThroughWalletId,
-    tokenId,
-  ])
-  let passThroughWalletTokenReleaseId = createJointId([
-    TOKEN_RELEASE_PREFIX,
-    passThroughWalletTokenBalanceId,
-  ])
-  let passThroughWalletTokenRelease = TokenRelease.load(
-    passThroughWalletTokenReleaseId,
-  )
-  if (!passThroughWalletTokenRelease) {
-    passThroughWalletTokenRelease = new TokenRelease(
-      passThroughWalletTokenReleaseId,
-    )
-    passThroughWalletTokenRelease.account = passThroughWalletId
-    passThroughWalletTokenRelease.token = tokenId
-    passThroughWalletTokenRelease.amount = ZERO
-  }
-  passThroughWalletTokenRelease.amount += amount
-  passThroughWalletTokenRelease.save()
 }

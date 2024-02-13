@@ -27,14 +27,10 @@ interface Account {
   latestActivity: BigInt!
   parentEntityType: ParentEntityType
 
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
 }
 
 type Token @entity(immutable: true) {
   id: ID! # ethereum address
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "token")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "token")
   symbol: String
   decimals: Int
 }
@@ -111,9 +107,6 @@ type User implements Account @entity {
   latestBlock: Int!
   latestActivity: BigInt!
   parentEntityType: ParentEntityType
-
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
 }
 
 type Split implements Account @entity {
@@ -137,10 +130,6 @@ type Split implements Account @entity {
   recipients: [SplitRecipient!]! @derivedFrom(field: "split")
 
   liquidSplit: LiquidSplit @derivedFrom(field: "split")
-
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
-  vestingModules: [VestingModule!] @derivedFrom(field: "splitBeneficiary")
 }
 
 type SplitRecipient @entity {
@@ -166,10 +155,6 @@ type VestingModule implements Account @entity {
   vestingPeriod: BigInt!
   beneficiary: Account!
   streams: [VestingStream!] @derivedFrom(field: "account")
-
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
-  splitBeneficiary: Split
 }
 
 type VestingStream @entity {
@@ -200,10 +185,6 @@ type WaterfallModule implements Account @entity {
   tranches: [WaterfallTranche!] @derivedFrom(field: "account")
   totalClaimedAmount: BigInt!
   nonWaterfallRecipientAccount: Account!
-
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
-  nonWaterfallRecipient: Bytes!
 }
 
 type WaterfallTranche @entity {
@@ -232,9 +213,6 @@ type LiquidSplit implements Account @entity {
   holders: [Holder!]! @derivedFrom(field: "liquidSplit")
   split: Split!
   isFactoryGenerated: Boolean!
-
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
 }
 
 type Holder @entity {
@@ -246,8 +224,8 @@ type Holder @entity {
 
 type Transaction @entity(immutable: true) {
   id: ID! #txHash
-  # can't use derived relations inside mapping.ts
-  # distributionEvents: [DistributionEvent!]! @derivedFrom(field: "transaction")
+  # Can't use derived fields, loading it in the call handler after
+  # saving in the event handler is not working
   distributionEvents: [DistributionEvent!]
   setSplitEvents: [SetSplitEvent!]
   withdrawEvents: [WithdrawalEvent!]
@@ -369,17 +347,6 @@ type Swapper implements Account @entity {
   oracle: Oracle!
 
   swapBalances: [SwapBalance!]! @derivedFrom(field: "swapper")
-
-  # Deprecated
-  upstream: [Recipient!] @derivedFrom(field: "account")
-}
-
-# TODO: should this be more generic? On Account?
-type TokenRelease @entity {
-  id: ID! # r-${accountId}-${tokenId}
-  amount: BigInt!
-  token: Token!
-  account: PassThroughWallet!
 }
 
 type PassThroughWalletSwapBalanceOutput @entity {
@@ -419,10 +386,6 @@ type PassThroughWallet implements Account @entity {
 
   swapBalances: [PassThroughWalletSwapBalance]!
     @derivedFrom(field: "passThroughWallet")
-
-  # Deprecated
-  passThroughBalances: [TokenRelease!]! @derivedFrom(field: "account")
-  upstream: [Recipient!] @derivedFrom(field: "account")
 }
 
 interface AccountEvent {
