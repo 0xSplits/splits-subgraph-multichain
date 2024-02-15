@@ -22,6 +22,19 @@ Follow these instructions to setup a new Graphql DB through the AWS Console.
 - Click Create
 - After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
 
+### Readonly User for DB
+We need to create a new user in the DB with read only access.
+
+- Use the following command to connect to the database: `psql -h [host] -U [username] -d [database_name]`. Enter the master user's password when prompted.
+- Generate a strong, random password to use. Update the `.env` file in the server folder for the app, and save the connection string for the new user in the SUBGRAPH_DATABASE_URL field (the username will be `api`). We will need to update that value in each ENV_CONSTANTS secret when it's time for each environment to use the new database. NOTE: You may need to uri encode the password in your connection string (don't need to do that when setting it in your sql command). Can open a new tab in your terminal, start `node`, and run `encodeURIComponent(password)`
+- Run: `CREATE ROLE api WITH LOGIN PASSWORD '[password]';`
+- Run: `GRANT CONNECT ON DATABASE splits TO api;`
+- Run: `GRANT USAGE ON SCHEMA public TO api;`
+- Run: `GRANT SELECT ON ALL TABLES IN SCHEMA public TO api;`
+- Run: `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO api;`
+
+Connect to the database using the new user you created. Ensure you can run read operations.
+
 ### Pipeline Setup Instructions
 - Create a new secret with goldsky. Use `goldsky secret create` and follow the prompts. Use the credentials for the new DB you just created. NOTE: the password likely needs to be uri encoded. Can open a new tab in your terminal, start `node`, and run `encodeURIComponent(password)` and use the output when entering it into goldsky
 - Make sure a new version of each subgraph has been deployed for each network (if changes were made). Gather the deployment ID for each new version (the ID changes with each version that gets deployed).
