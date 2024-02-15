@@ -20,6 +20,7 @@ Follow these instructions to setup a new Graphql DB through the AWS Console.
 - Make sure performance insights, devops guru, and enhanced monitoring are all enabled
 - Additional config: set database name to `splits`, make sure backups and encryption are enabled, and enable log exports. Set the upgrade window to Saturday, 3 UTC for 1 hour. Make sure deletion protection is enabled.
 - Click Create
+- After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
 
 ### Pipeline Setup Instructions
 - Create a new secret with goldsky. Use `goldsky secret create` and follow the prompts. Use the credentials for the new DB you just created. NOTE: the password likely needs to be uri encoded. Can open a new tab in your terminal, start `node`, and run `encodeURIComponent(password)` and use the output when entering it into goldsky
