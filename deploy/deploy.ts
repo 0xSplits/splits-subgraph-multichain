@@ -21,7 +21,7 @@ if (!parsedArgs.network || !parsedArgs.version) {
 }
 
 // Run the prepare script for the specified network
-execSync(`pnpm run prepare:${parsedArgs.network}`, { stdio: 'inherit' })
+execSync(`pnpm run subgraph:prepare:${parsedArgs.network}`, { stdio: 'inherit' })
 
 // Run the build script
 execSync('pnpm run build', { stdio: 'inherit' })
