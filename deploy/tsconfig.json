@@ -10,7 +10,7 @@
     "paths": {
       "*": ["node_modules/*"]
     },
-    "types": ["node"] // Specify other types as needed, excluding 'assembly' if it causes conflicts
+    "types": ["node"]
   },
   "include": ["deploy.ts"]
 }
