@@ -45,6 +45,10 @@ Connect to the database using the new user you created. Ensure you can run read 
 `goldsky pipeline update subgraph-beta --definition-path /src/pipelines/subgraph-beta.yaml`  
 `goldsky pipeline create subgraph-beta --definition-path /src/pipelines/subgraph-beta.yaml`
 
+### DB Migrations
+Once data has synced to the DB, you'll want to run some migrations to make our queries more efficient. Run the migration files in the migrations folder.
+TODO: look into optimizing event queries
+
 ### Goldsky Auth
 In the Goldsky UI, make sure you are on the Splits project and go to the Settings tab. Create a new API key and save it in `.env` in this repo (you cannot access that key again from the UI).
 
