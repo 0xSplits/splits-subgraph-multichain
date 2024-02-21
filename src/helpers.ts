@@ -767,6 +767,8 @@ export function createAccount(
       if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
 
       account.type = stringType
+      account.latestBlock = blockNumber
+      account.latestActivity = timestamp
       account.save()
     }
 
