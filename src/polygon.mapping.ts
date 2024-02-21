@@ -93,22 +93,7 @@ export function handleCreateSplit(event: CreateSplit): void {
 
   saveSetSplitEvent(timestamp, txHash, logIdx, splitId, 'create')
 
-  // Create controller as user EXCEPT when it looks like this is a payout split
-  // for a liquid split. In this case don't create the user so we don't tie up
-  // the address. This isn't needed in the ethereum call handler since that runs after
-  // the liquid split event handler. It also only impacts custom liquid splits, not
-  // factory liquid splits due to the ordering of events being different for the
-  // two.
-  let looksLikeLiquidSplitPayout =
-    accounts.length == 2 &&
-    accounts[0].toHexString() == ZERO_ADDRESS &&
-    accounts[1].toHexString() == ONE_ADDRESS &&
-    percentAllocations[0] == PERCENTAGE_SCALE / TWO &&
-    percentAllocations[1] == PERCENTAGE_SCALE / TWO
-  if (!looksLikeLiquidSplitPayout) {
-    // TODO: I think we can just always create this now
-    createAccount(controllerId, AccountType.user, blockNumber, timestamp)
-  }
+  createAccount(controllerId, AccountType.user, blockNumber, timestamp)
 
   createAccount(splitId, AccountType.split, blockNumber, timestamp)
   let split = new Split(splitId)
