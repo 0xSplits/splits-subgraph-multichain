@@ -9,7 +9,7 @@ import {
 
 export function handleCreateRecoup(event: CreateRecoup): void {
   let waterfallModuleId = event.params.waterfallModule.toHexString()
-  let waterfallModule = getWaterfallModule(waterfallModuleId) as WaterfallModule
+  let waterfallModule = getWaterfallModule(waterfallModuleId)
 
   waterfallModule.parentEntityType = 'recoup'
   waterfallModule.save()
@@ -38,7 +38,7 @@ export function handleCreateRecoup(event: CreateRecoup): void {
 
 export function handleCreateDiversifier(event: CreateDiversifier): void {
   let passThroughWalletId = event.params.diversifier.toHexString()
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   passThroughWallet.parentEntityType = 'diversifier'
   passThroughWallet.save()

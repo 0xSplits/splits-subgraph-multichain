@@ -141,7 +141,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
 export function handleSetBeneficiary(event: SetBeneficiary): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -205,7 +205,7 @@ export function handleSetTokenToBeneficiary(
 ): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -241,7 +241,7 @@ export function handleSetTokenToBeneficiary(
 export function handleSetOracle(event: SetOracle): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -279,7 +279,7 @@ export function handleSetDefaultScaledOfferFactor(
 ): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -318,7 +318,7 @@ export function handleSetPairScaledOfferFactors(
 ): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -364,7 +364,7 @@ export function handleSetPairScaledOfferFactors(
 export function handleSetPaused(event: SetPaused): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -380,7 +380,7 @@ export function handleSetPaused(event: SetPaused): void {
 export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -399,7 +399,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
 export function handleExecCalls(event: ExecCalls): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -414,7 +414,7 @@ export function handleExecCalls(event: ExecCalls): void {
 export function handleFlash(event: Flash): void {
   let swapperId = event.address.toHexString()
 
-  let swapper = getSwapper(swapperId) as Swapper
+  let swapper = getSwapper(swapperId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp

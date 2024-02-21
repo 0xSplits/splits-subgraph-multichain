@@ -225,7 +225,7 @@ export function saveSplitRecipientRemovedEvent(
 export function getAccountIdForSplitEvents(splitId: string): string {
   // If the split is downstream of a liquid split, save the distribution event
   // on the liquid split
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   if (split.controller != ZERO_ADDRESS) {
     let liquidSplit = LiquidSplit.load(split.controller)
@@ -284,7 +284,7 @@ export function distributeSplit(
   distributorAddress: Address,
   blockNumber: i32,
 ): void {
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   saveToken(tokenId)
 
@@ -639,7 +639,7 @@ function getContractEarnings(accountId: string): ContractEarnings[] {
 
 export function getSplit(
   splitId: string,
-): Split | null {
+): Split {
   let split = Split.load(splitId)
   if (!split) {
     throw new Error('Split must exist')
@@ -650,7 +650,7 @@ export function getSplit(
 
 export function getWaterfallModule(
   waterfallModuleId: string,
-): WaterfallModule | null {
+): WaterfallModule {
   let waterfall = WaterfallModule.load(waterfallModuleId)
   if (!waterfall) {
     throw new Error('Waterfall must exist')
@@ -661,7 +661,7 @@ export function getWaterfallModule(
 
 export function getVestingModule(
   vestingModuleId: string,
-): VestingModule | null {
+): VestingModule {
   let vesting = VestingModule.load(vestingModuleId)
   if (!vesting) {
     throw new Error('Vesting must exist')
@@ -672,7 +672,7 @@ export function getVestingModule(
 
 export function getLiquidSplit(
   liquidSplitId: string,
-): LiquidSplit | null {
+): LiquidSplit {
   let liquidSplit = LiquidSplit.load(liquidSplitId)
   if (!liquidSplit) {
     throw new Error('Liquid split must exist')
@@ -683,7 +683,7 @@ export function getLiquidSplit(
 
 export function getSwapper(
   swapperId: string,
-): Swapper | null {
+): Swapper {
   let swapper = Swapper.load(swapperId)
   if (!swapper) {
     throw new Error('Swapper must exist')
@@ -694,8 +694,7 @@ export function getSwapper(
 
 export function getPassThroughWallet(
   passThroughWalletId: string,
-  required: boolean = true,
-): PassThroughWallet | null {
+): PassThroughWallet {
   let passThroughWallet = PassThroughWallet.load(passThroughWalletId)
   if (!passThroughWallet) {
     throw new Error('Pass through wallet must exist')

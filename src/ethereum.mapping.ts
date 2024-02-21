@@ -52,7 +52,7 @@ export function handleCancelControlTransfer(
   event: CancelControlTransfer,
 ): void {
   let splitId = event.params.split.toHexString()
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let oldPotentialController = split.newPotentialController
   split.newPotentialController = Address.zero().toHexString()
@@ -75,7 +75,7 @@ export function handleCancelControlTransfer(
 
 export function handleControlTransfer(event: ControlTransfer): void {
   let splitId = event.params.split.toHexString()
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let oldController = split.controller
   split.controller = event.params.newController.toHexString()
@@ -304,7 +304,7 @@ export function handleInitiateControlTransfer(
   event: InitiateControlTransfer,
 ): void {
   let splitId = event.params.split.toHexString()
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -539,7 +539,7 @@ function _updateSplit(
 ): void {
   updateAccount(splitId, blockNumber, timestamp)
 
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
   split.distributorFee = distributorFee
   split.save()
 

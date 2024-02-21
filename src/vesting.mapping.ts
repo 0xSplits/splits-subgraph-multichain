@@ -114,7 +114,7 @@ export function handleReleaseFromVestingStream(
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  let vestingModule = getVestingModule(vestingModuleId) as VestingModule
+  let vestingModule = getVestingModule(vestingModuleId)
 
   updateAccount(vestingModuleId, blockNumber, timestamp)
 

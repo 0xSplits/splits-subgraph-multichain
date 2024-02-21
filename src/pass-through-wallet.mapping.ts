@@ -100,7 +100,7 @@ export function handleCreatePassThroughWallet(
 export function handleSetPassThrough(event: SetPassThrough): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -124,7 +124,7 @@ export function handleSetPassThrough(event: SetPassThrough): void {
       DIVERSIFIER_FACTORY_ADDRESS.toLowerCase() &&
     oldPassThrough == ZERO_ADDRESS
   ) {
-    let split = getSplit(passThroughWallet.passThroughAccount) as Split
+    let split = getSplit(passThroughWallet.passThroughAccount)
 
     split.parentEntityType = 'diversifier'
     split.save()
@@ -161,7 +161,7 @@ export function handleSetPassThrough(event: SetPassThrough): void {
 export function handleSetPaused(event: SetPaused): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp;
@@ -180,7 +180,7 @@ export function handleSetPaused(event: SetPaused): void {
 export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -201,7 +201,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
 export function handleExecCalls(event: ExecCalls): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -216,7 +216,7 @@ export function handleExecCalls(event: ExecCalls): void {
 export function handlePassThrough(event: PassThrough): void {
   let passThroughWalletId = event.address.toHexString()
 
-  let passThroughWallet = getPassThroughWallet(passThroughWalletId) as PassThroughWallet
+  let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp

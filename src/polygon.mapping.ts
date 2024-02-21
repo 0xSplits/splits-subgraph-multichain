@@ -36,7 +36,7 @@ export function handleCancelControlTransfer(
   event: CancelControlTransfer,
 ): void {
   let splitId = event.params.split.toHexString()
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let oldPotentialController = split.newPotentialController
   split.newPotentialController = Address.zero().toHexString()
@@ -59,7 +59,7 @@ export function handleCancelControlTransfer(
 
 export function handleControlTransfer(event: ControlTransfer): void {
   let splitId = event.params.split.toHexString()
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let oldController = split.controller
   split.controller = event.params.newController.toHexString()
@@ -190,7 +190,6 @@ export function handleInitiateControlTransfer(
 ): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -231,7 +230,6 @@ export function handleUpdateSplit(event: UpdateSplit): void {
 
   // use new object for partial updates when existing values not needed
   let split = getSplit(splitId)
-  if (!split) return
 
   let eventsAccountId = getAccountIdForSplitEvents(splitId)
   let shouldSaveRecipientEvents = eventsAccountId == splitId

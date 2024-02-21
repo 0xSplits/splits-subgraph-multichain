@@ -118,7 +118,7 @@ export function handleCreateWaterfallModule(
 export function handleWaterfallFunds(event: WaterfallFunds): void {
   let waterfallModuleId = event.address.toHexString()
 
-  let waterfallModule = getWaterfallModule(waterfallModuleId) as WaterfallModule
+  let waterfallModule = getWaterfallModule(waterfallModuleId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp

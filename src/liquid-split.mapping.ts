@@ -89,7 +89,7 @@ export function handleCreateLiquidSplitClone(event: CreateLS1155Clone): void {
 export function handleTransferSingle1155(event: TransferSingle): void {
   let liquidSplitId = event.address.toHexString()
 
-  let liquidSplit = getLiquidSplit(liquidSplitId) as LiquidSplit
+  let liquidSplit = getLiquidSplit(liquidSplitId)
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -146,7 +146,7 @@ export function handleTransferSingle1155(event: TransferSingle): void {
 export function handleTransferBatch1155(event: TransferBatch): void {
   let liquidSplitId = event.address.toHexString()
 
-  let liquidSplit = getLiquidSplit(liquidSplitId) as LiquidSplit
+  let liquidSplit = getLiquidSplit(liquidSplitId)
 
   let fromAddressString = event.params.from.toHexString()
   let toAddressString = event.params.to.toHexString()
