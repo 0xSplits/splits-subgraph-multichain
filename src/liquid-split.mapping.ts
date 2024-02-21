@@ -24,6 +24,7 @@ import {
   LiquidSplitNFTRemovedEvent,
 } from '../generated/schema'
 import {
+  AccountType,
   ADDED_PREFIX,
   createAccount,
   createJointId,
@@ -310,7 +311,7 @@ function handleLiquidSplitCreation(
   let liquidSplitId = liquidSplitAddress.toHexString()
   createTransactionIfMissing(txHash)
 
-  createAccount(liquidSplitId, 'liquidSplit', blockNumber, timestamp)
+  createAccount(liquidSplitId, AccountType.liquidSplit, blockNumber, timestamp)
   let liquidSplit = new LiquidSplit(liquidSplitId)
   liquidSplit.account = liquidSplitId
   liquidSplit.isFactoryGenerated = isFactoryGenerated
@@ -351,7 +352,7 @@ function getHolder(
   let holderId = createJointId([liquidSplitId, accountId])
   let holder = Holder.load(holderId)
   if (!holder) {
-    createAccount(accountId, 'user', blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
     holder = new Holder(holderId)
     holder.liquidSplit = liquidSplitId
     holder.account = accountId

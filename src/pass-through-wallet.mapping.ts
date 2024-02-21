@@ -40,6 +40,7 @@ import {
   ZERO_ADDRESS,
   createAccount,
   updateAccount,
+  AccountType,
 } from './helpers'
 
 const CREATE_PASS_THROUGH_WALLET_EVENT_PREFIX = 'cptwe'
@@ -61,7 +62,7 @@ export function handleCreatePassThroughWallet(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  createAccount(passThroughWalletId, 'passThroughWallet', blockNumber, timestamp)
+  createAccount(passThroughWalletId, AccountType.passThroughWallet, blockNumber, timestamp)
   let passThroughWallet = new PassThroughWallet(passThroughWalletId)
   passThroughWallet.account = passThroughWalletId
 
@@ -69,8 +70,8 @@ export function handleCreatePassThroughWallet(
   let paused = event.params.params[1].toBoolean()
   let passThroughAccount = event.params.params[2].toAddress().toHexString()
 
-  createAccount(owner, 'user', blockNumber, timestamp)
-  createAccount(passThroughAccount, 'user', blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
+  createAccount(passThroughAccount, AccountType.user, blockNumber, timestamp)
 
   passThroughWallet.owner = owner
   passThroughWallet.paused = paused
@@ -110,7 +111,7 @@ export function handleSetPassThrough(event: SetPassThrough): void {
   updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   let newPassThrough = event.params.passThrough.toHexString()
-  createAccount(newPassThrough, 'user', blockNumber, timestamp)
+  createAccount(newPassThrough, AccountType.user, blockNumber, timestamp)
 
   let oldPassThrough = passThroughWallet.passThroughAccount
   passThroughWallet.passThroughAccount = newPassThrough
@@ -190,7 +191,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   updateAccount(passThroughWalletId, blockNumber, timestamp)
 
   let newOwner = event.params.newOwner.toHexString()
-  createAccount(newOwner, 'user', blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
   passThroughWallet.owner = newOwner
   passThroughWallet.save()
 

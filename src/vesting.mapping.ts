@@ -14,7 +14,7 @@ import {
   ReceiveVestedFundsEvent,
   Account,
 } from '../generated/schema'
-import { createJointId, createTransactionIfMissing, getVestingModule, saveToken, RECEIVE_PREFIX, createAccount, updateAccount } from "./helpers"
+import { createJointId, createTransactionIfMissing, getVestingModule, saveToken, RECEIVE_PREFIX, createAccount, updateAccount, AccountType } from "./helpers"
 
 export const ZERO = BigInt.fromI32(0)
 
@@ -29,9 +29,9 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
   let timestamp = event.block.timestamp
 
   let beneficiary = event.params.beneficiary.toHexString()
-  createAccount(beneficiary, 'user', blockNumber, timestamp)
+  createAccount(beneficiary, AccountType.user, blockNumber, timestamp)
 
-  createAccount(vestingModuleId, 'vesting', blockNumber, timestamp)
+  createAccount(vestingModuleId, AccountType.vesting, blockNumber, timestamp)
   let vestingModule = new VestingModule(vestingModuleId)
   vestingModule.account = vestingModuleId
   vestingModule.vestingPeriod = event.params.vestingPeriod

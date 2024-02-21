@@ -13,6 +13,7 @@ import {
   ChainlinkFeed,
 } from '../generated/schema'
 import {
+  AccountType,
   createAccount,
   createJointId,
   getBigIntFromString,
@@ -37,7 +38,7 @@ export function handleCreateChainlinkOracle(
   let paused = event.params.params.paused
   let pairDetails = event.params.params.pairDetails
 
-  createAccount(owner, 'user', blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
 
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let quotePair = pairDetails[i].quotePair
@@ -209,7 +210,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   }
 
   let newOwner = event.params.newOwner.toHexString()
-  createAccount(newOwner, 'user', blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   oracle.owner = newOwner
   oracle.save()

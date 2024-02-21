@@ -13,6 +13,7 @@ import {
   UniswapV3TWAPPairDetail,
 } from '../generated/schema'
 import {
+  AccountType,
   createAccount,
   createJointId,
   saveToken,
@@ -33,7 +34,7 @@ export function handleCreateUniV3Oracle(event: CreateUniV3Oracle): void {
   let defaultPeriod = event.params.params.defaultPeriod
   let pairDetails = event.params.params.pairDetails
 
-  createAccount(owner, 'user', blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
 
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let quotePair = pairDetails[i].quotePair
@@ -180,7 +181,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   }
 
   let newOwner = event.params.newOwner.toHexString()
-  createAccount(newOwner, 'user', blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   oracle.owner = newOwner
   oracle.save()

@@ -49,6 +49,7 @@ import {
   saveToken,
   createAccount,
   updateAccount,
+  AccountType,
 } from './helpers'
 
 const CREATE_SWAPPER_EVENT_PREFIX = 'cswe'
@@ -68,7 +69,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  createAccount(swapperId, 'swapper', blockNumber, timestamp)
+  createAccount(swapperId, AccountType.swapper, blockNumber, timestamp)
   let swapper = new Swapper(swapperId)
   swapper.account = swapperId
 
@@ -81,8 +82,8 @@ export function handleCreateSwapper(event: CreateSwapper): void {
   let scaledOfferFactorPairOverrides =
     event.params.params.pairScaledOfferFactors
 
-  createAccount(owner, 'user', blockNumber, timestamp)
-  createAccount(beneficiary, 'user', blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
+  createAccount(beneficiary, AccountType.user, blockNumber, timestamp)
   createOracleIfMissing(oracleId)
   saveToken(tokenToBeneficiary)
 
@@ -151,7 +152,7 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   updateAccount(swapperId, blockNumber, timestamp)
 
   let newBeneficiary = event.params.beneficiary.toHexString()
-  createAccount(newBeneficiary, 'user', blockNumber, timestamp)
+  createAccount(newBeneficiary, AccountType.user, blockNumber, timestamp)
 
   let oldBeneficiary = swapper.beneficiary
   swapper.beneficiary = newBeneficiary
@@ -387,7 +388,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   updateAccount(swapperId, blockNumber, timestamp)
 
   let newOwner = event.params.newOwner.toHexString()
-  createAccount(newOwner, 'user', blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   swapper.owner = newOwner
   swapper.save()

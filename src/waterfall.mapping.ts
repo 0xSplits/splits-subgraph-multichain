@@ -27,6 +27,7 @@ import {
   saveToken,
   createAccount,
   updateAccount,
+  AccountType,
 } from "./helpers"
 
 export const ZERO = BigInt.fromI32(0)
@@ -47,7 +48,7 @@ export function handleCreateWaterfallModule(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  createAccount(waterfallModuleId, 'waterfall', blockNumber, timestamp)
+  createAccount(waterfallModuleId, AccountType.waterfall, blockNumber, timestamp)
   let waterfallModule = new WaterfallModule(waterfallModuleId)
   waterfallModule.account = waterfallModuleId
 
@@ -55,7 +56,7 @@ export function handleCreateWaterfallModule(
   saveToken(tokenId);
 
   let nonWaterfallRecipientAccountId = event.params.nonWaterfallRecipient.toHexString()
-  createAccount(nonWaterfallRecipientAccountId, 'user', blockNumber, timestamp)
+  createAccount(nonWaterfallRecipientAccountId, AccountType.user, blockNumber, timestamp)
 
   waterfallModule.token = tokenId
   waterfallModule.nonWaterfallRecipient = nonWaterfallRecipientAccountId
@@ -265,7 +266,7 @@ function createWaterfallTranche(
   }
   waterfallTranche.claimedAmount = ZERO
 
-  createAccount(recipientAddress, 'user', blockNumber, timestamp)
+  createAccount(recipientAddress, AccountType.user, blockNumber, timestamp)
   waterfallTranche.recipient = recipientAddress
 
   waterfallTranche.save()

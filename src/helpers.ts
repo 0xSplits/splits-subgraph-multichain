@@ -325,7 +325,7 @@ export function distributeSplit(
       let distributorAddressString = distributorAddress.toHexString()
 
       // 'Create' the user in case they don't exist yet
-      createAccount(distributorAddressString, 'user', blockNumber, timestamp)
+      createAccount(distributorAddressString, AccountType.user, blockNumber, timestamp)
 
       addInternalBalance(
         splitId,
@@ -726,20 +726,43 @@ export function getBigIntFromString(str: string, start: i32, end: i32): BigInt {
   return BigInt.fromString(value.toString().slice(0, -2))
 }
 
+// Assemblyscript is pretty finicky with enums and types. The enum + string conversion
+// function seems to be the best way to do this right now
+export enum AccountType {
+  user,
+  split,
+  vesting,
+  waterfall,
+  liquidSplit,
+  swapper,
+  passThroughWallet,
+}
+function accountTypeToString(type: AccountType): string {
+  if (type == AccountType.user) return 'user'
+  if (type == AccountType.split) return 'split'
+  if (type == AccountType.vesting) return 'vesting'
+  if (type == AccountType.waterfall) return 'waterfall'
+  if (type == AccountType.liquidSplit) return 'liquidSplit'
+  if (type == AccountType.swapper) return 'swapper'
+  if (type == AccountType.passThroughWallet) return 'passThroughWallet'
+  throw new Error('Unknown type')
+}
+
 // TODO: anything custom for chaos liquid split?
 export function createAccount(
   address: string,
-  type: string,
+  type: AccountType,
   blockNumber: i32,
   timestamp: BigInt
 ): void {
+  let stringType = accountTypeToString(type)
   let account = Account.load(address)
   if (account) {
-    if (account.type != type) {
-      if (type == 'user') return // Cannot convert contract to user
+    if (account.type != stringType) {
+      if (stringType == 'user') return // Cannot convert contract to user
       if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
 
-      account.type = type
+      account.type = stringType
       account.save()
     }
 
@@ -747,7 +770,7 @@ export function createAccount(
   } 
   
   account = new Account(address)
-  account.type = type
+  account.type = stringType
   account.createdBlock = blockNumber
   account.latestBlock = blockNumber
   account.latestActivity = timestamp

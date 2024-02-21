@@ -29,6 +29,7 @@ import {
   handleTokenWithdrawalEvent,
   createAccount,
   updateAccount,
+  AccountType,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -106,10 +107,10 @@ export function handleCreateSplit(event: CreateSplit): void {
     percentAllocations[1] == PERCENTAGE_SCALE / TWO
   if (!looksLikeLiquidSplitPayout) {
     // TODO: I think we can just always create this now
-    createAccount(controllerId, 'user', blockNumber, timestamp)
+    createAccount(controllerId, AccountType.user, blockNumber, timestamp)
   }
 
-  createAccount(splitId, 'split', blockNumber, timestamp)
+  createAccount(splitId, AccountType.split, blockNumber, timestamp)
   let split = new Split(splitId)
   split.account = splitId
   split.controller = event.params.controller.toHexString()
@@ -118,7 +119,7 @@ export function handleCreateSplit(event: CreateSplit): void {
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
-    createAccount(accountId, 'user', blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId])
     let recipient = new SplitRecipient(recipientId)
@@ -197,7 +198,7 @@ export function handleInitiateControlTransfer(
   let newPotentialController = event.params.newPotentialController.toHexString()
   createAccount(
     newPotentialController,
-    'user',
+    AccountType.user,
     blockNumber,
     timestamp,
   )
@@ -245,7 +246,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
   let percentAllocations = event.params.percentAllocations
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
-    createAccount(accountId, 'user', blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId])
     newRecipientIdSet.add(recipientId)
