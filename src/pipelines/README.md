@@ -17,8 +17,15 @@ Follow these instructions to setup a new Graphql DB through the AWS Console.
 - Select the subgraph vpc, use the default subnet, set public access to Yes, and use the default security group
 - Use the default certificate authority
 - Enable the RDS Data API
-- If you are creating a production database, make sure performance insights, devops guru, and enhanced monitoring are all enabled
-- Additional config: set database name to `splits`, make sure backups and encryption are enabled, and enable log exports. Set the upgrade window to Saturday, 3 UTC for 1 hour. Make sure deletion protection is enabled.
+- If you are creating a production database, make sure performance insights and enhanced monitoring are enabled
+- Additional config:
+  - set database name to `splits`
+  - If you are creating a production database, set the failover priority to tier-2
+  - make sure backup retention period is set to 1 day
+  - make sure encryption is enabled
+  - If you are creating a production database, enable log exports.
+  - Set the upgrade window to Saturday, 3 UTC for 1 hour.
+  - Make sure deletion protection is enabled.
 - Click Create
 - After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
 
