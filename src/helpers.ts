@@ -99,6 +99,15 @@ function addInternalBalance(
   // contractEarnings or a separate distributionEarnings entity.
   if (isDistributorIncentive) return
 
+  addContractEarnings(splitId, accountId, tokenId, amount)
+}
+
+export function addContractEarnings(
+  splitId: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+): void {
   let contractEarningsId = saveContractEarnings(splitId, accountId).id
   let contractEarningsInternalBalanceId = createJointId([
     CONTRACT_EARNINGS_INTERNAL_BALANCE_PREFIX,
@@ -174,8 +183,8 @@ export function saveSplitRecipientAddedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
-  splitId: string,
   accountId: string,
+  idx: BigInt,
   ownership: BigInt,
 ): void {
   let setSplitEventId = createJointId([
@@ -188,6 +197,7 @@ export function saveSplitRecipientAddedEvent(
     ADDED_PREFIX,
     setSplitEventId,
     accountId,
+    idx.toString(),
   ])
   let recipientAddedEvent = new RecipientAddedEvent(recipientAddedEventId)
   recipientAddedEvent.timestamp = timestamp
@@ -195,7 +205,7 @@ export function saveSplitRecipientAddedEvent(
   recipientAddedEvent.logIndex = logIdx
   recipientAddedEvent.setSplitEvent = setSplitEventId
   recipientAddedEvent.ownership = ownership
-  recipientAddedEvent.upstreamAccount = splitId
+  recipientAddedEvent.idx = idx
   recipientAddedEvent.save()
 }
 
@@ -203,8 +213,8 @@ export function saveSplitRecipientRemovedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
-  splitId: string,
   accountId: string,
+  idx: BigInt,
 ): void {
   let setSplitEventId = createJointId([
     SET_SPLIT_EVENT_PREFIX,
@@ -216,13 +226,14 @@ export function saveSplitRecipientRemovedEvent(
     REMOVED_PREFIX,
     setSplitEventId,
     accountId,
+    idx.toString(),
   ])
   let recipientRemovedEvent = new RecipientRemovedEvent(recipientRemovedEventId)
   recipientRemovedEvent.timestamp = timestamp
   recipientRemovedEvent.account = accountId
   recipientRemovedEvent.logIndex = logIdx
   recipientRemovedEvent.setSplitEvent = setSplitEventId
-  recipientRemovedEvent.upstreamAccount = splitId
+  recipientRemovedEvent.idx = idx
   recipientRemovedEvent.save()
 }
 
@@ -257,6 +268,8 @@ export function saveDistributeEvent(
   // Handle regular split vs liquid split
   let accountId = getAccountIdForSplitEvents(splitId)
 
+  let split = getSplit(splitId) as Split
+
   let distEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,
     txHash,
@@ -269,6 +282,7 @@ export function saveDistributeEvent(
   distEvent.account = accountId
   distEvent.amount = amount
   distEvent.token = tokenId
+  distEvent.distributeDirection = split.distributeDirection
   distEvent.save()
   distEvents.push(distEventId)
 
@@ -329,7 +343,12 @@ export function distributeSplit(
       let distributorAddressString = distributorAddress.toHexString()
 
       // 'Create' the user in case they don't exist yet
-      createAccount(distributorAddressString, AccountType.user, blockNumber, timestamp)
+      createAccount(
+        distributorAddressString,
+        AccountType.user,
+        blockNumber,
+        timestamp,
+      )
 
       addInternalBalance(
         splitId,
@@ -551,7 +570,15 @@ export function updateWithdrawalAmount(
     tokenWithdrawal.save()
   }
 
-  // Modify ContractEarnings
+  updateContractEarningsWithdrawal(contractId, accountId, tokenId, amount)
+}
+
+export function updateContractEarningsWithdrawal(
+  contractId: string | null,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+): void {
   if (contractId && contractId != accountId) {
     // Funds were pushed directly to the recipient, did not go through split main
     let contractEarningsId = saveContractEarnings(contractId, accountId).id
@@ -585,9 +612,8 @@ export function updateWithdrawalAmount(
         contractEarnings.id,
         tokenId,
       ])
-      let contractEarningsInternalBalance = ContractEarningsInternalBalance.load(
-        contractEarningsInternalBalanceId,
-      )
+      let contractEarningsInternalBalance =
+        ContractEarningsInternalBalance.load(contractEarningsInternalBalanceId)
       if (contractEarningsInternalBalance) {
         if (contractEarningsInternalBalance.amount > ZERO) {
           let contractEarningsWithdrawalId = createJointId([
@@ -645,9 +671,7 @@ function getContractEarnings(accountId: string): ContractEarnings[] {
   return account.contractEarnings.load()
 }
 
-export function getSplit(
-  splitId: string,
-): Split {
+export function getSplit(splitId: string): Split {
   let split = Split.load(splitId)
   if (!split) {
     throw new Error('Split must exist')
@@ -656,9 +680,7 @@ export function getSplit(
   return split
 }
 
-export function getWaterfallModule(
-  waterfallModuleId: string,
-): WaterfallModule {
+export function getWaterfallModule(waterfallModuleId: string): WaterfallModule {
   let waterfall = WaterfallModule.load(waterfallModuleId)
   if (!waterfall) {
     throw new Error('Waterfall must exist')
@@ -667,9 +689,7 @@ export function getWaterfallModule(
   return waterfall
 }
 
-export function getVestingModule(
-  vestingModuleId: string,
-): VestingModule {
+export function getVestingModule(vestingModuleId: string): VestingModule {
   let vesting = VestingModule.load(vestingModuleId)
   if (!vesting) {
     throw new Error('Vesting must exist')
@@ -678,9 +698,7 @@ export function getVestingModule(
   return vesting
 }
 
-export function getLiquidSplit(
-  liquidSplitId: string,
-): LiquidSplit {
+export function getLiquidSplit(liquidSplitId: string): LiquidSplit {
   let liquidSplit = LiquidSplit.load(liquidSplitId)
   if (!liquidSplit) {
     throw new Error('Liquid split must exist')
@@ -689,9 +707,7 @@ export function getLiquidSplit(
   return liquidSplit
 }
 
-export function getSwapper(
-  swapperId: string,
-): Swapper {
+export function getSwapper(swapperId: string): Swapper {
   let swapper = Swapper.load(swapperId)
   if (!swapper) {
     throw new Error('Swapper must exist')
@@ -760,8 +776,8 @@ export function createAccount(
   address: string,
   type: AccountType,
   blockNumber: i32,
-  timestamp: BigInt
-): void {
+  timestamp: BigInt,
+): Account {
   let stringType = accountTypeToString(type)
   let account = Account.load(address)
   if (account) {
@@ -772,7 +788,8 @@ export function createAccount(
     // contract -> user: ok, expected to happen, but don't update type
     // contractA -> contractB: error, not expected to happen
     if (account.type != stringType && stringType != 'user') {
-      if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
+      if (account.type != 'user')
+        throw new Error('Cannot convert contract to another contract')
 
       account.type = stringType
       account.latestBlock = blockNumber
@@ -780,9 +797,9 @@ export function createAccount(
       account.save()
     }
 
-    return
+    return account
   }
-  
+
   account = new Account(address)
   account.type = stringType
   account.createdBlock = blockNumber
@@ -790,25 +807,41 @@ export function createAccount(
   account.latestActivity = timestamp
 
   account.save()
+
+  return account
 }
 
 export function updateAccount(
   address: string,
   blockNumber: i32,
-  timestamp: BigInt
-): void {
+  timestamp: BigInt,
+): Account {
   let account = Account.load(address) as Account
   if (blockNumber > account.latestBlock) {
     account.latestBlock = blockNumber
     account.latestActivity = timestamp
     account.save()
   }
+  return account
+}
+
+export function createAndUpdateAccount(
+  address: string,
+  blockNumber: i32,
+  timestamp: BigInt,
+): Account {
+  let account = Account.load(address)
+  if (!account) {
+    return createAccount(address, 'user', blockNumber, timestamp)
+  } else {
+    return updateAccount(address, blockNumber, timestamp)
+  }
 }
 
 export function saveToken(address: string): Token {
-  let token = Token.load(address);
+  let token = Token.load(address)
   if (!token) {
-    token = new Token(address);
+    token = new Token(address)
 
     let erc20Contract = ERC20.bind(Address.fromString(address))
     let symbolResult = erc20Contract.try_symbol()
@@ -827,7 +860,7 @@ export function saveToken(address: string): Token {
       token.decimals = decimals
     }
 
-    token.save();
+    token.save()
   }
-  return token;
+  return token
 }

@@ -1,0 +1,349 @@
+import {
+  ExecCalls,
+  OwnershipTransferred,
+  SetPaused,
+  SplitDistributed,
+  SplitUpdated,
+} from '../generated/templates/SplitWalletV2/SplitWalletV2'
+import {
+  WalletExecCallEvent,
+  Call,
+  OwnershipTransferredEvent,
+  DistributionPausedEvent,
+  Split,
+  SplitRecipient,
+  DistributeDirectionUpdatedEvent,
+  DistributionFeeUpdatedEvent,
+  DistributeDistributionEvent,
+  ReceiveDistributionEvent,
+} from '../generated/schema'
+import {
+  DISTRIBUTE_PREFIX,
+  DISTRIBUTION_EVENT_PREFIX,
+  RECEIVE_PREFIX,
+  ZERO,
+  ZERO_ADDRESS,
+  addContractEarnings,
+  createAccount,
+  createAndUpdateAccount,
+  createJointId,
+  getSplit,
+  saveControlTransferEvents,
+  saveDistributeEvent,
+  saveSetSplitEvent,
+  saveSplitRecipientAddedEvent,
+  saveSplitRecipientRemovedEvent,
+  saveToken,
+  updateAccount,
+  updateDistributionAmount,
+  updateWithdrawalAmount,
+} from './helpers'
+import { BigInt, store } from '@graphprotocol/graph-ts'
+
+const WALLET_EXEC_CALL_PREFIX = 'wece'
+const OWNERSHIP_TRANSFERRED_PREFIX = 'ote'
+const DISTRIBUTION_PAUSED_EVENT_PREFIX = 'dpe'
+const DISTRIBUTE_DIRECTION_UPDATED_EVENT_PREFIX = 'dde'
+const DISTRIBUTE_FEE_UPDATED_EVENT_PREFIX = 'dfe'
+
+export function handleExecCalls(event: ExecCalls): void {
+  let txHash = event.transaction.hash.toHexString()
+  let timestamp = event.block.timestamp
+  let logIndex = event.logIndex
+
+  let eventId = createJointId([
+    WALLET_EXEC_CALL_PREFIX,
+    txHash,
+    logIndex.toString(),
+  ])
+
+  let execEvent = new WalletExecCallEvent(eventId)
+
+  execEvent.timestamp = timestamp
+  execEvent.account = event.address.toHexString()
+  execEvent.logIndex = logIndex
+
+  let calls = event.params.calls
+
+  for (let i = 0; i < calls.length; i++) {
+    let callId = createJointId([
+      txHash,
+      calls[i].to.toHexString(),
+      i.toString(),
+    ])
+
+    let call = new Call(callId)
+
+    call.data = calls[i].data
+    call.value = calls[i].value
+    call.to = calls[i].to
+    call.event = eventId
+
+    call.save()
+  }
+
+  execEvent.save()
+}
+
+export function handleOwnershipTransferred(event: OwnershipTransferred): void {
+  let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIndex = event.logIndex
+
+  let eventId = createJointId([
+    OWNERSHIP_TRANSFERRED_PREFIX,
+    txHash,
+    logIndex.toString(),
+  ])
+
+  let ownershipTransferredEvent = new OwnershipTransferredEvent(eventId)
+  ownershipTransferredEvent.timestamp = timestamp
+  ownershipTransferredEvent.account = event.address.toHexString()
+  ownershipTransferredEvent.logIndex = logIndex
+  ownershipTransferredEvent.oldOwner = event.params.oldOwner.toHexString()
+  ownershipTransferredEvent.newOwner = event.params.newOwner.toHexString()
+
+  createAndUpdateAccount(
+    ownershipTransferredEvent.newOwner,
+    event.block.number.toI32(),
+    timestamp,
+  )
+
+  ownershipTransferredEvent.save()
+
+  saveControlTransferEvents(
+    timestamp,
+    txHash,
+    logIndex,
+    event.address.toHexString(),
+    'transfer',
+    ownershipTransferredEvent.oldOwner,
+    ownershipTransferredEvent.newOwner,
+  )
+}
+
+export function handleSetPaused(event: SetPaused): void {
+  let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIndex = event.logIndex
+
+  let eventId = createJointId([
+    DISTRIBUTION_PAUSED_EVENT_PREFIX,
+    txHash,
+    logIndex.toString(),
+  ])
+
+  let distributionPausedEvent = new DistributionPausedEvent(eventId)
+  distributionPausedEvent.timestamp = timestamp
+  distributionPausedEvent.account = event.address.toHexString()
+  distributionPausedEvent.logIdx = logIndex
+  distributionPausedEvent.paused = event.params.paused
+  distributionPausedEvent.save()
+
+  let split = Split.load(distributionPausedEvent.account)
+
+  if (!split) {
+    throw new Error('Split missing in set paused event')
+  }
+
+  split.distributionsPaused = distributionPausedEvent.paused
+  split.save()
+}
+
+export function handleSplitUpdated(event: SplitUpdated): void {
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIdx = event.logIndex
+  let splitId = event.address.toHexString()
+
+  saveSetSplitEvent(timestamp, txHash, logIdx, splitId, 'update')
+
+  let split = getSplit(splitId)
+  if (!split) return
+
+  updateAccount(splitId, blockNumber, timestamp)
+
+  let accounts = event.params._split.recipients
+  let allocations = event.params._split.allocations
+  let distributeByPush = event.params._split.distributeByPush
+  let distributeFee = BigInt.fromI32(event.params._split.distributionIncentive)
+
+  let oldRecipients = split.recipients.load()
+  let oldRecipientIds = oldRecipients.map<string>((recipient) => recipient.id)
+  let newRecipientIdSet = new Set<string>()
+
+  for (let i: i32 = 0; i < accounts.length; i++) {
+    let accountId = accounts[i].toHexString()
+    createAccount(accountId, 'user', blockNumber, timestamp)
+
+    let recipientId = createJointId([splitId, accountId, i.toString()])
+    newRecipientIdSet.add(recipientId)
+
+    let recipient = new SplitRecipient(recipientId)
+    recipient.account = accountId
+    recipient.split = splitId
+    recipient.ownership = allocations[i]
+    recipient.idx = BigInt.fromI32(i)
+
+    recipient.save()
+
+    if (!oldRecipientIds.includes(recipientId)) {
+      saveSplitRecipientAddedEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        accountId,
+        recipient.idx,
+        allocations[i],
+      )
+    }
+  }
+
+  for (let i: i32 = 0; i < oldRecipientIds.length; i++) {
+    let recipient = oldRecipients[i]
+    if (!newRecipientIdSet.has(recipient.id)) {
+      saveSplitRecipientRemovedEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        recipient.account,
+        recipient.idx,
+      )
+      store.remove('SplitRecipient', recipient.id)
+    }
+  }
+
+  let newDirection = distributeByPush ? 'push' : 'pull'
+  if (split.distributeDirection !== newDirection) {
+    let distributeDirectionEventId = createJointId([
+      DISTRIBUTE_DIRECTION_UPDATED_EVENT_PREFIX,
+      txHash,
+      logIdx.toString(),
+    ])
+    let distributeDirectionEvent = new DistributeDirectionUpdatedEvent(
+      distributeDirectionEventId,
+    )
+    distributeDirectionEvent.account = splitId
+    distributeDirectionEvent.timestamp = timestamp
+    distributeDirectionEvent.logIndex = logIdx
+    distributeDirectionEvent.distributeDirection = newDirection
+    distributeDirectionEvent.save()
+  }
+
+  if (split.distributorFee !== distributeFee) {
+    let distributeFeeId = createJointId([
+      DISTRIBUTE_FEE_UPDATED_EVENT_PREFIX,
+      txHash,
+      logIdx.toString(),
+    ])
+    let distributeFeeEvent = new DistributionFeeUpdatedEvent(distributeFeeId)
+    distributeFeeEvent.account = splitId
+    distributeFeeEvent.timestamp = timestamp
+    distributeFeeEvent.logIndex = logIdx
+    distributeFeeEvent.distributorFee = distributeFee
+    distributeFeeEvent.save()
+  }
+
+  split.distributeDirection = distributeByPush ? 'push' : 'pull'
+  split.distributorFee = distributeFee
+
+  split.save()
+}
+
+export function handleSplitDistributed(event: SplitDistributed): void {
+  let timestamp = event.block.timestamp
+  let blockNumber = event.block.number.toI32()
+  let txHash = event.transaction.hash.toHexString()
+  let logIdx = event.logIndex
+  let splitId = event.address.toHexString()
+  let tokenId = event.params.token.toHexString()
+  let amount = event.params.amount
+  let distributorAddress = event.params.distributor.toHexString()
+
+  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+
+  let split = getSplit(splitId) as Split
+
+  let totalAllocation = getTotalAllocation(split)
+
+  saveToken(tokenId)
+
+  let distributionEventId = createJointId([
+    DISTRIBUTION_EVENT_PREFIX,
+    txHash,
+    logIdx.toString(),
+  ])
+
+  updateDistributionAmount(splitId, tokenId, amount)
+
+  updateAccount(splitId, blockNumber, timestamp)
+
+  let distributorFee = split.distributorFee
+  if (distributorFee != ZERO) {
+    let distributorAmount = amount.times(distributorFee).div(totalAllocation)
+    amount = amount.minus(distributorAmount)
+
+    if (distributorAddress != ZERO_ADDRESS) {
+      createAccount(distributorAddress, 'user', blockNumber, timestamp)
+
+      let distributeDistributionEventId = createJointId([
+        DISTRIBUTE_PREFIX,
+        distributionEventId,
+        distributorAddress,
+      ])
+      let distributeDistributionEvent = new DistributeDistributionEvent(
+        distributeDistributionEventId,
+      )
+      distributeDistributionEvent.timestamp = timestamp
+      distributeDistributionEvent.account = distributorAddress
+      distributeDistributionEvent.logIndex = logIdx
+      distributeDistributionEvent.token = tokenId
+      distributeDistributionEvent.amount = distributorAmount
+      distributeDistributionEvent.distributionEvent = distributionEventId
+      distributeDistributionEvent.save()
+    }
+  }
+
+  let recipients = split.recipients.load()
+  for (let i: i32 = 0; i < recipients.length; i++) {
+    let recipient = recipients[i]
+    let ownership = recipient.ownership
+    let recipientAmount = amount.times(ownership).div(totalAllocation)
+
+    let receiveDistributionEventId = createJointId([
+      RECEIVE_PREFIX,
+      distributionEventId,
+      recipient.account,
+    ])
+    let receiveDistributionEvent = new ReceiveDistributionEvent(
+      receiveDistributionEventId,
+    )
+    receiveDistributionEvent.timestamp = timestamp
+    receiveDistributionEvent.account = recipient.account
+    receiveDistributionEvent.logIndex = logIdx
+    receiveDistributionEvent.token = tokenId
+    receiveDistributionEvent.amount = recipientAmount
+    receiveDistributionEvent.distributionEvent = distributionEventId
+    receiveDistributionEvent.save()
+
+    if (split.distributeDirection == 'push') {
+      updateWithdrawalAmount(
+        splitId,
+        recipient.account,
+        tokenId,
+        recipientAmount,
+      )
+    }
+  }
+}
+
+function getTotalAllocation(split: Split): BigInt {
+  let totalAllocation = ZERO
+  let recipients = split.recipients.load()
+  for (let i = 0; i < recipients.length; i++) {
+    totalAllocation = totalAllocation.plus(recipients[i].ownership)
+  }
+
+  return totalAllocation
+}

@@ -7,6 +7,7 @@ enum ParentEntityType {
 enum AccountType {
   user
   split
+  splitV2
   vesting
   waterfall
   liquidSplit
@@ -20,8 +21,13 @@ type Account @entity {
   internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
   withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
   distributions: [TokenDistribution!]! @derivedFrom(field: "account")
+  warehouseTokenBalances: [WarehouseTokenBalance!]!
+    @derivedFrom(field: "account")
+  warehouseDeposits: [WarehouseDeposit!]! @derivedFrom(field: "account")
+  warehouseWithdraws: [WarehouseWithdraw!]! @derivedFrom(field: "account")
   accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
   contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
+  withdrawConfig: WarehouseWithdrawConfig! @derivedFrom(field: "account")
   createdBlock: Int!
   latestBlock: Int!
   latestActivity: BigInt!
@@ -100,26 +106,30 @@ type ContractEarningsWithdrawal implements ContractEarningsBalance @entity {
   amount: BigInt!
 }
 
+type SplitRecipient @entity {
+  id: ID! # ${splitId}-${accountId}-${idx}
+  split: Split!
+  idx: BigInt!
+  account: Account!
+  ownership: BigInt!
+}
+
 type Split implements Contract @entity {
   id: ID! # ethereum address
   account: Account!
   parentEntityType: ParentEntityType
-
   controller: Account!
-  newPotentialController: Account!
   distributorFee: BigInt!
   # can't use derived relations inside mapping.ts
   # recipients: [Recipient!]! @derivedFrom(field: "split")
   recipients: [SplitRecipient!]! @derivedFrom(field: "split")
 
+  newPotentialController: Account!
   liquidSplit: LiquidSplit @derivedFrom(field: "split")
-}
 
-type SplitRecipient @entity {
-  id: ID! # ${splitId}-${accountId}
-  split: Split!
-  account: Account!
-  ownership: BigInt!
+  distributionsPaused: Boolean!
+  distributeDirection: DistributeDirection!
+  creator: Account!
 }
 
 type VestingModule implements Contract @entity {
@@ -344,6 +354,11 @@ enum SetSplitType {
   update
 }
 
+enum DistributeDirection {
+  push
+  pull
+}
+
 type SetSplitEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # sse-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -369,6 +384,7 @@ type RecipientAddedEvent implements AccountEvent @entity(immutable: true) {
 
   setSplitEvent: SetSplitEvent!
   ownership: BigInt!
+  idx: BigInt!
 }
 
 type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
@@ -379,6 +395,36 @@ type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
   upstreamAccount: Account
 
   setSplitEvent: SetSplitEvent!
+  idx: BigInt!
+}
+
+type DistributionFeeUpdatedEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # dfe-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  distributorFee: BigInt!
+}
+
+type DistributeDirectionUpdatedEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # dde-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  distributeDirection: DistributeDirection!
+}
+
+type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
+  id: ID! # dpe-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIdx: BigInt!
+
+  paused: Boolean!
 }
 
 type DistributionEvent implements AccountEvent @entity(immutable: true) {
@@ -391,6 +437,8 @@ type DistributionEvent implements AccountEvent @entity(immutable: true) {
   transaction: Transaction!
   token: Token!
   amount: BigInt!
+  distributeDirection: DistributeDirection!
+  distributor: Account!
 
   receiveDistributionEvents: [ReceiveDistributionEvent!]!
     @derivedFrom(field: "distributionEvent")
@@ -410,7 +458,8 @@ type ReceiveDistributionEvent implements AccountEvent @entity(immutable: true) {
   distributionEvent: DistributionEvent!
 }
 
-type DistributeDistributionEvent implements AccountEvent @entity(immutable: true) {
+type DistributeDistributionEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # d-de-${txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
   account: Account!
@@ -462,7 +511,8 @@ type ControlTransferEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "controlTransferEvent")
 }
 
-type FromUserControlTransferEvent implements AccountEvent @entity(immutable: true) {
+type FromUserControlTransferEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # fu-ct-{txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
   account: Account!
@@ -472,7 +522,8 @@ type FromUserControlTransferEvent implements AccountEvent @entity(immutable: tru
   controlTransferEvent: ControlTransferEvent!
 }
 
-type ToUserControlTransferEvent implements AccountEvent @entity(immutable: true) {
+type ToUserControlTransferEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # tu-ct-{txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
   account: Account!
@@ -526,7 +577,8 @@ type ReceiveVestedFundsEvent implements AccountEvent @entity(immutable: true) {
   releaseVestingFundsEvent: ReleaseVestingFundsEvent!
 }
 
-type CreateWaterfallModuleEvent implements AccountEvent @entity(immutable: true) {
+type CreateWaterfallModuleEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # cwme-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -539,7 +591,8 @@ type CreateWaterfallModuleEvent implements AccountEvent @entity(immutable: true)
     @derivedFrom(field: "createWaterfallEvent")
 }
 
-type WaterfallRecipientAddedEvent implements AccountEvent @entity(immutable: true) {
+type WaterfallRecipientAddedEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
   account: Account!
@@ -563,7 +616,8 @@ type WaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "waterfallFundsEvent")
 }
 
-type ReceiveWaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
+type ReceiveWaterfallFundsEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # r-wfe-${txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
   account: Account!
@@ -574,7 +628,8 @@ type ReceiveWaterfallFundsEvent implements AccountEvent @entity(immutable: true)
   waterfallFundsEvent: WaterfallFundsEvent!
 }
 
-type RecoverNonWaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
+type RecoverNonWaterfallFundsEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # rnwfe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -589,7 +644,8 @@ type RecoverNonWaterfallFundsEvent implements AccountEvent @entity(immutable: tr
     @derivedFrom(field: "recoverNonWaterfallFundsEvent")
 }
 
-type ReceiveNonWaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
+type ReceiveNonWaterfallFundsEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # r-rnwfe-${txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
   account: Account!
@@ -615,7 +671,8 @@ enum NFTTransferType {
   burn
 }
 
-type LiquidSplitNFTTransferEvent implements AccountEvent @entity(immutable: true) {
+type LiquidSplitNFTTransferEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # nte-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -642,7 +699,8 @@ type LiquidSplitNFTAddedEvent implements AccountEvent @entity(immutable: true) {
   nftTransferEvent: LiquidSplitNFTTransferEvent!
 }
 
-type LiquidSplitNFTRemovedEvent implements AccountEvent @entity(immutable: true) {
+type LiquidSplitNFTRemovedEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # rem-nte-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -666,7 +724,8 @@ type CreateSwapperEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "createSwapperEvent")
 }
 
-type UpdateSwapperBeneficiaryEvent implements AccountEvent @entity(immutable: true) {
+type UpdateSwapperBeneficiaryEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # usbe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -681,7 +740,8 @@ type UpdateSwapperBeneficiaryEvent implements AccountEvent @entity(immutable: tr
     @derivedFrom(field: "updateSwapperEvent")
 }
 
-type SwapperBeneficiaryAddedEvent implements AccountEvent @entity(immutable: true) {
+type SwapperBeneficiaryAddedEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
   account: Account!
@@ -692,7 +752,8 @@ type SwapperBeneficiaryAddedEvent implements AccountEvent @entity(immutable: tru
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent
 }
 
-type SwapperBeneficiaryRemovedEvent implements AccountEvent @entity(immutable: true) {
+type SwapperBeneficiaryRemovedEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
   account: Account!
@@ -780,7 +841,8 @@ type ReceiveSwappedFundsEvent implements AccountEvent @entity(immutable: true) {
   swapFundsEvent: SwapFundsEvent!
 }
 
-type CreatePassThroughWalletEvent implements AccountEvent @entity(immutable: true) {
+type CreatePassThroughWalletEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # cptwe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -792,7 +854,8 @@ type CreatePassThroughWalletEvent implements AccountEvent @entity(immutable: tru
   passThroughAccount: Account!
 }
 
-type UpdatePassThroughAccountEvent implements AccountEvent @entity(immutable: true) {
+type UpdatePassThroughAccountEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # uptae-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -829,7 +892,8 @@ type PassThroughFundsEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "passThroughFundsEvent")
 }
 
-type ReceivePassThroughFundsEvent implements AccountEvent @entity(immutable: true) {
+type ReceivePassThroughFundsEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # r-ptfe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -839,7 +903,8 @@ type ReceivePassThroughFundsEvent implements AccountEvent @entity(immutable: tru
   passThroughFundsEvent: PassThroughFundsEvent!
 }
 
-type ReceiveOwnerSwappedDiversifierFundsEvent implements AccountEvent @entity(immutable: true) {
+type ReceiveOwnerSwappedDiversifierFundsEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! #
   timestamp: BigInt!
   account: Account!
@@ -861,7 +926,8 @@ type SwapDiversifierFundsBalance @entity(immutable: true) {
   ownerSwapDiversifierFundsEvent: OwnerSwapDiversifierFundsEvent!
 }
 
-type OwnerSwapDiversifierFundsEvent implements AccountEvent @entity(immutable: true) {
+type OwnerSwapDiversifierFundsEvent implements AccountEvent
+  @entity(immutable: true) {
   id: ID! # osdfe-${inputToken}-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
@@ -872,4 +938,150 @@ type OwnerSwapDiversifierFundsEvent implements AccountEvent @entity(immutable: t
 
   swapDiversifierFundsBalances: [SwapDiversifierFundsBalance!]
     @derivedFrom(field: "ownerSwapDiversifierFundsEvent")
+}
+
+# Warehouse entities
+
+interface WarehouseBalance {
+  id: ID! # ${prefix}-${accountId}-${tokenId}
+  amount: BigInt!
+  account: Account!
+  tokenId: BigInt!
+  token: Token!
+}
+
+type WarehouseTokenBalance implements WarehouseBalance @entity {
+  id: ID! # wtb-${accountId}-${tokenId}
+  amount: BigInt!
+  tokenId: BigInt!
+  account: Account!
+  token: Token!
+}
+
+type WarehouseDeposit implements WarehouseBalance @entity {
+  id: ID! # wd-${accountId}-${tokenId}
+  amount: BigInt!
+  tokenId: BigInt!
+  account: Account!
+  token: Token!
+}
+
+type WarehouseWithdraw implements WarehouseBalance @entity {
+  id: ID! # ww-${accountId}-${tokenId}
+  amount: BigInt!
+  tokenId: BigInt!
+  account: Account!
+  token: Token!
+}
+
+type WarehouseReward implements WarehouseBalance @entity {
+  id: ID! # wr-${accountId}-${tokenId}
+  amount: BigInt!
+  tokenId: BigInt!
+  account: Account!
+  token: Token!
+}
+
+type WarehouseWithdrawConfig @entity {
+  id: ID! # ethereum address
+  account: Account!
+
+  incentive: BigInt!
+  paused: Boolean!
+}
+
+type WarehouseTransferEvent implements AccountEvent @entity(immutable: true) {
+  id: ID! # wte-${txHash}-${logIdx}
+  timestamp: BigInt!
+  logIndex: BigInt!
+
+  caller: Account!
+  sender: Account!
+  receiver: Account!
+  token: Token!
+  amount: BigInt!
+}
+
+type WarehouseWithdrawEvent implements AccountEvent @entity(immutable: true) {
+  id: ID! # wwe-${txHash}-${logIdx}
+  timestamp: BigInt!
+  logIndex: BigInt!
+
+  owner: Account!
+  withdrawer: Account!
+  token: Token!
+  amount: BigInt!
+  reward: BigInt!
+}
+
+type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
+  id: ID! # wwe-${txHash}-${logIdx}
+  timestamp: BigInt!
+  logIndex: BigInt!
+
+  token: Token!
+  amount: BigInt!
+  spender: Account!
+  owner: Account!
+}
+
+type WarehouseNonceInvalidationEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # wni-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  nonce: BigInt!
+}
+
+type WarehouseOperatorSetEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # wos-${txHash}-${logIdx}
+  timestamp: BigInt!
+  logIndex: BigInt!
+
+  owner: Account!
+  operator: Account!
+  approved: Boolean!
+}
+
+type WarehouseWithdrawConfigUpdatedEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # wwce-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  incentive: BigInt!
+  paused: Boolean!
+}
+
+type Call @entity(immutable: true) {
+  id: ID! # ${txHash}-${to}-${index}
+  to: Bytes!
+  data: Bytes!
+  value: BigInt!
+
+  event: WalletExecCallEvent
+}
+
+type WalletExecCallEvent implements AccountEvent @entity(immutable: true) {
+  id: ID! # wece-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  calls: [Call!] @derivedFrom(field: "event")
+}
+
+type OwnershipTransferredEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # ote-{txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  oldOwner: Account!
+  newOwner: Account!
 }

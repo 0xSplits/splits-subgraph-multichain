@@ -1,4 +1,4 @@
-import { Address, store, log } from '@graphprotocol/graph-ts'
+import { Address, store, log, BigInt } from '@graphprotocol/graph-ts'
 import {
   CancelControlTransfer,
   ControlTransfer,
@@ -101,19 +101,30 @@ export function handleCreateSplit(event: CreateSplit): void {
   split.controller = event.params.controller.toHexString()
   split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = event.params.distributorFee
+  split.distributeDirection = 'pull'
+  split.distributionsPaused = false
+  split.creator = ZERO_ADDRESS
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
     createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
-    let recipientId = createJointId([splitId, accountId])
+    let recipientId = createJointId([splitId, accountId, i.toString()])
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitId
     recipient.account = accountId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
-    saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, splitId, accountId, percentAllocations[i])
+    saveSplitRecipientAddedEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      accountId,
+      recipient.idx,
+      percentAllocations[i],
+    )
   }
 
   let liquidSplitController = LiquidSplit.load(controllerId)
@@ -231,16 +242,24 @@ export function handleUpdateSplit(event: UpdateSplit): void {
     let accountId = accounts[i].toHexString()
     createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
-    let recipientId = createJointId([splitId, accountId])
+    let recipientId = createJointId([splitId, accountId, i.toString()])
     newRecipientIdSet.add(recipientId)
     let recipient = new SplitRecipient(recipientId)
     recipient.account = accountId
     recipient.split = splitId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
     if (shouldSaveRecipientEvents && !oldRecipientIds.includes(recipientId)) {
-      saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, splitId, accountId, percentAllocations[i])
+      saveSplitRecipientAddedEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        accountId,
+        recipient.idx,
+        percentAllocations[i],
+      )
     }
   }
 
@@ -254,8 +273,8 @@ export function handleUpdateSplit(event: UpdateSplit): void {
           timestamp,
           txHash,
           logIdx,
-          splitId,
           recipient.account,
+          recipient.idx,
         )
       store.remove('SplitRecipient', recipient.id)
     }
