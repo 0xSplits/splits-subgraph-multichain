@@ -577,9 +577,8 @@ export function updateWithdrawalAmount(
         contractEarnings.id,
         tokenId,
       ])
-      let contractEarningsInternalBalance = ContractEarningsInternalBalance.load(
-        contractEarningsInternalBalanceId,
-      )
+      let contractEarningsInternalBalance =
+        ContractEarningsInternalBalance.load(contractEarningsInternalBalanceId)
       if (contractEarningsInternalBalance) {
         if (contractEarningsInternalBalance.amount > ZERO) {
           let contractEarningsWithdrawalId = createJointId([
@@ -637,9 +636,7 @@ function getContractEarnings(accountId: string): ContractEarnings[] {
   return account.contractEarnings.load()
 }
 
-export function getSplit(
-  splitId: string,
-): Split | null {
+export function getSplit(splitId: string): Split | null {
   let split = Split.load(splitId)
   if (!split) {
     throw new Error('Split must exist')
@@ -670,9 +667,7 @@ export function getVestingModule(
   return vesting
 }
 
-export function getLiquidSplit(
-  liquidSplitId: string,
-): LiquidSplit | null {
+export function getLiquidSplit(liquidSplitId: string): LiquidSplit | null {
   let liquidSplit = LiquidSplit.load(liquidSplitId)
   if (!liquidSplit) {
     throw new Error('Liquid split must exist')
@@ -681,9 +676,7 @@ export function getLiquidSplit(
   return liquidSplit
 }
 
-export function getSwapper(
-  swapperId: string,
-): Swapper | null {
+export function getSwapper(swapperId: string): Swapper | null {
   let swapper = Swapper.load(swapperId)
   if (!swapper) {
     throw new Error('Swapper must exist')
@@ -731,21 +724,22 @@ export function createAccount(
   address: string,
   type: string,
   blockNumber: i32,
-  timestamp: BigInt
-): void {
+  timestamp: BigInt,
+): Account {
   let account = Account.load(address)
   if (account) {
     if (account.type != type) {
-      if (type == 'user') return // Cannot convert contract to user
-      if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
+      if (type == 'user') return account // Cannot convert contract to user
+      if (account.type != 'user')
+        throw new Error('Cannot convert contract to another contract')
 
       account.type = type
       account.save()
     }
 
-    return
-  } 
-  
+    return account
+  }
+
   account = new Account(address)
   account.type = type
   account.createdBlock = blockNumber
@@ -753,25 +747,41 @@ export function createAccount(
   account.latestActivity = timestamp
 
   account.save()
+
+  return account
 }
 
 export function updateAccount(
   address: string,
   blockNumber: i32,
-  timestamp: BigInt
-): void {
+  timestamp: BigInt,
+): Account {
   let account = Account.load(address) as Account
   if (blockNumber > account.latestBlock) {
     account.latestBlock = blockNumber
     account.latestActivity = timestamp
     account.save()
   }
+  return account
+}
+
+export function createAndUpdateAccount(
+  address: string,
+  blockNumber: i32,
+  timestamp: BigInt,
+): Account {
+  let account = Account.load(address)
+  if (!account) {
+    return createAccount(address, 'user', blockNumber, timestamp)
+  } else {
+    return updateAccount(address, blockNumber, timestamp)
+  }
 }
 
 export function saveToken(address: string): Token {
-  let token = Token.load(address);
+  let token = Token.load(address)
   if (!token) {
-    token = new Token(address);
+    token = new Token(address)
 
     let erc20Contract = ERC20.bind(Address.fromString(address))
     let symbolResult = erc20Contract.try_symbol()
@@ -790,7 +800,7 @@ export function saveToken(address: string): Token {
       token.decimals = decimals
     }
 
-    token.save();
+    token.save()
   }
-  return token;
+  return token
 }

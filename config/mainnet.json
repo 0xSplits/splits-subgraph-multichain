@@ -10,6 +10,8 @@
   "passThroughWalletFactoryAddress": "'0xF5aCC1568706Fbf9A55a77DdBe8DF907Da95dD6B'",
   "diversifierFactoryAddress": "'0x78791997483f25217F4C3FE2a568Fe3eFaf77884'",
   "chainlinkOracleFactoryAddress": "'0xD28182C2E11519ad081E7fa9da711274b7096098'",
+  "splitsWarehouseAddress": "'0x2ed6c4B5dA6378c7897AC67Ba9e43102Feb694EE'",
+  "splitFactoryV2Address": "'0x2ed6c4B5dA6378c7897AC67Ba9e43102Feb694EE'",
   "splitStartBlock": "14206768",
   "vestingStartBlock": "14722373",
   "waterfallStartBlock": "15684597",
@@ -20,6 +22,9 @@
   "passThroughWalletStartBlock": "17396007",
   "diversifierStartBlock": "17396020",
   "chainlinkOracleStartBlock": "18780762",
+  "splitsWarehouseStartBlock": "14206768",
+  "splitFactoryV2StartBlock": "14206768",
   "ethereum": true,
-  "swapper": true
+  "swapper": true,
+  "splits-v2": true
 }

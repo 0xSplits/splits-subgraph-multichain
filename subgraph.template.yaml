@@ -317,6 +317,60 @@ dataSources:
           handler: handleCreateDiversifier
       file: ./src/templates.mapping.ts
   {{/swapper}}
+  {{#splits-v2}}
+  - kind: ethereum/contract
+    name: SplitsWarehouse
+    network: {{network}}
+    source:
+      address: {{{splitsWarehouseAddress}}}
+      abi: SplitsWarehouse
+      startBlock: {{splitsWarehouseStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - WarehouseDeposit
+        - WarehouseWithdraw
+        - WarehouseWithdrawConfig
+      abis:
+        - name: SplitsWarehouse
+          file: ./abis/SplitsWarehouse.json
+      eventHandlers:
+        - event: Approval(indexed address,indexed address,indexed uint256,uint256)
+          handler: handleApproval
+        - event: NonceInvalidation(indexed address,indexed uint256)
+          handler: handleNonceInvalidation
+        - event: OperatorSet(indexed address,indexed address,bool)
+          handler: handleOperatorSet
+        - event: Transfer(address,indexed address,indexed address,indexed uint256,uint256)
+          handler: handleTransfer
+        - event: Withdraw(indexed address,indexed address,indexed address,uint256,uint256)
+          handler: handleWithdraw
+        - event: WithdrawConfigUpdated(indexed address,(uint16,bool))
+          handler: handleWithdrawConfigUpdated
+      file: ./src/splits-warehouse.mapping.ts
+  - kind: ethereum/contract
+    name: SplitFactoryV2
+    network: {{network}}
+    source:
+      address: {{{splitFactoryV2Address}}}
+      abi: SplitFactoryV2
+      startBlock: {{splitFactoryV2StartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - SplitV2
+      abis:
+        - name: SplitFactoryV2
+          file: ./abis/SplitFactoryV2.json
+      eventHandlers:
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16,bool),address,address)
+          handler: handleSplitCreated
+      file: ./src/split-factory-v2.mapping.ts
+  {{/splits-v2}}
 templates:
   - kind: ethereum/contract
     name: VestingModule
@@ -506,3 +560,29 @@ templates:
         - event: PassThrough(indexed address,address[],uint256[])
           handler: handlePassThrough
       file: ./src/pass-through-wallet.mapping.ts
+  - kind: ethereum/contract
+    name: SplitWalletV2
+    network: {{network}}
+    source:
+      abi: SplitWalletV2
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - SplitV2
+      abis:
+        - name: SplitWalletV2
+          file: ./abis/SplitWalletV2.json
+      eventHandlers:
+        - event: ExecCalls((address,uint256,bytes)[])
+          handler: handleExecCalls
+        - event: OwnershipTransferred(indexed address,indexed address)
+          handler: handleOwnershipTransferred
+        - event: SetPaused(bool)
+          handler: handleSetPaused
+        - event: SplitDistributed(indexed address,indexed address,uint256)
+          handler: handleSplitDistributed
+        - event: SplitUpdated((address[],uint256[],uint256,uint16,bool))
+          handler: handleSplitUpdated
+      file: ./src/split-wallet-v2.mapping.ts
