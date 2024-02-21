@@ -758,8 +758,13 @@ export function createAccount(
   let stringType = accountTypeToString(type)
   let account = Account.load(address)
   if (account) {
-    if (account.type != stringType) {
-      if (stringType == 'user') return // Cannot convert contract to user
+    // user entities are created in indexing if an address is encountered before a contract is created.
+    // However, a contract may still be deployed to this address later via CREATE2. Therefore, we need
+    // to support updating a user account to become a contract
+    // user -> contract: ok, expected to happen. Update type
+    // contract -> user: ok, expected to happen, but don't update type
+    // contractA -> contractB: error, not expected to happen
+    if (account.type != stringType && stringType != 'user') {
       if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
 
       account.type = stringType
@@ -767,7 +772,7 @@ export function createAccount(
     }
 
     return
-  } 
+  }
   
   account = new Account(address)
   account.type = stringType
