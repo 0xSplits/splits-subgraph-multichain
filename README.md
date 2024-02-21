@@ -28,6 +28,6 @@ For DB and Pipeline setup, see instructions [here](/src/pipelines/README.md)
 
 ### Deploy
 
-There is a deploy script at deploy/deploy.ts. When calling it you pass it a network and a version number. It will handle both building the subgraph files & deploying to goldsky. Example call:
+There is a deploy script at scripts/deploy.ts. When calling it you pass it a network and a version number. It will handle both building the subgraph files & deploying to goldsky. Example call:
 
-`pnpm ts-node deploy/deploy.ts --network=polygon --version=0.0.3`
+`pnpm ts-node scripts/deploy.ts --network=polygon --version=0.0.3`

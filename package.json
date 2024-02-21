@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.17",
+    "dotenv": "^16.4.5",
     "mustache": "^4.2.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
