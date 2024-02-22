@@ -115,6 +115,8 @@ export function handleCreateSplit(event: CreateSplit): void {
   split.controller = event.params.controller.toHexString()
   split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = event.params.distributorFee
+  split.distributeDirection = 'pull'
+  split.distributionsPaused = false
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
@@ -127,7 +129,13 @@ export function handleCreateSplit(event: CreateSplit): void {
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
-    saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
+    saveSplitRecipientAddedEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      accountId,
+      percentAllocations[i],
+    )
   }
 
   let liquidSplitController = LiquidSplit.load(controllerId)
@@ -195,12 +203,7 @@ export function handleInitiateControlTransfer(
   let timestamp = event.block.timestamp
 
   let newPotentialController = event.params.newPotentialController.toHexString()
-  createAccount(
-    newPotentialController,
-    'user',
-    blockNumber,
-    timestamp,
-  )
+  createAccount(newPotentialController, 'user', blockNumber, timestamp)
 
   split.newPotentialController = newPotentialController
   split.save()
@@ -256,7 +259,13 @@ export function handleUpdateSplit(event: UpdateSplit): void {
     recipient.save()
 
     if (shouldSaveRecipientEvents && !oldRecipientIds.includes(recipientId)) {
-      saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
+      saveSplitRecipientAddedEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        accountId,
+        percentAllocations[i],
+      )
     }
   }
 

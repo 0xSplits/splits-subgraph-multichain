@@ -20,7 +20,6 @@ import {
 import {
   DISTRIBUTE_PREFIX,
   DISTRIBUTION_EVENT_PREFIX,
-  PERCENTAGE_SCALE,
   RECEIVE_PREFIX,
   ZERO,
   ZERO_ADDRESS,
@@ -28,6 +27,7 @@ import {
   createAndUpdateAccount,
   createJointId,
   getSplit,
+  saveControlTransferEvents,
   saveDistributeEvent,
   saveSetSplitEvent,
   saveSplitRecipientAddedEvent,
@@ -108,6 +108,16 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   )
 
   ownershipTransferredEvent.save()
+
+  saveControlTransferEvents(
+    timestamp,
+    txHash,
+    logIndex,
+    event.address.toHexString(),
+    'transfer',
+    ownershipTransferredEvent.oldOwner,
+    ownershipTransferredEvent.newOwner,
+  )
 }
 
 export function handleSetPaused(event: SetPaused): void {

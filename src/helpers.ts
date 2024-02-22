@@ -640,7 +640,7 @@ function getContractEarnings(accountId: string): ContractEarnings[] {
   return account.contractEarnings.load()
 }
 
-export function getSplit(splitId: string): Split {
+export function getSplit(splitId: string): Split | null {
   let split = Split.load(splitId)
   if (!split) {
     throw new Error('Split must exist')

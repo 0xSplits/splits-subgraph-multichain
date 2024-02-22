@@ -9,6 +9,7 @@ import {
   saveSetSplitEvent,
   saveSplitRecipientAddedEvent,
 } from './helpers'
+import { SplitWalletV2 } from '../generated/templates'
 
 export function handleSplitCreated(event: SplitCreated): void {
   let splitAddress = event.params.split.toHexString()
@@ -63,4 +64,6 @@ export function handleSplitCreated(event: SplitCreated): void {
       recipient.ownership,
     )
   }
+
+  SplitWalletV2.create(event.params.split)
 }

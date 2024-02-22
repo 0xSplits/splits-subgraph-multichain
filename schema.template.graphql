@@ -391,7 +391,7 @@ type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
 
 type DistributionFeeUpdatedEvent implements AccountEvent
   @entity(immutable: true) {
-  id: ID!
+  id: ID! # dfe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
   logIndex: BigInt!
@@ -401,7 +401,7 @@ type DistributionFeeUpdatedEvent implements AccountEvent
 
 type DistributeDirectionUpdatedEvent implements AccountEvent
   @entity(immutable: true) {
-  id: ID!
+  id: ID! # dde-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
   logIndex: BigInt!
@@ -410,7 +410,7 @@ type DistributeDirectionUpdatedEvent implements AccountEvent
 }
 
 type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
-  id: ID!
+  id: ID! # dpe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
   logIdx: BigInt!
