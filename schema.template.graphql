@@ -111,7 +111,7 @@ type SplitRecipient @entity {
   ownership: BigInt!
 }
 
-type Split implements Contract & Split @entity {
+type Split implements Contract @entity {
   id: ID! # ethereum address
   account: Account!
   parentEntityType: ParentEntityType
@@ -124,8 +124,9 @@ type Split implements Contract & Split @entity {
   newPotentialController: Account!
   liquidSplit: LiquidSplit @derivedFrom(field: "split")
 
-  distributionsPaused: Boolean!
-  distributeDirection: DistributeDirection!
+  distributionsPaused: Boolean
+  distributeDirection: DistributeDirection
+  creator: Account
 }
 
 type VestingModule implements Contract @entity {
@@ -367,10 +368,6 @@ type SetSplitEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "setSplitEvent")
   recipientRemovedEvents: [RecipientRemovedEvent!]
     @derivedFrom(field: "setSplitEvent")
-  distributionFeeUpdatedEvents: [DistributionFeeUpdatedEvent!]
-    @derivedFrom(field: "setSplitEvent")
-  distributeDirectionUpdatedEvents: [DistributeDirectionUpdatedEvent!]
-    @derivedFrom(field: "setSplitEvent")
 }
 
 type RecipientAddedEvent implements AccountEvent @entity(immutable: true) {
@@ -399,7 +396,6 @@ type DistributionFeeUpdatedEvent implements AccountEvent
   account: Account!
   logIndex: BigInt!
 
-  setSplitEvent: SetSplitEvent!
   distributorFee: BigInt!
 }
 
@@ -410,8 +406,16 @@ type DistributeDirectionUpdatedEvent implements AccountEvent
   account: Account!
   logIndex: BigInt!
 
-  setSplitEvent: SetSplitEvent!
   distributeDirection: DistributeDirection!
+}
+
+type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
+  id: ID!
+  timestamp: BigInt!
+  account: Account!
+  logIdx: BigInt!
+
+  paused: Boolean!
 }
 
 type DistributionEvent implements AccountEvent @entity(immutable: true) {
@@ -1005,4 +1009,33 @@ type WarehouseWithdrawConfigUpdatedEvent implements AccountEvent
 
   incentive: BigInt!
   paused: Boolean!
+}
+
+type Call @entity(immutable: true) {
+  id: ID! # ${txHash}-${to}-${index}
+  to: Bytes!
+  data: Bytes!
+  value: BigInt!
+
+  event: WalletExecCallEvent
+}
+
+type WalletExecCallEvent implements AccountEvent @entity(immutable: true) {
+  id: ID! # wece-${txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  calls: [Call!] @derivedFrom(field: "event")
+}
+
+type OwnershipTransferredEvent implements AccountEvent
+  @entity(immutable: true) {
+  id: ID! # ote-{txHash}-${logIdx}
+  timestamp: BigInt!
+  account: Account!
+  logIndex: BigInt!
+
+  oldOwner: Account!
+  newOwner: Account!
 }

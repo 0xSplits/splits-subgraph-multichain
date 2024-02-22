@@ -1,0 +1,66 @@
+import { BigInt } from '@graphprotocol/graph-ts'
+import { SplitCreated } from '../generated/SplitFactoryV2/SplitFactoryV2'
+import { Split, SplitRecipient } from '../generated/schema'
+import {
+  ZERO_ADDRESS,
+  createAccount,
+  createAndUpdateAccount,
+  createJointId,
+  saveSetSplitEvent,
+  saveSplitRecipientAddedEvent,
+} from './helpers'
+
+export function handleSplitCreated(event: SplitCreated): void {
+  let splitAddress = event.params.split.toHexString()
+  let splitOwner = event.params.owner.toHexString()
+  let splitCreator = event.params.owner.toHexString()
+  let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIdx = event.logIndex
+  let blockNumber = event.block.number.toI32()
+  let splitParams = event.params.splitParams
+
+  createAccount(splitAddress, 'splitV2', blockNumber, timestamp)
+
+  createAndUpdateAccount(splitOwner, blockNumber, timestamp)
+
+  let split = new Split(splitAddress)
+
+  split.account = splitAddress
+  split.controller = splitOwner
+  split.distributorFee = BigInt.fromI32(
+    event.params.splitParams.distributionIncentive,
+  )
+  split.distributionsPaused = false
+  split.newPotentialController = ZERO_ADDRESS
+
+  split.distributeDirection = event.params.splitParams.distributeByPush
+    ? 'push'
+    : 'pull'
+
+  split.creator = splitCreator
+
+  split.save()
+
+  saveSetSplitEvent(timestamp, txHash, logIdx, splitAddress, 'create')
+
+  for (let i = 0; i < splitParams.recipients.length; i++) {
+    let userId = splitParams.recipients[i].toHexString()
+    createAndUpdateAccount(userId, blockNumber, timestamp)
+
+    let recipientId = createJointId([splitAddress, userId])
+    let recipient = new SplitRecipient(recipientId)
+    recipient.split = splitAddress
+    recipient.account = userId
+    recipient.ownership = splitParams.allocations[i]
+    recipient.save()
+
+    saveSplitRecipientAddedEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      recipient.account,
+      recipient.ownership,
+    )
+  }
+}

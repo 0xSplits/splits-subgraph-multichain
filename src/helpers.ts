@@ -253,6 +253,8 @@ export function saveDistributeEvent(
   // Handle regular split vs liquid split
   let accountId = getAccountIdForSplitEvents(splitId)
 
+  let split = getSplit(splitId)
+
   let distEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,
     txHash,
@@ -265,6 +267,8 @@ export function saveDistributeEvent(
   distEvent.account = accountId
   distEvent.amount = amount
   distEvent.token = tokenId
+  if (split.distributeDirection == null) distEvent.distributeDirection = 'pull'
+  else distEvent.distributeDirection = split.distributeDirection as string
   distEvent.save()
   distEvents.push(distEventId)
 
@@ -636,7 +640,7 @@ function getContractEarnings(accountId: string): ContractEarnings[] {
   return account.contractEarnings.load()
 }
 
-export function getSplit(splitId: string): Split | null {
+export function getSplit(splitId: string): Split {
   let split = Split.load(splitId)
   if (!split) {
     throw new Error('Split must exist')

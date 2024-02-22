@@ -362,10 +362,12 @@ dataSources:
       apiVersion: 0.0.7
       language: wasm/assemblyscript
       entities:
-        - SplitV2
+        - Split
       abis:
         - name: SplitFactoryV2
           file: ./abis/SplitFactoryV2.json
+        - name: SplitWalletV2
+          file: ./abis/SplitWalletV2.json
       eventHandlers:
         - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16,bool),address,address)
           handler: handleSplitCreated
@@ -570,7 +572,7 @@ templates:
       apiVersion: 0.0.7
       language: wasm/assemblyscript
       entities:
-        - SplitV2
+        - Split
       abis:
         - name: SplitWalletV2
           file: ./abis/SplitWalletV2.json

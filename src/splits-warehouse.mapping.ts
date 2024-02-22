@@ -33,7 +33,9 @@ const WAREHOUSE_WITHDRAW_PREFIX = 'ww'
 const WAREHOUSE_REWARD_PREFIX = 'wr'
 const WAREHOUSE_TOKEN_BALANCE_PREFIX = 'wtb'
 
-export function handleWithdrawConfigUpdate(event: WithdrawConfigUpdated): void {
+export function handleWithdrawConfigUpdated(
+  event: WithdrawConfigUpdated,
+): void {
   let owner = event.params.owner.toHexString()
 
   // create account if it doesn't exist
@@ -78,7 +80,7 @@ export function handleWithdrawConfigUpdate(event: WithdrawConfigUpdated): void {
   withdrawConfigUpdateEvent.save()
 }
 
-export function handleNonceInvalidation(event: NonceInvalidation) {
+export function handleNonceInvalidation(event: NonceInvalidation): void {
   let owner = event.params.owner.toHexString()
   let nonce = event.params.nonce
 
@@ -138,7 +140,7 @@ export function handleOperatorSet(event: OperatorSet): void {
   operatorSetEvent.save()
 }
 
-export function handleApprovalEvent(event: Approval) {
+export function handleApproval(event: Approval): void {
   let owner = event.params.owner.toHexString()
   let spender = event.params.spender.toHexString()
   let amount = event.params.amount
@@ -170,7 +172,7 @@ export function handleApprovalEvent(event: Approval) {
   approvalSetEvent.save()
 }
 
-export function handleTransferEvent(event: Transfer) {
+export function handleTransfer(event: Transfer): void {
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
@@ -234,7 +236,7 @@ export function handleTransferEvent(event: Transfer) {
   )
 }
 
-export function handleWithdrawEvent(event: Withdraw) {
+export function handleWithdraw(event: Withdraw): void {
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
@@ -282,7 +284,7 @@ function updateWarehouseTokenBalance(
   token: string,
   amount: BigInt,
   tokenId: BigInt,
-) {
+): void {
   let userBalanceID = createJointId([
     WAREHOUSE_TOKEN_BALANCE_PREFIX,
     user,
@@ -308,7 +310,7 @@ function updateWarehouseDeposit(
   token: string,
   amount: BigInt,
   tokenId: BigInt,
-) {
+): void {
   let userDepositID = createJointId([WAREHOUSE_DEPOSIT_PREFIX, user, token])
 
   let userDeposit = WarehouseDeposit.load(userDepositID)
@@ -330,7 +332,7 @@ function updateWarehouseWithdraw(
   token: string,
   amount: BigInt,
   tokenId: BigInt,
-) {
+): void {
   let userWithdrawID = createJointId([WAREHOUSE_WITHDRAW_PREFIX, user, token])
 
   let userWithdraw = WarehouseWithdraw.load(userWithdrawID)
@@ -352,7 +354,7 @@ function updateWarehouseReward(
   token: string,
   amount: BigInt,
   tokenId: BigInt,
-) {
+): void {
   let userRewardID = createJointId([WAREHOUSE_REWARD_PREFIX, user, token])
 
   let userReward = WarehouseReward.load(userRewardID)
