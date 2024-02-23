@@ -48,7 +48,7 @@ export function handleSplitCreated(event: SplitCreated): void {
     let userId = splitParams.recipients[i].toHexString()
     createAndUpdateAccount(userId, blockNumber, timestamp)
 
-    let recipientId = createJointId([splitAddress, userId])
+    let recipientId = createJointId([splitAddress, userId, i.toString()])
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitAddress
     recipient.account = userId
@@ -61,6 +61,7 @@ export function handleSplitCreated(event: SplitCreated): void {
       txHash,
       logIdx,
       recipient.account,
+      recipient.idx,
       recipient.ownership,
     )
   }

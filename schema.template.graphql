@@ -107,7 +107,7 @@ type ContractEarningsWithdrawal implements ContractEarningsBalance @entity {
 }
 
 type SplitRecipient @entity {
-  id: ID! # ${splitId}-${accountId}
+  id: ID! # ${splitId}-${accountId}-${idx}
   split: Split!
   idx: BigInt!
   account: Account!
@@ -381,6 +381,7 @@ type RecipientAddedEvent implements AccountEvent @entity(immutable: true) {
 
   setSplitEvent: SetSplitEvent!
   ownership: BigInt!
+  idx: BigInt!
 }
 
 type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
@@ -390,6 +391,7 @@ type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
 
   setSplitEvent: SetSplitEvent!
+  idx: BigInt!
 }
 
 type DistributionFeeUpdatedEvent implements AccountEvent

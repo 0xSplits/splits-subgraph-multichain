@@ -184,6 +184,7 @@ export function saveSplitRecipientAddedEvent(
   txHash: string,
   logIdx: BigInt,
   accountId: string,
+  idx: BigInt,
   ownership: BigInt,
 ): void {
   let setSplitEventId = createJointId([
@@ -196,6 +197,7 @@ export function saveSplitRecipientAddedEvent(
     ADDED_PREFIX,
     setSplitEventId,
     accountId,
+    idx.toString(),
   ])
   let recipientAddedEvent = new RecipientAddedEvent(recipientAddedEventId)
   recipientAddedEvent.timestamp = timestamp
@@ -203,6 +205,7 @@ export function saveSplitRecipientAddedEvent(
   recipientAddedEvent.logIndex = logIdx
   recipientAddedEvent.setSplitEvent = setSplitEventId
   recipientAddedEvent.ownership = ownership
+  recipientAddedEvent.idx = idx
   recipientAddedEvent.save()
 }
 
@@ -211,6 +214,7 @@ export function saveSplitRecipientRemovedEvent(
   txHash: string,
   logIdx: BigInt,
   accountId: string,
+  idx: BigInt,
 ): void {
   let setSplitEventId = createJointId([
     SET_SPLIT_EVENT_PREFIX,
@@ -222,12 +226,14 @@ export function saveSplitRecipientRemovedEvent(
     REMOVED_PREFIX,
     setSplitEventId,
     accountId,
+    idx.toString(),
   ])
   let recipientRemovedEvent = new RecipientRemovedEvent(recipientRemovedEventId)
   recipientRemovedEvent.timestamp = timestamp
   recipientRemovedEvent.account = accountId
   recipientRemovedEvent.logIndex = logIdx
   recipientRemovedEvent.setSplitEvent = setSplitEventId
+  recipientRemovedEvent.idx = idx
   recipientRemovedEvent.save()
 }
 

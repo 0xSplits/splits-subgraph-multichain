@@ -123,7 +123,7 @@ export function handleCreateSplit(event: CreateSplit): void {
     let accountId = accounts[i].toHexString()
     createAccount(accountId, 'user', blockNumber, timestamp)
 
-    let recipientId = createJointId([splitId, accountId])
+    let recipientId = createJointId([splitId, accountId, i.toString()])
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitId
     recipient.account = accountId
@@ -136,6 +136,7 @@ export function handleCreateSplit(event: CreateSplit): void {
       txHash,
       logIdx,
       accountId,
+      recipient.idx,
       percentAllocations[i],
     )
   }
@@ -252,7 +253,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
     let accountId = accounts[i].toHexString()
     createAccount(accountId, 'user', blockNumber, timestamp)
 
-    let recipientId = createJointId([splitId, accountId])
+    let recipientId = createJointId([splitId, accountId, i.toString()])
     newRecipientIdSet.add(recipientId)
     let recipient = new SplitRecipient(recipientId)
     recipient.account = accountId
@@ -267,6 +268,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
         txHash,
         logIdx,
         accountId,
+        recipient.idx,
         percentAllocations[i],
       )
     }
@@ -283,6 +285,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
           txHash,
           logIdx,
           recipient.account,
+          recipient.idx,
         )
       store.remove('SplitRecipient', recipient.id)
     }
