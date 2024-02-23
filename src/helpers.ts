@@ -754,6 +754,7 @@ export function getBigIntFromString(str: string, start: i32, end: i32): BigInt {
 export enum AccountType {
   user,
   split,
+  splitV2,
   vesting,
   waterfall,
   liquidSplit,
@@ -832,7 +833,7 @@ export function createAndUpdateAccount(
 ): Account {
   let account = Account.load(address)
   if (!account) {
-    return createAccount(address, 'user', blockNumber, timestamp)
+    return createAccount(address, AccountType.user, blockNumber, timestamp)
   } else {
     return updateAccount(address, blockNumber, timestamp)
   }

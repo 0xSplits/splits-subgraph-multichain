@@ -18,12 +18,12 @@ import {
   ReceiveDistributionEvent,
 } from '../generated/schema'
 import {
+  AccountType,
   DISTRIBUTE_PREFIX,
   DISTRIBUTION_EVENT_PREFIX,
   RECEIVE_PREFIX,
   ZERO,
   ZERO_ADDRESS,
-  addContractEarnings,
   createAccount,
   createAndUpdateAccount,
   createJointId,
@@ -175,7 +175,7 @@ export function handleSplitUpdated(event: SplitUpdated): void {
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
-    createAccount(accountId, 'user', blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId, i.toString()])
     newRecipientIdSet.add(recipientId)
@@ -285,7 +285,12 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     amount = amount.minus(distributorAmount)
 
     if (distributorAddress != ZERO_ADDRESS) {
-      createAccount(distributorAddress, 'user', blockNumber, timestamp)
+      createAccount(
+        distributorAddress,
+        AccountType.user,
+        blockNumber,
+        timestamp,
+      )
 
       let distributeDistributionEventId = createJointId([
         DISTRIBUTE_PREFIX,

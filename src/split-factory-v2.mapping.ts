@@ -2,6 +2,7 @@ import { BigInt } from '@graphprotocol/graph-ts'
 import { SplitCreated } from '../generated/SplitFactoryV2/SplitFactoryV2'
 import { Split, SplitRecipient } from '../generated/schema'
 import {
+  AccountType,
   ZERO_ADDRESS,
   createAccount,
   createAndUpdateAccount,
@@ -21,7 +22,7 @@ export function handleSplitCreated(event: SplitCreated): void {
   let blockNumber = event.block.number.toI32()
   let splitParams = event.params.splitParams
 
-  createAccount(splitAddress, 'splitV2', blockNumber, timestamp)
+  createAccount(splitAddress, AccountType.splitV2, blockNumber, timestamp)
 
   let split = new Split(splitAddress)
 
