@@ -7,6 +7,7 @@ enum ParentEntityType {
 enum AccountType {
   user
   split
+  splitV2
   vesting
   waterfall
   liquidSplit
@@ -26,6 +27,7 @@ type Account @entity {
   warehouseWithdraws: [WarehouseWithdraw!]! @derivedFrom(field: "account")
   accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
   contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
+  withdrawConfig: WarehouseWithdrawConfig! @derivedFrom(field: "account")
   createdBlock: Int!
   latestBlock: Int!
   latestActivity: BigInt!
@@ -107,6 +109,7 @@ type ContractEarningsWithdrawal implements ContractEarningsBalance @entity {
 type SplitRecipient @entity {
   id: ID! # ${splitId}-${accountId}
   split: Split!
+  idx: BigInt!
   account: Account!
   ownership: BigInt!
 }
@@ -124,9 +127,9 @@ type Split implements Contract @entity {
   newPotentialController: Account!
   liquidSplit: LiquidSplit @derivedFrom(field: "split")
 
-  distributionsPaused: Boolean
-  distributeDirection: DistributeDirection
-  creator: Account
+  distributionsPaused: Boolean!
+  distributeDirection: DistributeDirection!
+  creator: Account!
 }
 
 type VestingModule implements Contract @entity {

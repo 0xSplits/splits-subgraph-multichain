@@ -23,8 +23,6 @@ export function handleSplitCreated(event: SplitCreated): void {
 
   createAccount(splitAddress, 'splitV2', blockNumber, timestamp)
 
-  createAndUpdateAccount(splitOwner, blockNumber, timestamp)
-
   let split = new Split(splitAddress)
 
   split.account = splitAddress
@@ -41,7 +39,8 @@ export function handleSplitCreated(event: SplitCreated): void {
 
   split.creator = splitCreator
 
-  split.save()
+  createAndUpdateAccount(split.controller, blockNumber, timestamp)
+  createAndUpdateAccount(split.creator, blockNumber, timestamp)
 
   saveSetSplitEvent(timestamp, txHash, logIdx, splitAddress, 'create')
 
@@ -53,6 +52,7 @@ export function handleSplitCreated(event: SplitCreated): void {
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitAddress
     recipient.account = userId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = splitParams.allocations[i]
     recipient.save()
 
@@ -66,4 +66,5 @@ export function handleSplitCreated(event: SplitCreated): void {
   }
 
   SplitWalletV2.create(event.params.split)
+  split.save()
 }

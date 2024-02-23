@@ -119,6 +119,9 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
   split.controller = controllerId
   split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = call.inputs.distributorFee
+  split.distributeDirection = 'pull'
+  split.distributionsPaused = false
+  split.creator = ZERO_ADDRESS
 
   let accounts = call.inputs.accounts
   let percentAllocations = call.inputs.percentAllocations
@@ -136,10 +139,17 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitId
     recipient.account = accountId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
-    saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
+    saveSplitRecipientAddedEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      accountId,
+      percentAllocations[i],
+    )
   }
 
   let liquidSplitController = LiquidSplit.load(controllerId)
@@ -311,10 +321,11 @@ export function handleInitiateControlTransfer(
     event.params.newPotentialController.toHexString(),
     'user',
     blockNumber,
-    timestamp
+    timestamp,
   )
 
-  split.newPotentialController = event.params.newPotentialController.toHexString()
+  split.newPotentialController =
+    event.params.newPotentialController.toHexString()
   split.save()
 
   let txHash = event.transaction.hash.toHexString()
@@ -344,7 +355,7 @@ export function handleUpdateSplitCall(call: UpdateSplitCall): void {
   let txHash = call.transaction.hash.toHexString()
   let timestamp = call.block.timestamp
   let splitId = call.inputs.split.toHexString()
-  let accounts = call.inputs.accounts.map<string>(acc => acc.toHexString())
+  let accounts = call.inputs.accounts.map<string>((acc) => acc.toHexString())
   let percentAllocations = call.inputs.percentAllocations
   let distributorFee = call.inputs.distributorFee
   _updateSplit(
@@ -366,7 +377,7 @@ export function handleUpdateAndDistributeETHCall(
   let txHash = call.transaction.hash.toHexString()
   let splitId = call.inputs.split.toHexString()
   let tokenId = Address.zero().toHexString()
-  let accounts = call.inputs.accounts.map<string>(acc => acc.toHexString())
+  let accounts = call.inputs.accounts.map<string>((acc) => acc.toHexString())
   let percentAllocations = call.inputs.percentAllocations
   let distributorFee = call.inputs.distributorFee
   let distributorAddress =
@@ -411,7 +422,7 @@ export function handleUpdateAndDistributeERC20Call(
   let txHash = call.transaction.hash.toHexString()
   let splitId = call.inputs.split.toHexString()
   let tokenId = call.inputs.token.toHexString()
-  let accounts = call.inputs.accounts.map<string>(acc => acc.toHexString())
+  let accounts = call.inputs.accounts.map<string>((acc) => acc.toHexString())
   let percentAllocations = call.inputs.percentAllocations
   let distributorFee = call.inputs.distributorFee
   let distributorAddress =
@@ -561,11 +572,18 @@ function _updateSplit(
     let recipient = new SplitRecipient(recipientId)
     recipient.account = accountId
     recipient.split = splitId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
     if (shouldSaveRecipientEvents && !oldRecipientIds.includes(recipientId)) {
-      saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
+      saveSplitRecipientAddedEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        accountId,
+        percentAllocations[i],
+      )
     }
   }
 

@@ -23,6 +23,7 @@ import {
   RECEIVE_PREFIX,
   ZERO,
   ZERO_ADDRESS,
+  addContractEarnings,
   createAccount,
   createAndUpdateAccount,
   createJointId,
@@ -35,6 +36,7 @@ import {
   saveToken,
   updateAccount,
   updateDistributionAmount,
+  updateWithdrawalAmount,
 } from './helpers'
 import { BigInt, store } from '@graphprotocol/graph-ts'
 
@@ -178,15 +180,12 @@ export function handleSplitUpdated(event: SplitUpdated): void {
     let recipientId = createJointId([splitId, accountId])
     newRecipientIdSet.add(recipientId)
 
-    let recipient = SplitRecipient.load(recipientId)
-    if (!recipient) {
-      recipient = new SplitRecipient(recipientId)
-      recipient.account = accountId
-      recipient.split = splitId
-      recipient.ownership = allocations[i]
-    }
-
+    let recipient = new SplitRecipient(recipientId)
+    recipient.account = accountId
+    recipient.split = splitId
     recipient.ownership = allocations[i]
+    recipient.idx = BigInt.fromI32(i)
+
     recipient.save()
 
     if (!oldRecipientIds.includes(recipientId)) {
@@ -274,6 +273,7 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     logIdx.toString(),
   ])
 
+  updateWithdrawalAmount(splitId, splitId, tokenId, amount)
   updateDistributionAmount(splitId, tokenId, amount)
 
   updateAccount(splitId, blockNumber, timestamp)
@@ -325,6 +325,10 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     receiveDistributionEvent.amount = recipientAmount
     receiveDistributionEvent.distributionEvent = distributionEventId
     receiveDistributionEvent.save()
+
+    addContractEarnings(splitId, recipient.id, tokenId, amount)
+
+    updateWithdrawalAmount(splitId, recipient.account, tokenId, recipientAmount)
   }
 }
 

@@ -99,6 +99,15 @@ function addInternalBalance(
   // contractEarnings or a separate distributionEarnings entity.
   if (isDistributorIncentive) return
 
+  addContractEarnings(splitId, accountId, tokenId, amount)
+}
+
+export function addContractEarnings(
+  splitId: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+) {
   let contractEarningsId = saveContractEarnings(splitId, accountId).id
   let contractEarningsInternalBalanceId = createJointId([
     CONTRACT_EARNINGS_INTERNAL_BALANCE_PREFIX,
@@ -253,7 +262,7 @@ export function saveDistributeEvent(
   // Handle regular split vs liquid split
   let accountId = getAccountIdForSplitEvents(splitId)
 
-  let split = getSplit(splitId)
+  let split = getSplit(splitId) as Split
 
   let distEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,
@@ -267,8 +276,7 @@ export function saveDistributeEvent(
   distEvent.account = accountId
   distEvent.amount = amount
   distEvent.token = tokenId
-  if (split.distributeDirection == null) distEvent.distributeDirection = 'pull'
-  else distEvent.distributeDirection = split.distributeDirection as string
+  distEvent.distributeDirection = split.distributeDirection
   distEvent.save()
   distEvents.push(distEventId)
 
@@ -547,7 +555,15 @@ export function updateWithdrawalAmount(
     tokenWithdrawal.save()
   }
 
-  // Modify ContractEarnings
+  updateContractEarningsWithdrawal(contractId, accountId, tokenId, amount)
+}
+
+export function updateContractEarningsWithdrawal(
+  contractId: string | null,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+) {
   if (contractId && contractId != accountId) {
     // Funds were pushed directly to the recipient, did not go through split main
     let contractEarningsId = saveContractEarnings(contractId, accountId).id

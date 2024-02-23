@@ -1,4 +1,4 @@
-import { Address, store, log } from '@graphprotocol/graph-ts'
+import { Address, store, log, BigInt } from '@graphprotocol/graph-ts'
 import {
   CancelControlTransfer,
   ControlTransfer,
@@ -117,6 +117,7 @@ export function handleCreateSplit(event: CreateSplit): void {
   split.distributorFee = event.params.distributorFee
   split.distributeDirection = 'pull'
   split.distributionsPaused = false
+  split.creator = ZERO_ADDRESS
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
@@ -126,6 +127,7 @@ export function handleCreateSplit(event: CreateSplit): void {
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitId
     recipient.account = accountId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
@@ -255,6 +257,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
     let recipient = new SplitRecipient(recipientId)
     recipient.account = accountId
     recipient.split = splitId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
