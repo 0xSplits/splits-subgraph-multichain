@@ -268,7 +268,7 @@ export function saveDistributeEvent(
   // Handle regular split vs liquid split
   let accountId = getAccountIdForSplitEvents(splitId)
 
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let distEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,

@@ -263,7 +263,7 @@ export function handleSplitDistributed(event: SplitDistributed): void {
 
   saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
 
-  let split = getSplit(splitId) as Split
+  let split = getSplit(splitId)
 
   let totalAllocation = getTotalAllocation(split)
 
