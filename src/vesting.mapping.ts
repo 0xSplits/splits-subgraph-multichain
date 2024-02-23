@@ -1,4 +1,4 @@
-import { BigInt, log } from '@graphprotocol/graph-ts'
+import { BigInt } from '@graphprotocol/graph-ts'
 import { CreateVestingModule } from '../generated/VestingModuleFactory/VestingModuleFactory'
 import {
   CreateVestingStream,
@@ -12,9 +12,9 @@ import {
   CreateVestingStreamEvent,
   ReleaseVestingFundsEvent,
   ReceiveVestedFundsEvent,
-  User,
+  Account,
 } from '../generated/schema'
-import { createJointId, createTransactionIfMissing, createUserIfMissing, getVestingModule, saveToken, RECEIVE_PREFIX } from "./helpers"
+import { createJointId, createTransactionIfMissing, getVestingModule, saveToken, RECEIVE_PREFIX, createAccount, updateAccount, AccountType } from "./helpers"
 
 export const ZERO = BigInt.fromI32(0)
 
@@ -28,29 +28,14 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let vestingUser = User.load(vestingModuleId)
-  if (vestingUser) {
-    log.warning(
-      'Trying to create a vesting module, but a user already exists: {}',
-      [vestingModuleId],
-    )
-    return
-  }
-
   let beneficiary = event.params.beneficiary.toHexString()
-  createUserIfMissing(beneficiary, blockNumber, timestamp)
+  createAccount(beneficiary, AccountType.user, blockNumber, timestamp)
 
+  createAccount(vestingModuleId, AccountType.vesting, blockNumber, timestamp)
   let vestingModule = new VestingModule(vestingModuleId)
-  vestingModule.type = 'vesting'
+  vestingModule.account = vestingModuleId
   vestingModule.vestingPeriod = event.params.vestingPeriod
   vestingModule.beneficiary = beneficiary
-  vestingModule.splitBeneficiary = beneficiary // Deprecated, keeping for legacy
-  vestingModule.createdBlock = blockNumber
-  vestingModule.latestBlock = blockNumber
-  vestingModule.latestActivity = timestamp
   vestingModule.save()
   VestingModuleTemplate.create(event.params.vestingModule)
 
@@ -77,15 +62,10 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
 export function handleCreateVestingStream(event: CreateVestingStream): void {
   // Save stream
   let vestingModuleId = event.address.toHexString()
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp
 
-  let vestingModule = getVestingModule(vestingModuleId)
-  if (!vestingModule) return
-
-  if (event.block.number.toI32() > vestingModule.latestBlock) {
-    vestingModule.latestBlock = event.block.number.toI32()
-    vestingModule.latestActivity = event.block.timestamp
-    vestingModule.save()
-  }
+  updateAccount(vestingModuleId, blockNumber, timestamp)
 
   let streamId = event.params.id
   let tokenId = event.params.token.toHexString()
@@ -105,7 +85,6 @@ export function handleCreateVestingStream(event: CreateVestingStream): void {
   vestingStream.save()
 
   // Save event
-  let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
@@ -132,15 +111,12 @@ export function handleReleaseFromVestingStream(
 ): void {
   // Update stream
   let vestingModuleId = event.address.toHexString()
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp
 
   let vestingModule = getVestingModule(vestingModuleId)
-  if (!vestingModule) return
 
-  if (event.block.number.toI32() > vestingModule.latestBlock) {
-    vestingModule.latestBlock = event.block.number.toI32()
-    vestingModule.latestActivity = event.block.timestamp
-    vestingModule.save()
-  }
+  updateAccount(vestingModuleId, blockNumber, timestamp)
 
   let streamId = event.params.id.toString()
   let transferAmount = event.params.amount
@@ -152,7 +128,6 @@ export function handleReleaseFromVestingStream(
   vestingStream.save()
 
   // Save event
-  let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex

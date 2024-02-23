@@ -9,10 +9,9 @@ import {
   UpdateSplit,
   Withdrawal,
 } from '../generated/SplitMain/SplitMain'
-import { LiquidSplit, Split, Recipient, User } from '../generated/schema'
+import { LiquidSplit, Split, SplitRecipient } from '../generated/schema'
 import {
   createJointId,
-  createUserIfMissing,
   saveWithdrawalEvent,
   saveDistributeEvent,
   distributeSplit,
@@ -28,6 +27,9 @@ import {
   TWO,
   ONE_ADDRESS,
   handleTokenWithdrawalEvent,
+  createAccount,
+  updateAccount,
+  AccountType,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -35,10 +37,9 @@ export function handleCancelControlTransfer(
 ): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let oldPotentialController = split.newPotentialController
-  split.newPotentialController = Address.zero()
+  split.newPotentialController = Address.zero().toHexString()
   split.save()
 
   let timestamp = event.block.timestamp
@@ -51,19 +52,18 @@ export function handleCancelControlTransfer(
     logIdx,
     split.id,
     'cancel',
-    split.controller.toHexString(),
-    oldPotentialController.toHexString(),
+    split.controller,
+    oldPotentialController,
   )
 }
 
 export function handleControlTransfer(event: ControlTransfer): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let oldController = split.controller
-  split.controller = event.params.newController
-  split.newPotentialController = Address.zero()
+  split.controller = event.params.newController.toHexString()
+  split.newPotentialController = Address.zero().toHexString()
   split.save()
 
   let timestamp = event.block.timestamp
@@ -76,8 +76,8 @@ export function handleControlTransfer(event: ControlTransfer): void {
     logIdx,
     split.id,
     'transfer',
-    oldController.toHexString(),
-    split.controller.toHexString(),
+    oldController,
+    split.controller,
   )
 }
 
@@ -91,60 +91,30 @@ export function handleCreateSplit(event: CreateSplit): void {
   let percentAllocations = event.params.percentAllocations
   let controllerId = event.params.controller.toHexString()
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let splitUser = User.load(splitId)
-  if (splitUser) {
-    log.warning('Trying to create a split, but a user already exists: {}', [
-      splitId,
-    ])
-    return
-  }
-
   saveSetSplitEvent(timestamp, txHash, logIdx, splitId, 'create')
 
-  // Create controller as user EXCEPT when it looks like this is a payout split
-  // for a liquid split. In this case don't create the user so we don't tie up
-  // the address. This isn't needed in the ethereum call handler since that runs after
-  // the liquid split event handler. It also only impacts custom liquid splits, not
-  // factory liquid splits due to the ordering of events being different for the
-  // two.
-  let looksLikeLiquidSplitPayout =
-    accounts.length == 2 &&
-    accounts[0].toHexString() == ZERO_ADDRESS &&
-    accounts[1].toHexString() == ONE_ADDRESS &&
-    percentAllocations[0] == PERCENTAGE_SCALE / TWO &&
-    percentAllocations[1] == PERCENTAGE_SCALE / TWO
-  if (!looksLikeLiquidSplitPayout) {
-    createUserIfMissing(controllerId, blockNumber, timestamp)
-  }
+  createAccount(controllerId, AccountType.user, blockNumber, timestamp)
 
+  createAccount(splitId, AccountType.split, blockNumber, timestamp)
   let split = new Split(splitId)
-  split.type = 'split'
-  split.createdBlock = blockNumber
-  split.latestBlock = blockNumber
-  split.latestActivity = timestamp
-  split.controller = event.params.controller
-  split.newPotentialController = Address.zero()
+  split.account = splitId
+  split.controller = event.params.controller.toHexString()
+  split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = event.params.distributorFee
 
-  let recipientIds = new Array<string>()
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
-    createUserIfMissing(accountId, blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId])
-    let recipient = new Recipient(recipientId)
+    let recipient = new SplitRecipient(recipientId)
     recipient.split = splitId
     recipient.account = accountId
     recipient.ownership = percentAllocations[i]
     recipient.save()
-    recipientIds.push(recipientId)
 
     saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
   }
-  split.recipients = recipientIds
 
   let liquidSplitController = LiquidSplit.load(controllerId)
   if (liquidSplitController) {
@@ -205,18 +175,19 @@ export function handleInitiateControlTransfer(
 ): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  createUserIfMissing(
-    event.params.newPotentialController.toHexString(),
+  let newPotentialController = event.params.newPotentialController.toHexString()
+  createAccount(
+    newPotentialController,
+    AccountType.user,
     blockNumber,
     timestamp,
   )
 
-  split.newPotentialController = event.params.newPotentialController
+  split.newPotentialController = newPotentialController
   split.save()
 
   let txHash = event.transaction.hash.toHexString()
@@ -228,8 +199,8 @@ export function handleInitiateControlTransfer(
     logIdx,
     split.id,
     'initiate',
-    split.controller.toHexString(),
-    split.newPotentialController.toHexString(),
+    split.controller,
+    split.newPotentialController,
   )
 }
 
@@ -244,32 +215,29 @@ export function handleUpdateSplit(event: UpdateSplit): void {
 
   // use new object for partial updates when existing values not needed
   let split = getSplit(splitId)
-  if (!split) return
 
   let eventsAccountId = getAccountIdForSplitEvents(splitId)
   let shouldSaveRecipientEvents = eventsAccountId == splitId
 
-  split.latestBlock = event.block.number.toI32()
-  split.latestActivity = event.block.timestamp
+  updateAccount(splitId, blockNumber, timestamp)
   split.distributorFee = event.params.distributorFee
-  let oldRecipientIds = split.recipients
-  let newRecipientIds = new Array<string>()
+  let oldRecipients = split.recipients.load()
+  let oldRecipientIds = oldRecipients.map<string>((recipient) => recipient.id)
   let newRecipientIdSet = new Set<string>()
 
   let accounts = event.params.accounts
   let percentAllocations = event.params.percentAllocations
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
-    createUserIfMissing(accountId, blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId])
     newRecipientIdSet.add(recipientId)
-    let recipient = new Recipient(recipientId)
+    let recipient = new SplitRecipient(recipientId)
     recipient.account = accountId
     recipient.split = splitId
     recipient.ownership = percentAllocations[i]
     recipient.save()
-    newRecipientIds.push(recipientId)
 
     if (shouldSaveRecipientEvents && !oldRecipientIds.includes(recipientId)) {
       saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
@@ -278,22 +246,20 @@ export function handleUpdateSplit(event: UpdateSplit): void {
 
   // delete existing recipients not in updated split
   for (let i: i32 = 0; i < oldRecipientIds.length; i++) {
-    let recipientId = oldRecipientIds[i]
+    let recipient = oldRecipients[i]
     // remove recipients no longer in split
-    if (!newRecipientIdSet.has(recipientId)) {
-      let removedRecipient = Recipient.load(recipientId)
-      if (shouldSaveRecipientEvents && removedRecipient)
+    if (!newRecipientIdSet.has(recipient.id)) {
+      if (shouldSaveRecipientEvents)
         saveSplitRecipientRemovedEvent(
           timestamp,
           txHash,
           logIdx,
-          removedRecipient.account,
+          recipient.account,
         )
-      store.remove('Recipient', recipientId)
+      store.remove('SplitRecipient', recipient.id)
     }
   }
 
-  split.recipients = newRecipientIds
   split.save()
 }
 

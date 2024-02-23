@@ -19,17 +19,16 @@ import {
 import {
   Split,
   LiquidSplit,
-  User,
   SplitRecipient,
   Transaction,
   DistributionEvent,
   SetSplitEvent,
   WithdrawalEvent,
   TokenWithdrawalEvent,
+  Account,
 } from '../generated/schema'
 import {
   createJointId,
-  createUserIfMissing,
   saveDistributeEvent,
   distributeSplit,
   handleTokenWithdrawal,
@@ -44,6 +43,9 @@ import {
   TOKEN_PREFIX,
   ZERO_ADDRESS,
   ZERO,
+  createAccount,
+  updateAccount,
+  AccountType,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -51,7 +53,6 @@ export function handleCancelControlTransfer(
 ): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let oldPotentialController = split.newPotentialController
   split.newPotentialController = Address.zero().toHexString()
@@ -75,7 +76,6 @@ export function handleCancelControlTransfer(
 export function handleControlTransfer(event: ControlTransfer): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let oldController = split.controller
   split.controller = event.params.newController.toHexString()
@@ -99,33 +99,11 @@ export function handleControlTransfer(event: ControlTransfer): void {
 
 export function handleCreateSplit(event: CreateSplit): void {
   let timestamp = event.block.timestamp
-  let blockNumber = event.block.number.toI32()
   let txHash = event.transaction.hash.toHexString()
   let logIdx = event.logIndex
   let splitId = event.params.split.toHexString()
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let splitUser = User.load(splitId)
-  if (splitUser) return
-
   saveSetSplitEvent(timestamp, txHash, logIdx, splitId, 'create')
-
-  // Create dummy split so that the id doesn't get taken up by a user entity
-  // before the call handler can create it.
-  let split = new Split(splitId)
-  split.type = 'split'
-  split.createdBlock = blockNumber
-  split.latestBlock = blockNumber
-  split.latestActivity = timestamp
-
-  // All these values will get overwritten in the call handler
-  split.controller = Address.zero()
-  split.newPotentialController = Address.zero()
-  split.distributorFee = BigInt.fromI32(0)
-
-  split.save()
 }
 
 export function handleCreateSplitCall(call: CreateSplitCall): void {
@@ -133,27 +111,12 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
   let blockNumber = call.block.number.toI32()
   let timestamp = call.block.timestamp
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let splitUser = User.load(splitId)
-  if (splitUser) {
-    log.warning('Trying to create a split, but a user already exists: {}', [
-      splitId,
-    ])
-    return
-  }
-
   let controllerId = call.inputs.controller.toHexString()
-  createUserIfMissing(controllerId, blockNumber, timestamp)
+  createAccount(controllerId, AccountType.user, blockNumber, timestamp)
 
-  // Split must exist at this point, was created in event handler and we know it's not
-  // a user entity
-  let split = getSplit(splitId) as Split
-  split.createdBlock = blockNumber
-  split.latestBlock = blockNumber
-  split.latestActivity = timestamp
-
+  createAccount(splitId, AccountType.split, blockNumber, timestamp)
+  let split = new Split(splitId)
+  split.account = splitId
   split.controller = controllerId
   split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = call.inputs.distributorFee
@@ -168,7 +131,7 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
-    createUserIfMissing(accountId, blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId])
     let recipient = new SplitRecipient(recipientId)
@@ -342,14 +305,14 @@ export function handleInitiateControlTransfer(
 ): void {
   let splitId = event.params.split.toHexString()
   let split = getSplit(splitId)
-  if (!split) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
-  createUserIfMissing(
+  createAccount(
     event.params.newPotentialController.toHexString(),
+    AccountType.user,
     blockNumber,
-    timestamp,
+    timestamp
   )
 
   split.newPotentialController = event.params.newPotentialController.toHexString()
@@ -574,12 +537,9 @@ function _updateSplit(
   percentAllocations: BigInt[],
   distributorFee: BigInt,
 ): void {
-  // use new object for partial updates when existing values not needed
-  let split = getSplit(splitId)
-  if (!split) return
+  updateAccount(splitId, blockNumber, timestamp)
 
-  split.latestBlock = blockNumber
-  split.latestActivity = timestamp
+  let split = getSplit(splitId)
   split.distributorFee = distributorFee
   split.save()
 
@@ -595,8 +555,7 @@ function _updateSplit(
   let newRecipientIdSet = new Set<string>()
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i]
-    // only create a User if accountId doesn't point to a Split
-    createUserIfMissing(accountId, blockNumber, timestamp)
+    createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
     let recipientId = createJointId([splitId, accountId])
     newRecipientIdSet.add(recipientId)

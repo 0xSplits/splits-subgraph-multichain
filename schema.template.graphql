@@ -14,7 +14,7 @@ enum AccountType {
   passThroughWallet
 }
 
-interface Account {
+type Account @entity {
   id: ID! # ethereum address
   type: AccountType!
   internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
@@ -25,8 +25,13 @@ interface Account {
   createdBlock: Int!
   latestBlock: Int!
   latestActivity: BigInt!
-  parentEntityType: ParentEntityType
+  contract: Contract @derivedFrom(field: "account")
+}
 
+interface Contract {
+  id: ID! # ethereum address
+  account: Account!
+  parentEntityType: ParentEntityType
 }
 
 type Token @entity(immutable: true) {
@@ -95,31 +100,9 @@ type ContractEarningsWithdrawal implements ContractEarningsBalance @entity {
   amount: BigInt!
 }
 
-type User implements Account @entity {
+type Split implements Contract @entity {
   id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
-  parentEntityType: ParentEntityType
-}
-
-type Split implements Account @entity {
-  id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
+  account: Account!
   parentEntityType: ParentEntityType
 
   controller: Account!
@@ -139,17 +122,9 @@ type SplitRecipient @entity {
   ownership: BigInt!
 }
 
-type VestingModule implements Account @entity {
+type VestingModule implements Contract @entity {
   id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
+  account: Account!
   parentEntityType: ParentEntityType
 
   vestingPeriod: BigInt!
@@ -168,23 +143,15 @@ type VestingStream @entity {
   claimedAmount: BigInt!
 }
 
-type WaterfallModule implements Account @entity {
+type WaterfallModule implements Contract @entity {
   id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
+  account: Account!
   parentEntityType: ParentEntityType
 
   token: Token!
   tranches: [WaterfallTranche!] @derivedFrom(field: "account")
   totalClaimedAmount: BigInt!
-  nonWaterfallRecipientAccount: Account!
+  nonWaterfallRecipient: Account!
 }
 
 type WaterfallTranche @entity {
@@ -196,17 +163,9 @@ type WaterfallTranche @entity {
   recipient: Account!
 }
 
-type LiquidSplit implements Account @entity {
+type LiquidSplit implements Contract @entity {
   id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
+  account: Account!
   parentEntityType: ParentEntityType
 
   distributorFee: BigInt!
@@ -324,17 +283,9 @@ type SwapperPairOverride @entity {
   scaledOfferFactor: BigInt!
 }
 
-type Swapper implements Account @entity {
+type Swapper implements Contract @entity {
   id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
+  account: Account!
   parentEntityType: ParentEntityType
 
   owner: Account!
@@ -367,17 +318,9 @@ type PassThroughWalletSwapBalance @entity {
   passThroughWallet: PassThroughWallet!
 }
 
-type PassThroughWallet implements Account @entity {
+type PassThroughWallet implements Contract @entity {
   id: ID! # ethereum address
-  type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
-  distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
-  createdBlock: Int!
-  latestBlock: Int!
-  latestActivity: BigInt!
+  account: Account!
   parentEntityType: ParentEntityType
 
   owner: Account!

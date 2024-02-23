@@ -1,4 +1,4 @@
-import { BigInt, log } from '@graphprotocol/graph-ts'
+import { BigInt } from '@graphprotocol/graph-ts'
 import { CreateWaterfallModule } from '../generated/WaterfallModuleFactory/WaterfallModuleFactory'
 import {
   WaterfallFunds,
@@ -6,7 +6,6 @@ import {
 } from '../generated/templates/WaterfallModule/WaterfallModule'
 import { WaterfallModule as WaterfallModuleTemplate } from '../generated/templates'
 import {
-  User,
   WaterfallModule,
   WaterfallTranche,
   CreateWaterfallModuleEvent,
@@ -15,17 +14,20 @@ import {
   ReceiveWaterfallFundsEvent,
   RecoverNonWaterfallFundsEvent,
   ReceiveNonWaterfallFundsEvent,
+  Account,
 } from '../generated/schema'
 import {
   ADDED_PREFIX,
   createJointId,
   createTransactionIfMissing,
-  createUserIfMissing,
   getWaterfallModule,
   RECEIVE_PREFIX,
   updateDistributionAmount,
   updateWithdrawalAmount,
   saveToken,
+  createAccount,
+  updateAccount,
+  AccountType,
 } from "./helpers"
 
 export const ZERO = BigInt.fromI32(0)
@@ -40,39 +42,25 @@ export function handleCreateWaterfallModule(
   // Save module
   let waterfallModuleId = event.params.waterfallModule.toHexString()
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let waterfallUser = User.load(waterfallModuleId)
-  if (waterfallUser) {
-    log.warning('Trying to create a waterfall, but a user already exists: {}', [
-      waterfallModuleId,
-    ])
-    return
-  }
-
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
+  createAccount(waterfallModuleId, AccountType.waterfall, blockNumber, timestamp)
   let waterfallModule = new WaterfallModule(waterfallModuleId)
+  waterfallModule.account = waterfallModuleId
 
   let tokenId = event.params.token.toHexString();
   saveToken(tokenId);
 
   let nonWaterfallRecipientAccountId = event.params.nonWaterfallRecipient.toHexString()
-  createUserIfMissing(nonWaterfallRecipientAccountId, blockNumber, timestamp)
+  createAccount(nonWaterfallRecipientAccountId, AccountType.user, blockNumber, timestamp)
 
-  waterfallModule.type = 'waterfall'
   waterfallModule.token = tokenId
-  waterfallModule.nonWaterfallRecipient = event.params.nonWaterfallRecipient // deprecated
-  waterfallModule.nonWaterfallRecipientAccount = nonWaterfallRecipientAccountId
+  waterfallModule.nonWaterfallRecipient = nonWaterfallRecipientAccountId
   waterfallModule.totalClaimedAmount = ZERO
-  waterfallModule.createdBlock = blockNumber
-  waterfallModule.latestBlock = blockNumber
-  waterfallModule.latestActivity = timestamp
 
   let waterfallTrancheRecipients = event.params.recipients
   let waterfallTrancheThresholds = event.params.thresholds
@@ -131,17 +119,14 @@ export function handleWaterfallFunds(event: WaterfallFunds): void {
   let waterfallModuleId = event.address.toHexString()
 
   let waterfallModule = getWaterfallModule(waterfallModuleId)
-  if (!waterfallModule) return
 
+  let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > waterfallModule.latestBlock) {
-    waterfallModule.latestBlock = event.block.number.toI32()
-    waterfallModule.latestActivity = event.block.timestamp
-  }
+  updateAccount(waterfallModuleId, blockNumber, timestamp)
 
   let payoutAmounts = event.params.payouts
   let remainingPayout = ZERO
@@ -208,18 +193,13 @@ export function handleRecoverNonWaterfallFunds(
   event: RecoverNonWaterfallFunds,
 ): void {
   let waterfallModuleId = event.address.toHexString()
-  let waterfallModule = getWaterfallModule(waterfallModuleId)
-  if (!waterfallModule) return
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp
 
   // Update latest block
-  if (event.block.number.toI32() > waterfallModule.latestBlock) {
-    waterfallModule.latestBlock = event.block.number.toI32()
-    waterfallModule.latestActivity = event.block.timestamp
-    waterfallModule.save()
-  }
+  updateAccount(waterfallModuleId, blockNumber, timestamp)
 
   // Save events
-  let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
@@ -263,6 +243,7 @@ export function handleRecoverNonWaterfallFunds(
   receiveNonWaterfallFundsEvent.recoverNonWaterfallFundsEvent = recoverNonWaterfallFundsEventId
   receiveNonWaterfallFundsEvent.save()
 
+  // It's a direct transfer, so treat it as a "withdrawal" for the user
   updateWithdrawalAmount(waterfallModuleId, accountId, tokenId, amount)
 }
 
@@ -285,7 +266,7 @@ function createWaterfallTranche(
   }
   waterfallTranche.claimedAmount = ZERO
 
-  createUserIfMissing(recipientAddress, blockNumber, timestamp)
+  createAccount(recipientAddress, AccountType.user, blockNumber, timestamp)
   waterfallTranche.recipient = recipientAddress
 
   waterfallTranche.save()
@@ -358,6 +339,7 @@ function saveWaterfallRecipientReceivedFunds(
   amount: BigInt,
   waterfallModuleId: string,
 ): void {
+  // It's a direct transfer, so treat it as a "withdrawal" for the user
   updateWithdrawalAmount(waterfallModuleId, accountId, tokenId, amount)
 
   // Save event

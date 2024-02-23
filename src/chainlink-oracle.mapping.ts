@@ -8,14 +8,14 @@ import {
 } from '../generated/templates/ChainlinkOracle/ChainlinkOracle'
 import { ChainlinkOracle as ChainlinkOracleTemplate } from '../generated/templates'
 import {
-  User,
   ChainlinkOracle as Oracle,
   ChainlinkPairDetail,
   ChainlinkFeed,
 } from '../generated/schema'
 import {
+  AccountType,
+  createAccount,
   createJointId,
-  createUserIfMissing,
   getBigIntFromString,
   saveToken,
 } from './helpers'
@@ -30,17 +30,6 @@ export function handleCreateChainlinkOracle(
   let oracleId = event.params.oracle.toHexString()
   log.info('oracleId: {}', [oracleId])
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let oracleUser = User.load(oracleId)
-  if (oracleUser) {
-    log.warning('Trying to create an oracle, but a user already exists: {}', [
-      oracleId,
-    ])
-    return
-  }
-
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let oracle = new Oracle(oracleId)
@@ -49,7 +38,7 @@ export function handleCreateChainlinkOracle(
   let paused = event.params.params.paused
   let pairDetails = event.params.params.pairDetails
 
-  createUserIfMissing(owner, blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
 
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let quotePair = pairDetails[i].quotePair
@@ -221,7 +210,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   }
 
   let newOwner = event.params.newOwner.toHexString()
-  createUserIfMissing(newOwner, blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   oracle.owner = newOwner
   oracle.save()
