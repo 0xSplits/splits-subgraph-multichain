@@ -366,6 +366,7 @@ type RecipientAddedEvent implements AccountEvent @entity(immutable: true) {
 
   setSplitEvent: SetSplitEvent!
   ownership: BigInt!
+  upstreamAccount: Account!
 }
 
 type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
@@ -375,6 +376,7 @@ type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
 
   setSplitEvent: SetSplitEvent!
+  upstreamAccount: Account!
 }
 
 type DistributionEvent implements AccountEvent @entity(immutable: true) {
@@ -402,6 +404,7 @@ type ReceiveDistributionEvent implements AccountEvent @entity(immutable: true) {
   token: Token!
   amount: BigInt!
   distributionEvent: DistributionEvent!
+  upstreamAccount: Account!
 }
 
 type DistributeDistributionEvent implements AccountEvent @entity(immutable: true) {
@@ -413,6 +416,7 @@ type DistributeDistributionEvent implements AccountEvent @entity(immutable: true
   token: Token!
   amount: BigInt!
   distributionEvent: DistributionEvent!
+  upstreamAccount: Account!
 }
 
 type WithdrawalEvent implements AccountEvent @entity(immutable: true) {
@@ -460,6 +464,7 @@ type FromUserControlTransferEvent implements AccountEvent @entity(immutable: tru
   logIndex: BigInt!
 
   controlTransferEvent: ControlTransferEvent!
+  upstreamAccount: Account!
 }
 
 type ToUserControlTransferEvent implements AccountEvent @entity(immutable: true) {
@@ -469,6 +474,7 @@ type ToUserControlTransferEvent implements AccountEvent @entity(immutable: true)
   logIndex: BigInt!
 
   controlTransferEvent: ControlTransferEvent!
+  upstreamAccount: Account!
 }
 
 type CreateVestingModuleEvent implements AccountEvent @entity(immutable: true) {
@@ -509,6 +515,7 @@ type ReceiveVestedFundsEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
 
   releaseVestingFundsEvent: ReleaseVestingFundsEvent!
+  upstreamAccount: Account!
 }
 
 type CreateWaterfallModuleEvent implements AccountEvent @entity(immutable: true) {
@@ -530,6 +537,7 @@ type WaterfallRecipientAddedEvent implements AccountEvent @entity(immutable: tru
   logIndex: BigInt!
 
   createWaterfallEvent: CreateWaterfallModuleEvent!
+  upstreamAccount: Account!
 }
 
 type WaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
@@ -553,6 +561,7 @@ type ReceiveWaterfallFundsEvent implements AccountEvent @entity(immutable: true)
 
   amount: BigInt!
   waterfallFundsEvent: WaterfallFundsEvent!
+  upstreamAccount: Account!
 }
 
 type RecoverNonWaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
@@ -576,6 +585,7 @@ type ReceiveNonWaterfallFundsEvent implements AccountEvent @entity(immutable: tr
   logIndex: BigInt!
 
   recoverNonWaterfallFundsEvent: RecoverNonWaterfallFundsEvent!
+  upstreamAccount: Account!
 }
 
 type CreateLiquidSplitEvent implements AccountEvent @entity(immutable: true) {
@@ -616,6 +626,7 @@ type LiquidSplitNFTAddedEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
 
   nftTransferEvent: LiquidSplitNFTTransferEvent!
+  upstreamAccount: Account!
 }
 
 type LiquidSplitNFTRemovedEvent implements AccountEvent @entity(immutable: true) {
@@ -625,6 +636,7 @@ type LiquidSplitNFTRemovedEvent implements AccountEvent @entity(immutable: true)
   logIndex: BigInt!
 
   nftTransferEvent: LiquidSplitNFTTransferEvent!
+  upstreamAccount: Account!
 }
 
 type CreateSwapperEvent implements AccountEvent @entity(immutable: true) {
@@ -662,6 +674,7 @@ type SwapperBeneficiaryAddedEvent implements AccountEvent @entity(immutable: tru
 
   createSwapperEvent: CreateSwapperEvent
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent
+  upstreamAccount: Account!
 }
 
 type SwapperBeneficiaryRemovedEvent implements AccountEvent @entity(immutable: true) {
@@ -671,6 +684,7 @@ type SwapperBeneficiaryRemovedEvent implements AccountEvent @entity(immutable: t
   logIndex: BigInt!
 
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent!
+  upstreamAccount: Account!
 }
 
 type UpdateSwapperTokenEvent implements AccountEvent @entity(immutable: true) {
@@ -743,6 +757,7 @@ type ReceiveSwappedFundsEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
 
   swapFundsEvent: SwapFundsEvent!
+  upstreamAccount: Account!
 }
 
 type CreatePassThroughWalletEvent implements AccountEvent @entity(immutable: true) {
@@ -798,6 +813,7 @@ type ReceivePassThroughFundsEvent implements AccountEvent @entity(immutable: tru
   logIndex: BigInt!
 
   passThroughFundsEvent: PassThroughFundsEvent!
+  upstreamAccount: Account!
 }
 
 type ReceiveOwnerSwappedDiversifierFundsEvent implements AccountEvent @entity(immutable: true) {
@@ -807,6 +823,7 @@ type ReceiveOwnerSwappedDiversifierFundsEvent implements AccountEvent @entity(im
   logIndex: BigInt!
 
   swapDiversifierFundsBalance: SwapDiversifierFundsBalance!
+  upstreamAccount: Account!
 }
 
 type SwapDiversifierFundsBalance @entity(immutable: true) {

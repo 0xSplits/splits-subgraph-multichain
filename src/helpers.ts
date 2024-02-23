@@ -174,6 +174,7 @@ export function saveSplitRecipientAddedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
+  splitId: string,
   accountId: string,
   ownership: BigInt,
 ): void {
@@ -194,6 +195,7 @@ export function saveSplitRecipientAddedEvent(
   recipientAddedEvent.logIndex = logIdx
   recipientAddedEvent.setSplitEvent = setSplitEventId
   recipientAddedEvent.ownership = ownership
+  recipientAddedEvent.upstreamAccount = splitId
   recipientAddedEvent.save()
 }
 
@@ -201,6 +203,7 @@ export function saveSplitRecipientRemovedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
+  splitId: string,
   accountId: string,
 ): void {
   let setSplitEventId = createJointId([
@@ -219,6 +222,7 @@ export function saveSplitRecipientRemovedEvent(
   recipientRemovedEvent.account = accountId
   recipientRemovedEvent.logIndex = logIdx
   recipientRemovedEvent.setSplitEvent = setSplitEventId
+  recipientRemovedEvent.upstreamAccount = splitId
   recipientRemovedEvent.save()
 }
 
@@ -349,6 +353,7 @@ export function distributeSplit(
       distributeDistributionEvent.token = tokenId
       distributeDistributionEvent.amount = distributorAmount
       distributeDistributionEvent.distributionEvent = distributionEventId
+      distributeDistributionEvent.upstreamAccount = splitId
       distributeDistributionEvent.save()
     }
   }
@@ -380,6 +385,7 @@ export function distributeSplit(
     receiveDistributionEvent.token = tokenId
     receiveDistributionEvent.amount = recipientAmount
     receiveDistributionEvent.distributionEvent = distributionEventId
+    receiveDistributionEvent.upstreamAccount = splitId
     receiveDistributionEvent.save()
   }
 }
@@ -451,6 +457,7 @@ export function saveControlTransferEvents(
   fromUserControlTransferEvent.account = fromUserId
   fromUserControlTransferEvent.logIndex = logIdx
   fromUserControlTransferEvent.controlTransferEvent = controlTransferEventId
+  fromUserControlTransferEvent.upstreamAccount = splitId
   fromUserControlTransferEvent.save()
 
   if (toUserId != Address.zero().toHexString()) {
@@ -466,6 +473,7 @@ export function saveControlTransferEvents(
     toUserControlTransferEvent.account = toUserId
     toUserControlTransferEvent.logIndex = logIdx
     toUserControlTransferEvent.controlTransferEvent = controlTransferEventId
+    toUserControlTransferEvent.upstreamAccount = splitId
     toUserControlTransferEvent.save()
   }
 }

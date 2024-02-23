@@ -79,7 +79,7 @@ export function handleCreateWaterfallModule(
       previousThreshold,
       currentTrancheAmount,
     )
-    saveWaterfallRecipientAddedEvent(timestamp, txHash, logIdx, accountId)
+    saveWaterfallRecipientAddedEvent(timestamp, txHash, logIdx, waterfallModuleId, accountId)
 
     previousThreshold = waterfallTrancheThresholds[i]
   }
@@ -94,7 +94,7 @@ export function handleCreateWaterfallModule(
     i.toString(),
     previousThreshold,
   )
-  saveWaterfallRecipientAddedEvent(timestamp, txHash, logIdx, accountId)
+  saveWaterfallRecipientAddedEvent(timestamp, txHash, logIdx, waterfallModuleId, accountId)
 
   waterfallModule.save()
   WaterfallModuleTemplate.create(event.params.waterfallModule)
@@ -241,6 +241,7 @@ export function handleRecoverNonWaterfallFunds(
   receiveNonWaterfallFundsEvent.account = accountId
   receiveNonWaterfallFundsEvent.logIndex = logIdx
   receiveNonWaterfallFundsEvent.recoverNonWaterfallFundsEvent = recoverNonWaterfallFundsEventId
+  receiveNonWaterfallFundsEvent.upstreamAccount = waterfallModuleId
   receiveNonWaterfallFundsEvent.save()
 
   // It's a direct transfer, so treat it as a "withdrawal" for the user
@@ -307,6 +308,7 @@ function saveWaterfallRecipientAddedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
+  waterfallModuleId: string,
   accountId: string,
 ): void {
   let createWaterfallModuleEventId = createJointId([
@@ -327,6 +329,7 @@ function saveWaterfallRecipientAddedEvent(
   recipientAddedEvent.account = accountId
   recipientAddedEvent.logIndex = logIdx
   recipientAddedEvent.createWaterfallEvent = createWaterfallModuleEventId
+  recipientAddedEvent.upstreamAccount = waterfallModuleId
   recipientAddedEvent.save()
 }
 
@@ -361,5 +364,6 @@ function saveWaterfallRecipientReceivedFunds(
   receiveWaterfallFundsEvent.logIndex = logIdx
   receiveWaterfallFundsEvent.amount = amount
   receiveWaterfallFundsEvent.waterfallFundsEvent = waterfallFundsEventId
+  receiveWaterfallFundsEvent.upstreamAccount = waterfallModuleId
   receiveWaterfallFundsEvent.save()
 }
