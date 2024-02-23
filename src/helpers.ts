@@ -107,7 +107,7 @@ export function addContractEarnings(
   accountId: string,
   tokenId: string,
   amount: BigInt,
-) {
+): void {
   let contractEarningsId = saveContractEarnings(splitId, accountId).id
   let contractEarningsInternalBalanceId = createJointId([
     CONTRACT_EARNINGS_INTERNAL_BALANCE_PREFIX,
@@ -563,7 +563,7 @@ export function updateContractEarningsWithdrawal(
   accountId: string,
   tokenId: string,
   amount: BigInt,
-) {
+): void {
   if (contractId && contractId != accountId) {
     // Funds were pushed directly to the recipient, did not go through split main
     let contractEarningsId = saveContractEarnings(contractId, accountId).id
