@@ -20,7 +20,15 @@ import {
   WarehouseReward,
   WarehouseWithdrawEvent,
 } from '../generated/schema'
-import { createAndUpdateAccount, createJointId, saveToken } from './helpers'
+import {
+  ZERO_ADDRESS,
+  addContractEarnings,
+  createAccount,
+  createAndUpdateAccount,
+  createJointId,
+  saveToken,
+  updateWithdrawalAmount,
+} from './helpers'
 
 const WITHDRAW_CONFIG_UPDATE_EVENT_PREFIX = 'wwce'
 const NONCE_INVALIDATION_EVENT_PREFIX = 'wne'
@@ -222,6 +230,8 @@ export function handleTransfer(event: Transfer): void {
   )
 
   updateWarehouseDeposit(
+    caller,
+    sender,
     receiver,
     token.toHexString(),
     event.params.amount,
@@ -306,25 +316,39 @@ function updateWarehouseTokenBalance(
 }
 
 function updateWarehouseDeposit(
-  user: string,
+  caller: string,
+  sender: string,
+  receiver: string,
   token: string,
   amount: BigInt,
   tokenId: BigInt,
 ): void {
-  let userDepositID = createJointId([WAREHOUSE_DEPOSIT_PREFIX, user, token])
+  let receiverDepositID = createJointId([
+    WAREHOUSE_DEPOSIT_PREFIX,
+    receiver,
+    token,
+  ])
 
-  let userDeposit = WarehouseDeposit.load(userDepositID)
+  let receiverDeposit = WarehouseDeposit.load(receiverDepositID)
 
-  if (!userDeposit) {
-    userDeposit = new WarehouseDeposit(userDepositID)
-    userDeposit.tokenId = tokenId
-    userDeposit.token = token
-    userDeposit.amount = BigInt.fromI32(0)
+  if (!receiverDeposit) {
+    receiverDeposit = new WarehouseDeposit(receiverDepositID)
+    receiverDeposit.tokenId = tokenId
+    receiverDeposit.token = token
+    receiverDeposit.amount = BigInt.fromI32(0)
   }
 
-  userDeposit.amount.plus(amount)
+  receiverDeposit.amount.plus(amount)
 
-  userDeposit.save()
+  receiverDeposit.save()
+
+  if (sender != ZERO_ADDRESS) {
+    // transfer flow
+    addContractEarnings(sender, receiver, token, amount)
+  } else if (caller != receiver) {
+    // batch deposit and deposit flow
+    addContractEarnings(caller, receiver, token, amount)
+  }
 }
 
 function updateWarehouseWithdraw(
@@ -347,6 +371,8 @@ function updateWarehouseWithdraw(
   userWithdraw.amount.plus(amount)
 
   userWithdraw.save()
+
+  updateWithdrawalAmount(null, user, token, amount)
 }
 
 function updateWarehouseReward(

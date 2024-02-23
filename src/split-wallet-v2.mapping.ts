@@ -275,7 +275,6 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     logIdx.toString(),
   ])
 
-  updateWithdrawalAmount(splitId, splitId, tokenId, amount)
   updateDistributionAmount(splitId, tokenId, amount)
 
   updateAccount(splitId, blockNumber, timestamp)
@@ -328,9 +327,14 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     receiveDistributionEvent.distributionEvent = distributionEventId
     receiveDistributionEvent.save()
 
-    addContractEarnings(splitId, recipient.id, tokenId, amount)
-
-    updateWithdrawalAmount(splitId, recipient.account, tokenId, recipientAmount)
+    if (split.distributeDirection == 'push') {
+      updateWithdrawalAmount(
+        splitId,
+        recipient.account,
+        tokenId,
+        recipientAmount,
+      )
+    }
   }
 }
 
