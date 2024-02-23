@@ -1,74 +1,33 @@
 # 0xSplits Subgraph
 
-## Ethereum
-
-- [Mainnet](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-ethereum)
-- [Goerli](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-goerli)
-- [Sepolia](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-sepolia)
-
-## Polygon
-
-- [Polygon](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-polygon)
-- [Mumbai](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-mumbai)
-
-## Other Networks
-
-- [Optimism](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-optimism)
-- [Optimism Goerli](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-opt-goerli)
-- [Optimism Sepolia](https://thegraph.com/studio/subgraph/splits-subgraph-opt-sepolia/)
-- [Arbitrum](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-arbitrum)
-- [Arbitrum Goerli](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-arb-goerli)
-- [Zora](https://api.goldsky.com/api/public/project_clhk16b61ay9t49vm6ntn4mkz/subgraphs/splits-zora-mainnet/1.1.0/gn)
-- [Zora Goerli](https://api.goldsky.com/api/public/project_clhk16b61ay9t49vm6ntn4mkz/subgraphs/splits-zora-testnet/1.0.0/gn)
-- [Base](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-base)
-- [Base Goerli](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-base-goerli)
-- [Base Sepolia](https://thegraph.com/studio/subgraph/splits-subgraph-base-sepolia/)
-- [Gnosis](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-gnosis)
-- [Fantom](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-fantom)
-- [Avalanche](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-avalanche)
-- [Bsc](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-bsc)
-- [Aurora](https://thegraph.com/hosted-service/subgraph/0xsplits/splits-subgraph-aurora)
 
 ### Install
 
 ```bash
-yarn install
+pnpm install
 ```
 
 ### Prepare
 
 ```bash
-yarn prepare:${NETWORK} (mainnet, polygon)
+pnpm prepare:${NETWORK} (mainnet, polygon)
 ```
 
 - [ handle ethereum vs polygon ABI, mappings ]
 - Compiles subgraph.yaml from subgraph.template.yaml
 - Generates types from schema.graphql
+- Runs graph codegen
+
+```bash
+pnpm build
+```
+- Runs graph build 
+
+
+For DB and Pipeline setup, see instructions [here](/src/pipelines/README.md)
 
 ### Deploy
 
-First you will need to authenticate with the proper deploy key for the given network. Or you can create your own Subgraph and deploy key for testing:
+There is a deploy script at scripts/deploy.ts. When calling it you pass it a network and a version number. It will handle both building the subgraph files & deploying to goldsky. Example call:
 
-```bash
-graph auth --studio ${GRAPH_API_KEY}
-# or
-graph auth ${GRAPH_API_KEY} --product hosted-service
-```
-
-If you are deploying one of the official 0xSplits subgraphs:
-
-```bash
-yarn deploy:${NETWORK}
-```
-
-If you are deploying your own for testing:
-
-```bash
-graph deploy --node https://api.studio.thegraph.com/deploy/${PROJECT}
-```
-
-To check health of a deployed subgraph:
-
-```
-curl -X POST -d '{ "query": "{indexingStatuses(subgraphs: [\"<deployment-id>\"]) {synced health fatalError {message block { number } handler } subgraph chains { chainHeadBlock { number } latestBlock { number }}}}"}' https://api.thegraph.com/index-node/graphql
-```
+`pnpm ts-node scripts/deploy.ts --network=polygon --version=0.0.3`

@@ -1,4 +1,4 @@
-import { Address, BigInt, Bytes, log } from '@graphprotocol/graph-ts'
+import { Address, BigInt, Bytes } from '@graphprotocol/graph-ts'
 import { CreateUniV3Oracle } from '../generated/UniV3OracleFactory/UniV3OracleFactory'
 import { UniV3Pool as UniV3PoolContract } from '../generated/UniV3OracleFactory/UniV3Pool'
 import {
@@ -9,28 +9,20 @@ import {
 } from '../generated/templates/UniV3Oracle/UniV3Oracle'
 import { UniV3Oracle as UniV3OracleTemplate } from '../generated/templates'
 import {
-  Token,
-  User,
   UniswapV3TWAPOracle as Oracle,
   UniswapV3TWAPPairDetail,
 } from '../generated/schema'
-import { createJointId, createUserIfMissing } from './helpers'
+import {
+  AccountType,
+  createAccount,
+  createJointId,
+  saveToken,
+} from './helpers'
 
 export const ZERO = BigInt.fromI32(0)
 
 export function handleCreateUniV3Oracle(event: CreateUniV3Oracle): void {
   let oracleId = event.params.oracle.toHexString()
-
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let oracleUser = User.load(oracleId)
-  if (oracleUser) {
-    log.warning('Trying to create an oracle, but a user already exists: {}', [
-      oracleId,
-    ])
-    return
-  }
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -42,18 +34,15 @@ export function handleCreateUniV3Oracle(event: CreateUniV3Oracle): void {
   let defaultPeriod = event.params.params.defaultPeriod
   let pairDetails = event.params.params.pairDetails
 
-  createUserIfMissing(owner, blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
 
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let quotePair = pairDetails[i].quotePair
 
     let base = quotePair.base.toHexString()
-    let baseToken = new Token(base)
-    baseToken.save()
-
     let quote = quotePair.quote.toHexString()
-    let quoteToken = new Token(quote)
-    quoteToken.save()
+    saveToken(base)
+    saveToken(quote)
 
     let pairDetail = pairDetails[i].pairDetail
     let pool = pairDetail.pool
@@ -112,8 +101,7 @@ function updatePairDetail(
 export function handleSetDefaultPeriod(event: SetDefaultPeriod): void {
   let oracleId = event.address.toHexString()
 
-  let oracle = Oracle.load(oracleId)
-  if (!oracle) return
+  let oracle = Oracle.load(oracleId) as Oracle
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -132,8 +120,7 @@ export function handleSetDefaultPeriod(event: SetDefaultPeriod): void {
 export function handleSetPairDetails(event: SetPairDetails): void {
   let oracleId = event.address.toHexString()
 
-  let oracle = Oracle.load(oracleId)
-  if (!oracle) return
+  let oracle = Oracle.load(oracleId) as Oracle
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -146,12 +133,9 @@ export function handleSetPairDetails(event: SetPairDetails): void {
   let pairDetails = event.params.params
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let base = pairDetails[i].quotePair.base.toHexString()
-    let baseToken = new Token(base)
-    baseToken.save()
-
     let quote = pairDetails[i].quotePair.quote.toHexString()
-    let quoteToken = new Token(quote)
-    quoteToken.save()
+    saveToken(base)
+    saveToken(quote)
 
     let pool = pairDetails[i].pairDetail.pool
     let period = pairDetails[i].pairDetail.period
@@ -169,8 +153,7 @@ export function handleSetPairDetails(event: SetPairDetails): void {
 export function handleSetPaused(event: SetPaused): void {
   let oracleId = event.address.toHexString()
 
-  let oracle = Oracle.load(oracleId)
-  if (!oracle) return
+  let oracle = Oracle.load(oracleId) as Oracle
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -187,8 +170,7 @@ export function handleSetPaused(event: SetPaused): void {
 export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   let oracleId = event.address.toHexString()
 
-  let oracle = Oracle.load(oracleId)
-  if (!oracle) return
+  let oracle = Oracle.load(oracleId) as Oracle
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -199,7 +181,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   }
 
   let newOwner = event.params.newOwner.toHexString()
-  createUserIfMissing(newOwner, blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   oracle.owner = newOwner
   oracle.save()

@@ -1,6 +1,6 @@
 import { CreateRecoup } from '../generated/Recoup/Recoup'
 import { CreateDiversifier } from '../generated/DiversifierFactory/DiversifierFactory'
-import { WaterfallTranche, Split } from '../generated/schema'
+import { WaterfallTranche, Split, WaterfallModule, PassThroughWallet } from '../generated/schema'
 import {
   createJointId,
   getPassThroughWallet,
@@ -10,7 +10,6 @@ import {
 export function handleCreateRecoup(event: CreateRecoup): void {
   let waterfallModuleId = event.params.waterfallModule.toHexString()
   let waterfallModule = getWaterfallModule(waterfallModuleId)
-  if (!waterfallModule) return
 
   waterfallModule.parentEntityType = 'recoup'
   waterfallModule.save()
@@ -40,7 +39,6 @@ export function handleCreateRecoup(event: CreateRecoup): void {
 export function handleCreateDiversifier(event: CreateDiversifier): void {
   let passThroughWalletId = event.params.diversifier.toHexString()
   let passThroughWallet = getPassThroughWallet(passThroughWalletId)
-  if (!passThroughWallet) return
 
   passThroughWallet.parentEntityType = 'diversifier'
   passThroughWallet.save()

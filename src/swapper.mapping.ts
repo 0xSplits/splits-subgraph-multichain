@@ -1,4 +1,4 @@
-import { BigInt, Bytes, ethereum, log, store } from '@graphprotocol/graph-ts'
+import { BigInt, Bytes, ethereum, store } from '@graphprotocol/graph-ts'
 import { CreateSwapper } from '../generated/SwapperFactory/SwapperFactory'
 import {
   SetBeneficiary,
@@ -13,8 +13,6 @@ import {
 } from '../generated/templates/Swapper/Swapper'
 import { Swapper as SwapperTemplate } from '../generated/templates'
 import {
-  Token,
-  User,
   Swapper,
   SwapBalance,
   CreateSwapperEvent,
@@ -31,11 +29,11 @@ import {
   UnknownOracle,
   UniswapV3TWAPOracle,
   ChainlinkOracle,
+  Account,
 } from '../generated/schema'
 import {
   createJointId,
   createTransactionIfMissing,
-  createUserIfMissing,
   getSwapper,
   ADDED_PREFIX,
   REMOVED_PREFIX,
@@ -48,6 +46,10 @@ import {
   WETH_DEPOSIT_EVENT_TOPIC,
   updateWithdrawalAmount,
   updateDistributionAmount,
+  saveToken,
+  createAccount,
+  updateAccount,
+  AccountType,
 } from './helpers'
 
 const CREATE_SWAPPER_EVENT_PREFIX = 'cswe'
@@ -61,24 +63,15 @@ const SWAP_FUNDS_EVENT_PREFIX = 'sfe'
 export function handleCreateSwapper(event: CreateSwapper): void {
   let swapperId = event.params.swapper.toHexString()
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let swapperUser = User.load(swapperId)
-  if (swapperUser) {
-    log.warning('Trying to create a swapper, but a user already exists: {}', [
-      swapperId,
-    ])
-    return
-  }
-
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
+  createAccount(swapperId, AccountType.swapper, blockNumber, timestamp)
   let swapper = new Swapper(swapperId)
+  swapper.account = swapperId
 
   let owner = event.params.params.owner.toHexString()
   let paused = event.params.params.paused
@@ -89,34 +82,26 @@ export function handleCreateSwapper(event: CreateSwapper): void {
   let scaledOfferFactorPairOverrides =
     event.params.params.pairScaledOfferFactors
 
-  createUserIfMissing(owner, blockNumber, timestamp)
-  createUserIfMissing(beneficiary, blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
+  createAccount(beneficiary, AccountType.user, blockNumber, timestamp)
   createOracleIfMissing(oracleId)
-  let token = new Token(tokenToBeneficiary)
-  token.save()
+  saveToken(tokenToBeneficiary)
 
-  swapper.type = 'swapper'
   swapper.owner = owner
   swapper.paused = paused
   swapper.beneficiary = beneficiary
   swapper.tokenToBeneficiary = tokenToBeneficiary
   swapper.oracle = oracleId
   swapper.defaultScaledOfferFactor = defaultScaledOfferFactor
-  swapper.createdBlock = blockNumber
-  swapper.latestBlock = blockNumber
-  swapper.latestActivity = timestamp
 
   for (let i: i32 = 0; i < scaledOfferFactorPairOverrides.length; i++) {
     let quotePair = scaledOfferFactorPairOverrides[i].quotePair
 
     let base = quotePair.base.toHexString()
-    let baseToken = new Token(base)
-    baseToken.save()
-
     let quote = quotePair.quote.toHexString()
-    let quoteToken = new Token(quote)
-    quoteToken.save()
-
+    saveToken(base)
+    saveToken(quote)
+    
     let scaledOfferFactor = scaledOfferFactorPairOverrides[i].scaledOfferFactor
 
     updatePairOverride(swapperId, base, quote, scaledOfferFactor)
@@ -157,7 +142,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -165,13 +149,10 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let newBeneficiary = event.params.beneficiary.toHexString()
-  createUserIfMissing(newBeneficiary, blockNumber, timestamp)
+  createAccount(newBeneficiary, AccountType.user, blockNumber, timestamp)
 
   let oldBeneficiary = swapper.beneficiary
   swapper.beneficiary = newBeneficiary
@@ -225,7 +206,6 @@ export function handleSetTokenToBeneficiary(
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -233,14 +213,10 @@ export function handleSetTokenToBeneficiary(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let newToken = event.params.tokenToBeneficiary.toHexString()
-  let token = new Token(newToken)
-  token.save()
+  saveToken(newToken)
 
   let oldToken = swapper.tokenToBeneficiary
   swapper.tokenToBeneficiary = newToken
@@ -266,7 +242,6 @@ export function handleSetOracle(event: SetOracle): void {
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -274,10 +249,7 @@ export function handleSetOracle(event: SetOracle): void {
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let oracleId = event.params.oracle.toHexString()
   createOracleIfMissing(oracleId)
@@ -308,7 +280,6 @@ export function handleSetDefaultScaledOfferFactor(
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -316,10 +287,7 @@ export function handleSetDefaultScaledOfferFactor(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let defaultScaledOfferFactor = event.params.defaultScaledOfferFactor
 
@@ -351,7 +319,6 @@ export function handleSetPairScaledOfferFactors(
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -359,10 +326,7 @@ export function handleSetPairScaledOfferFactors(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let scaledOfferFactorPairOverrides = event.params.params
 
@@ -370,12 +334,9 @@ export function handleSetPairScaledOfferFactors(
     let quotePair = scaledOfferFactorPairOverrides[i].quotePair
 
     let base = quotePair.base.toHexString()
-    let baseToken = new Token(base)
-    baseToken.save()
-
     let quote = quotePair.quote.toHexString()
-    let quoteToken = new Token(quote)
-    quoteToken.save()
+    saveToken(base)
+    saveToken(quote)
 
     let scaledOfferFactor = scaledOfferFactorPairOverrides[i].scaledOfferFactor
 
@@ -404,15 +365,11 @@ export function handleSetPaused(event: SetPaused): void {
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   swapper.paused = event.params.paused
   swapper.save()
@@ -424,18 +381,14 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let newOwner = event.params.newOwner.toHexString()
-  createUserIfMissing(newOwner, blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   swapper.owner = newOwner
   swapper.save()
@@ -447,15 +400,11 @@ export function handleExecCalls(event: ExecCalls): void {
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   handleOwnerSwap(swapper, event)
 
@@ -466,7 +415,6 @@ export function handleFlash(event: Flash): void {
   let swapperId = event.address.toHexString()
 
   let swapper = getSwapper(swapperId)
-  if (!swapper) return
 
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
@@ -474,10 +422,7 @@ export function handleFlash(event: Flash): void {
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  if (event.block.number.toI32() > swapper.latestBlock) {
-    swapper.latestBlock = blockNumber
-    swapper.latestActivity = timestamp
-  }
+  updateAccount(swapperId, blockNumber, timestamp)
 
   let tokenToBeneficiary = event.params.tokenToBeneficiary.toHexString()
   let amountsToBeneificiary = event.params.amountsToBeneficiary
@@ -488,8 +433,7 @@ export function handleFlash(event: Flash): void {
     let inputAmount = quoteParams[i].baseAmount
     let outputAmount = amountsToBeneificiary[i]
     let inputTokenId = quoteParams[i].quotePair.base.toHexString()
-    let token = new Token(inputTokenId)
-    token.save()
+    saveToken(inputTokenId)
 
     updateSwapBalance(
       swapperId,
@@ -561,13 +505,13 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
   let swapBalanceData = new Map<string, SwapBalanceData>()
 
   let calls = event.params.calls
-  for (let i: i32 = 0; i < calls.length; i++) {
-    let toAddress = calls[i].to.toHexString()
+  for (let callsIndex: i32 = 0; callsIndex < calls.length; callsIndex++) {
+    let toAddress = calls[callsIndex].to.toHexString()
     if (toAddress == swapper.beneficiary) {
       // Handle direct eth transfer to beneficiary. It's possible we accidentally
       // count a weth --> eth swap here, will handle subtracting that amount
       // in the weth withdrawal event.
-      let value = calls[i].value
+      let value = calls[callsIndex].value
 
       updateSwapBalanceData(
         swapBalanceData,
@@ -587,8 +531,8 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
     let pendingOutputToken = ''
     let pendingOutputAmount = ZERO
 
-    for (let i: i32 = 0; i < receiptLogs.length; i++) {
-      let receiptLog = receiptLogs[i]
+    for (let logsIndex: i32 = 0; logsIndex < receiptLogs.length; logsIndex++) {
+      let receiptLog = receiptLogs[logsIndex]
       let topic0 = receiptLog.topics[0].toHexString()
 
       if (topic0 == TRANSFER_EVENT_TOPIC) {
@@ -718,16 +662,15 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
   }
 
   const inputTokens = swapBalanceData.keys()
-  for (let i: i32 = 0; i < inputTokens.length; i++) {
-    let inputToken = inputTokens[i]
+  for (let inputTokensIndex: i32 = 0; inputTokensIndex < inputTokens.length; inputTokensIndex++) {
+    let inputToken = inputTokens[inputTokensIndex]
     let swapData = swapBalanceData.get(inputToken)
 
-    let token = new Token(inputToken)
-    token.save()
+    saveToken(inputToken)
 
     let outputTokens = swapData.outputs.keys()
-    for (let j: i32 = 0; j < outputTokens.length; j++) {
-      let outputToken = outputTokens[j]
+    for (let outputTokensIndex: i32 = 0; outputTokensIndex < outputTokens.length; outputTokensIndex++) {
+      let outputToken = outputTokens[outputTokensIndex]
       let outputAmount = swapData.outputs.get(outputToken)
 
       updateSwapBalance(
@@ -773,6 +716,7 @@ function updateSwapBalance(
 
   updateDistributionAmount(swapperId, inputTokenId, inputAmount)
 
+  // It's a direct transfer, so treat it as a "withdrawal" for the beneficiary
   updateWithdrawalAmount(swapperId, beneficiary, outputTokenId, outputAmount)
 
   // Save events

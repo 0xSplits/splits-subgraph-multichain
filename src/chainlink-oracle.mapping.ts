@@ -8,16 +8,16 @@ import {
 } from '../generated/templates/ChainlinkOracle/ChainlinkOracle'
 import { ChainlinkOracle as ChainlinkOracleTemplate } from '../generated/templates'
 import {
-  Token,
-  User,
   ChainlinkOracle as Oracle,
   ChainlinkPairDetail,
   ChainlinkFeed,
 } from '../generated/schema'
 import {
+  AccountType,
+  createAccount,
   createJointId,
-  createUserIfMissing,
   getBigIntFromString,
+  saveToken,
 } from './helpers'
 
 export const ZERO = BigInt.fromI32(0)
@@ -30,17 +30,6 @@ export function handleCreateChainlinkOracle(
   let oracleId = event.params.oracle.toHexString()
   log.info('oracleId: {}', [oracleId])
 
-  // If a user already exists at this id, just return for now. Cannot have two
-  // entities with the same id if they share an interface. Will handle this situation
-  // in subgraph v2.
-  let oracleUser = User.load(oracleId)
-  if (oracleUser) {
-    log.warning('Trying to create an oracle, but a user already exists: {}', [
-      oracleId,
-    ])
-    return
-  }
-
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let oracle = new Oracle(oracleId)
@@ -49,18 +38,16 @@ export function handleCreateChainlinkOracle(
   let paused = event.params.params.paused
   let pairDetails = event.params.params.pairDetails
 
-  createUserIfMissing(owner, blockNumber, timestamp)
+  createAccount(owner, AccountType.user, blockNumber, timestamp)
 
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let quotePair = pairDetails[i].quotePair
 
     let base = quotePair.base.toHexString()
-    let baseToken = new Token(base)
-    baseToken.save()
+    saveToken(base)
 
     let quote = quotePair.quote.toHexString()
-    let quoteToken = new Token(quote)
-    quoteToken.save()
+    saveToken(quote)
 
     let pairDetail = pairDetails[i].pairDetail
     let path = pairDetail.path
@@ -174,12 +161,10 @@ export function handleSetPairDetails(event: SetPairDetails): void {
   let pairDetails = event.params.params
   for (let i: i32 = 0; i < pairDetails.length; i++) {
     let base = pairDetails[i].quotePair.base.toHexString()
-    let baseToken = new Token(base)
-    baseToken.save()
+    saveToken(base)
 
     let quote = pairDetails[i].quotePair.quote.toHexString()
-    let quoteToken = new Token(quote)
-    quoteToken.save()
+    saveToken(quote)
 
     let inverted = pairDetails[i].pairDetail.inverted
     let path = pairDetails[i].pairDetail.path
@@ -225,7 +210,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   }
 
   let newOwner = event.params.newOwner.toHexString()
-  createUserIfMissing(newOwner, blockNumber, timestamp)
+  createAccount(newOwner, AccountType.user, blockNumber, timestamp)
 
   oracle.owner = newOwner
   oracle.save()

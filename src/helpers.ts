@@ -1,11 +1,9 @@
 import { BigInt, Address, log } from '@graphprotocol/graph-ts'
 import {
   Split,
-  Recipient,
   Token,
   TokenInternalBalance,
   TokenWithdrawal,
-  User,
   Transaction,
   SetSplitEvent,
   DistributionEvent,
@@ -27,7 +25,9 @@ import {
   ContractEarnings,
   ContractEarningsWithdrawal,
   ContractEarningsInternalBalance,
+  Account,
 } from '../generated/schema'
+import { ERC20 } from '../generated/SplitMain/ERC20'
 
 export const PERCENTAGE_SCALE = BigInt.fromI64(1e6 as i64)
 export const ZERO = BigInt.fromI32(0)
@@ -147,8 +147,8 @@ export function saveSetSplitEvent(
   splitId: string,
   type: string,
 ): void {
-  let tx = Transaction.load(txHash)
-  if (!tx) tx = new Transaction(txHash)
+  let tx = createTransactionIfMissing(txHash)
+
   let setSplitEvents = tx.setSplitEvents
   if (!setSplitEvents) setSplitEvents = new Array<string>()
 
@@ -226,12 +226,11 @@ export function getAccountIdForSplitEvents(splitId: string): string {
   // If the split is downstream of a liquid split, save the distribution event
   // on the liquid split
   let split = getSplit(splitId)
-  if (!split) return splitId
 
-  if (split.controller.toHexString() != ZERO_ADDRESS) {
-    let liquidSplit = LiquidSplit.load(split.controller.toHexString())
+  if (split.controller != ZERO_ADDRESS) {
+    let liquidSplit = LiquidSplit.load(split.controller)
     if (liquidSplit) {
-      return split.controller.toHexString()
+      return split.controller
     }
   }
 
@@ -246,8 +245,8 @@ export function saveDistributeEvent(
   tokenId: string,
   amount: BigInt,
 ): string {
-  let tx = Transaction.load(txHash)
-  if (!tx) tx = new Transaction(txHash)
+  let tx = createTransactionIfMissing(txHash)
+
   let distEvents = tx.distributionEvents
   if (!distEvents) distEvents = new Array<string>()
 
@@ -286,10 +285,8 @@ export function distributeSplit(
   blockNumber: i32,
 ): void {
   let split = getSplit(splitId)
-  if (!split) return
 
-  let token = new Token(tokenId)
-  token.save()
+  saveToken(tokenId)
 
   let distributionEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,
@@ -313,11 +310,7 @@ export function distributeSplit(
     splitTokenInternalBalance.save()
   }
 
-  if (blockNumber > split.latestBlock) {
-    split.latestBlock = blockNumber
-    split.latestActivity = timestamp
-    split.save()
-  }
+  updateAccount(splitId, blockNumber, timestamp)
 
   // doesn't know msg.sender; only affects advance users distributing from contracts
   // assuming they don't explicitly use distributorFee to repoint the proceeds elsewhere;
@@ -332,7 +325,7 @@ export function distributeSplit(
       let distributorAddressString = distributorAddress.toHexString()
 
       // 'Create' the user in case they don't exist yet
-      createUserIfMissing(distributorAddressString, blockNumber, timestamp)
+      createAccount(distributorAddressString, AccountType.user, blockNumber, timestamp)
 
       addInternalBalance(
         splitId,
@@ -360,11 +353,9 @@ export function distributeSplit(
     }
   }
 
-  let recipients = split.recipients
+  let recipients = split.recipients.load()
   for (let i: i32 = 0; i < recipients.length; i++) {
-    let recipientId = recipients[i]
-    // must exist
-    let recipient = Recipient.load(recipientId) as Recipient
+    let recipient = recipients[i]
     let ownership = recipient.ownership
     let recipientAmount = (amount * ownership) / PERCENTAGE_SCALE
     addInternalBalance(
@@ -399,8 +390,8 @@ export function saveWithdrawalEvent(
   logIdx: BigInt,
   accountId: string,
 ): string {
-  let tx = Transaction.load(txHash)
-  if (!tx) tx = new Transaction(txHash)
+  let tx = createTransactionIfMissing(txHash)
+
   let withdrawEvents = tx.withdrawEvents
   if (!withdrawEvents) withdrawEvents = new Array<string>()
 
@@ -433,9 +424,7 @@ export function saveControlTransferEvents(
   fromUserId: string,
   toUserId: string,
 ): void {
-  let tx = Transaction.load(txHash)
-  if (!tx) tx = new Transaction(txHash)
-  tx.save()
+  createTransactionIfMissing(txHash)
 
   let controlTransferEventId = createJointId([
     CONTROL_TRANSFER_EVENT_PREFIX,
@@ -522,13 +511,9 @@ export function handleTokenWithdrawal(
   tokenInternalBalance.amount = ONE
   tokenInternalBalance.save()
 
-  let user = User.load(accountId)
-  if (user) {
-    if (blockNumber > user.latestBlock) {
-      user.latestBlock = blockNumber
-      user.latestActivity = timestamp
-      user.save()
-    }
+  let account = Account.load(accountId)
+  if (account && account.type == 'user') {
+    updateAccount(accountId, blockNumber, timestamp)
   }
 }
 
@@ -539,7 +524,8 @@ export function updateWithdrawalAmount(
   amount: BigInt,
 ): void {
   // Create TokenWithdrawal if account is a user
-  if (getUser(accountId)) {
+  let account = Account.load(accountId) as Account
+  if (account.type == 'user') {
     let tokenBalanceId = createJointId([accountId, tokenId])
 
     let tokenWithdrawalId = createJointId([
@@ -646,85 +632,17 @@ export function updateDistributionAmount(
   tokenDistribution.save()
 }
 
-const CHAOS_LIQUID_SPLIT = '0x8427e46826a520b1264b55f31fcb5ddfdc31e349'
-export function createUserIfMissing(
-  accountId: string,
-  blockNumber: i32,
-  timestamp: BigInt,
-): void {
-  // only create a User if accountId doesn't point to another module
-  let split = Split.load(accountId)
-  if (split) return
-
-  let waterfall = WaterfallModule.load(accountId)
-  if (waterfall) return
-
-  let vesting = VestingModule.load(accountId)
-  if (vesting) return
-
-  let liquidSplit = LiquidSplit.load(accountId)
-  if (liquidSplit) return
-
-  let swapper = Swapper.load(accountId)
-  if (swapper) return
-
-  let passThroughWallet = PassThroughWallet.load(accountId)
-  if (passThroughWallet) return
-
-  // Don't allow this for the chaos liquid split. The liquid split is the controller
-  // of the payout split, but there's no event to create the liquid split before the
-  // payout split. We can't create the user first because that blocks us from creating
-  // the liquid split.
-  if (accountId == CHAOS_LIQUID_SPLIT) return
-
-  let user = new User(accountId)
-  user.type = 'user'
-  user.createdBlock = blockNumber
-  user.latestBlock = blockNumber
-  user.latestActivity = timestamp
-  user.save()
-}
-
 function getContractEarnings(accountId: string): ContractEarnings[] {
-  const user = getUser(accountId)
-  if (user) return user.contractEarnings.load()
-
-  const split = getSplit(accountId, false)
-  if (split) return split.contractEarnings.load()
-
-  const waterfall = getWaterfallModule(accountId, false)
-  if (waterfall) return waterfall.contractEarnings.load()
-
-  const vesting = getVestingModule(accountId, false)
-  if (vesting) return vesting.contractEarnings.load()
-
-  const liquidSplit = getLiquidSplit(accountId, false)
-  if (liquidSplit) return liquidSplit.contractEarnings.load()
-
-  const swapper = getSwapper(accountId, false)
-  if (swapper) return swapper.contractEarnings.load()
-
-  const passThroughWallet = getPassThroughWallet(accountId, false)
-  if (passThroughWallet) return passThroughWallet.contractEarnings.load()
-
-  throw new Error('Contract earnings must exist')
+  const account = Account.load(accountId) as Account
+  return account.contractEarnings.load()
 }
 
 export function getSplit(
   splitId: string,
-  required: boolean = true,
-): Split | null {
+): Split {
   let split = Split.load(splitId)
   if (!split) {
-    let splitUser = User.load(splitId)
-    if (splitUser) {
-      // It's a valid case where the split doesn't exist. Just exit.
-      log.warning('Trying to fetch a split, but a user already exists: {}', [
-        splitId,
-      ])
-      return null
-    }
-    if (required) throw new Error('Split must exist')
+    throw new Error('Split must exist')
   }
 
   return split
@@ -732,20 +650,10 @@ export function getSplit(
 
 export function getWaterfallModule(
   waterfallModuleId: string,
-  required: boolean = true,
-): WaterfallModule | null {
+): WaterfallModule {
   let waterfall = WaterfallModule.load(waterfallModuleId)
   if (!waterfall) {
-    let waterfallUser = User.load(waterfallModuleId)
-    if (waterfallUser) {
-      // It's a valid case where the waterfall doesn't exist. Just exit.
-      log.warning(
-        'Trying to fetch a waterfall, but a user already exists: {}',
-        [waterfallModuleId],
-      )
-      return null
-    }
-    if (required) throw new Error('Waterfall must exist')
+    throw new Error('Waterfall must exist')
   }
 
   return waterfall
@@ -753,19 +661,10 @@ export function getWaterfallModule(
 
 export function getVestingModule(
   vestingModuleId: string,
-  required: boolean = true,
-): VestingModule | null {
+): VestingModule {
   let vesting = VestingModule.load(vestingModuleId)
   if (!vesting) {
-    let vestingUser = User.load(vestingModuleId)
-    if (vestingUser) {
-      // It's a valid case where the vesting doesn't exist. Just exit.
-      log.warning('Trying to fetch a vesting, but a user already exists: {}', [
-        vestingModuleId,
-      ])
-      return null
-    }
-    if (required) throw new Error('Vesting must exist')
+    throw new Error('Vesting must exist')
   }
 
   return vesting
@@ -773,20 +672,10 @@ export function getVestingModule(
 
 export function getLiquidSplit(
   liquidSplitId: string,
-  required: boolean = true,
-): LiquidSplit | null {
+): LiquidSplit {
   let liquidSplit = LiquidSplit.load(liquidSplitId)
   if (!liquidSplit) {
-    let liquidSplitUser = User.load(liquidSplitId)
-    if (liquidSplitUser) {
-      // It's a valid case where the liquid split doesn't exist. Just exit.
-      log.warning(
-        'Trying to fetch a liquid split, but a user already exists: {}',
-        [liquidSplitId],
-      )
-      return null
-    }
-    if (required) throw new Error('Liquid split must exist')
+    throw new Error('Liquid split must exist')
   }
 
   return liquidSplit
@@ -794,19 +683,10 @@ export function getLiquidSplit(
 
 export function getSwapper(
   swapperId: string,
-  required: boolean = true,
-): Swapper | null {
+): Swapper {
   let swapper = Swapper.load(swapperId)
   if (!swapper) {
-    let swapperUser = User.load(swapperId)
-    if (swapperUser) {
-      // It's a valid case where the swapper doesn't exist. Just exit.
-      log.warning('Trying to fetch a swapper, but a user already exists: {}', [
-        swapperId,
-      ])
-      return null
-    }
-    if (required) throw new Error('Swapper must exist')
+    throw new Error('Swapper must exist')
   }
 
   return swapper
@@ -814,36 +694,22 @@ export function getSwapper(
 
 export function getPassThroughWallet(
   passThroughWalletId: string,
-  required: boolean = true,
-): PassThroughWallet | null {
+): PassThroughWallet {
   let passThroughWallet = PassThroughWallet.load(passThroughWalletId)
   if (!passThroughWallet) {
-    let passThroughWalletUser = User.load(passThroughWalletId)
-    if (passThroughWalletUser) {
-      // It's a valid case where the pass through wallet doesn't exist. Just exit.
-      log.warning(
-        'Trying to fetch a pass through wallet, but a user already exists: {}',
-        [passThroughWalletId],
-      )
-      return null
-    }
-    if (required) throw new Error('Pass through wallet must exist')
+    throw new Error('Pass through wallet must exist')
   }
 
   return passThroughWallet
 }
 
-export function getUser(userId: string): User | null {
-  let user = User.load(userId)
-  return user
-}
-
-export function createTransactionIfMissing(txHash: string): void {
+export function createTransactionIfMissing(txHash: string): Transaction {
   let tx = Transaction.load(txHash)
   if (!tx) {
     tx = new Transaction(txHash)
     tx.save()
   }
+  return tx
 }
 
 // TODO: is there really nothing built-in for this??
@@ -857,4 +723,103 @@ export function getBigIntFromString(str: string, start: i32, end: i32): BigInt {
   let strSlice = str.slice(start, end)
   let value = parseInt(strSlice, 16)
   return BigInt.fromString(value.toString().slice(0, -2))
+}
+
+// Assemblyscript is pretty finicky with enums and types. The enum + string conversion
+// function seems to be the best way to do this right now
+export enum AccountType {
+  user,
+  split,
+  vesting,
+  waterfall,
+  liquidSplit,
+  swapper,
+  passThroughWallet,
+}
+function accountTypeToString(type: AccountType): string {
+  if (type == AccountType.user) return 'user'
+  if (type == AccountType.split) return 'split'
+  if (type == AccountType.vesting) return 'vesting'
+  if (type == AccountType.waterfall) return 'waterfall'
+  if (type == AccountType.liquidSplit) return 'liquidSplit'
+  if (type == AccountType.swapper) return 'swapper'
+  if (type == AccountType.passThroughWallet) return 'passThroughWallet'
+  throw new Error('Unknown type')
+}
+
+// TODO: anything custom for chaos liquid split?
+export function createAccount(
+  address: string,
+  type: AccountType,
+  blockNumber: i32,
+  timestamp: BigInt
+): void {
+  let stringType = accountTypeToString(type)
+  let account = Account.load(address)
+  if (account) {
+    // user entities are created in indexing if an address is encountered before a contract is created.
+    // However, a contract may still be deployed to this address later via CREATE2. Therefore, we need
+    // to support updating a user account to become a contract
+    // user -> contract: ok, expected to happen. Update type
+    // contract -> user: ok, expected to happen, but don't update type
+    // contractA -> contractB: error, not expected to happen
+    if (account.type != stringType && stringType != 'user') {
+      if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
+
+      account.type = stringType
+      account.latestBlock = blockNumber
+      account.latestActivity = timestamp
+      account.save()
+    }
+
+    return
+  }
+  
+  account = new Account(address)
+  account.type = stringType
+  account.createdBlock = blockNumber
+  account.latestBlock = blockNumber
+  account.latestActivity = timestamp
+
+  account.save()
+}
+
+export function updateAccount(
+  address: string,
+  blockNumber: i32,
+  timestamp: BigInt
+): void {
+  let account = Account.load(address) as Account
+  if (blockNumber > account.latestBlock) {
+    account.latestBlock = blockNumber
+    account.latestActivity = timestamp
+    account.save()
+  }
+}
+
+export function saveToken(address: string): Token {
+  let token = Token.load(address);
+  if (!token) {
+    token = new Token(address);
+
+    let erc20Contract = ERC20.bind(Address.fromString(address))
+    let symbolResult = erc20Contract.try_symbol()
+    if (symbolResult.reverted) {
+      log.warning('symbol reverted: %', [address])
+    } else {
+      let symbol = symbolResult.value
+      token.symbol = symbol
+    }
+
+    let decimalsResult = erc20Contract.try_decimals()
+    if (decimalsResult.reverted) {
+      log.warning('decimals reverted: %', [address])
+    } else {
+      let decimals = decimalsResult.value
+      token.decimals = decimals
+    }
+
+    token.save();
+  }
+  return token;
 }

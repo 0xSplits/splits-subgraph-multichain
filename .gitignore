@@ -1,6 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 .env*
+!.env.sample
 
 # dependencies
 /node_modules
@@ -17,3 +18,5 @@ subgraph.yaml
 schema.graphql
 src/mapping.ts
 abis/SplitMain.json
+subgraph-prod.yaml
+subgraph-beta.yaml
