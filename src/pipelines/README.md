@@ -60,8 +60,3 @@ There is a migration script at scripts/migrations.ts. Before calling it you need
 `pnpm ts-node scripts/migrations.ts`
 
 TODO: look into optimizing event queries
-
-### Goldsky Auth
-In the Goldsky UI, make sure you are on the Splits project and go to the Settings tab. Create a new API key and save it in `.env` in this repo (you cannot access that key again from the UI).
-
-Run `goldsky login`, then paste in that API key when prompted.

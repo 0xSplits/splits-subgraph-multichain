@@ -1,4 +1,10 @@
 import { execSync } from 'child_process'
+import dotenv from 'dotenv'
+
+import { getGoldskyAuthToken } from './utils'
+
+// Load environment variables from .env file
+dotenv.config()
 
 // Extract and parse command line arguments
 interface CommandLineArgs {
@@ -27,4 +33,5 @@ execSync(`pnpm run subgraph:prepare:${parsedArgs.network}`, { stdio: 'inherit' }
 execSync('pnpm run build', { stdio: 'inherit' })
 
 // Deploy the subgraph to the specified network and version
-execSync(`goldsky subgraph deploy splits-${parsedArgs.network}/${parsedArgs.version} --path .`, { stdio: 'inherit' })
+const authToken = getGoldskyAuthToken(parsedArgs.network)
+execSync(`goldsky subgraph deploy splits-${parsedArgs.network}/${parsedArgs.version} --path . --token ${authToken}`, { stdio: 'inherit' })
