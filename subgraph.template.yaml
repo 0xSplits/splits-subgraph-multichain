@@ -503,6 +503,7 @@ templates:
           handler: handleOwnershipTransferred
         - event: ExecCalls((address,uint256,bytes)[])
           handler: handleExecCalls
+          receipt: true
         - event: PassThrough(indexed address,address[],uint256[])
           handler: handlePassThrough
       file: ./src/pass-through-wallet.mapping.ts

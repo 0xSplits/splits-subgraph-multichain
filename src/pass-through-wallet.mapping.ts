@@ -339,7 +339,7 @@ function handleOwnerSwap(
     }
   }
 
-  let receipt = event.receipt as ethereum.TransactionReceipt
+  let receipt = event.receipt
   if (receipt) {
     let receiptLogs = receipt.logs
     let pendingInputToken = ''
