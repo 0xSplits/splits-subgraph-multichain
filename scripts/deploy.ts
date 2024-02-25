@@ -1,10 +1,6 @@
 import { execSync } from 'child_process'
-import dotenv from 'dotenv'
 
 import { getGoldskyAuthToken } from './utils'
-
-// Load environment variables from .env file
-dotenv.config()
 
 // Extract and parse command line arguments
 interface CommandLineArgs {

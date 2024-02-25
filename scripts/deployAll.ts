@@ -1,9 +1,6 @@
 import { execSync } from 'child_process'
-import dotenv from 'dotenv'
-import { CHAINS, PUBLICGOODS_CHAINS } from './utils'
 
-// Load environment variables from .env file
-dotenv.config()
+import { CHAINS, PUBLICGOODS_CHAINS } from './utils'
 
 // Extract and parse command line arguments
 interface CommandLineArgs {
