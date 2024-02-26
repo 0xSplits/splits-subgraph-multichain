@@ -1,6 +1,6 @@
 import { execSync } from 'child_process'
 
-import { CHAINS, PUBLICGOODS_CHAINS } from './utils'
+import { CHAINS, PUBLICGOODS_CHAINS } from '../utils'
 
 // Extract and parse command line arguments
 interface CommandLineArgs {
@@ -24,7 +24,7 @@ const allChains = CHAINS.concat(PUBLICGOODS_CHAINS)
 
 allChains.forEach((chain) => {
   if (chain === '') return
-  const command = `pnpm ts-node scripts/deploy.ts --network=${chain} --version=${parsedArgs.version}`
+  const command = `pnpm ts-node scripts/subgraph/deploy.ts --network=${chain} --version=${parsedArgs.version}`
   
   try {
     console.log(`Deploying subgraph ${chain}/${parsedArgs.version}`)

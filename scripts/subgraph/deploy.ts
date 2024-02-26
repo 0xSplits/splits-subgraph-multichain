@@ -1,6 +1,6 @@
 import { execSync } from 'child_process'
 
-import { getGoldskyAuthToken } from './utils'
+import { getGoldskyAuthToken } from '../utils'
 
 // Extract and parse command line arguments
 interface CommandLineArgs {
