@@ -121,6 +121,7 @@ export function handleCreateSplit(event: CreateSplit): void {
       timestamp,
       txHash,
       logIdx,
+      splitId,
       accountId,
       recipient.idx,
       percentAllocations[i],
@@ -256,6 +257,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
         timestamp,
         txHash,
         logIdx,
+        splitId,
         accountId,
         recipient.idx,
         percentAllocations[i],
@@ -273,6 +275,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
           timestamp,
           txHash,
           logIdx,
+          splitId,
           recipient.account,
           recipient.idx,
         )

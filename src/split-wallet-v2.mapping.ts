@@ -193,6 +193,7 @@ export function handleSplitUpdated(event: SplitUpdated): void {
         timestamp,
         txHash,
         logIdx,
+        splitId,
         accountId,
         recipient.idx,
         allocations[i],
@@ -207,6 +208,7 @@ export function handleSplitUpdated(event: SplitUpdated): void {
         timestamp,
         txHash,
         logIdx,
+        splitId,
         recipient.account,
         recipient.idx,
       )

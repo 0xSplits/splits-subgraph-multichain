@@ -148,6 +148,7 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
       timestamp,
       txHash,
       logIdx,
+      splitId,
       accountId,
       recipient.idx,
       percentAllocations[i],
@@ -583,6 +584,7 @@ function _updateSplit(
         timestamp,
         txHash,
         logIdx,
+        splitId,
         accountId,
         recipient.idx,
         percentAllocations[i],
@@ -600,6 +602,7 @@ function _updateSplit(
           timestamp,
           txHash,
           logIdx,
+          splitId,
           recipient.account,
           recipient.idx,
         )

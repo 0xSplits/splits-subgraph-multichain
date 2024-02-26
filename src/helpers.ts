@@ -183,6 +183,7 @@ export function saveSplitRecipientAddedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
+  splitId: string,
   accountId: string,
   idx: BigInt,
   ownership: BigInt,
@@ -206,6 +207,7 @@ export function saveSplitRecipientAddedEvent(
   recipientAddedEvent.setSplitEvent = setSplitEventId
   recipientAddedEvent.ownership = ownership
   recipientAddedEvent.idx = idx
+  recipientAddedEvent.upstreamAccount = splitId
   recipientAddedEvent.save()
 }
 
@@ -213,6 +215,7 @@ export function saveSplitRecipientRemovedEvent(
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
+  splitId: string,
   accountId: string,
   idx: BigInt,
 ): void {
@@ -234,6 +237,7 @@ export function saveSplitRecipientRemovedEvent(
   recipientRemovedEvent.logIndex = logIdx
   recipientRemovedEvent.setSplitEvent = setSplitEventId
   recipientRemovedEvent.idx = idx
+  recipientRemovedEvent.upstreamAccount = splitId
   recipientRemovedEvent.save()
 }
 

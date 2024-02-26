@@ -61,6 +61,7 @@ export function handleSplitCreated(event: SplitCreated): void {
       timestamp,
       txHash,
       logIdx,
+      split.id,
       recipient.account,
       recipient.idx,
       recipient.ownership,
