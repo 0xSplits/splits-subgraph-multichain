@@ -58,8 +58,15 @@ Connect to the database using the new user you created. Ensure you can run read 
 ### DB Migrations
 Once data has synced to the DB, you'll want to run some migrations to make our queries more efficient.
 
-There is a migration script at scripts/migrations.ts. Before calling it you need to make sure you've set all the environment variables for the database in .env. Make sure to use the master credentials since you will be modifying the database. Example call:
+There is a migration script at scripts/migrations.ts. Before calling it you need to make sure you've set all the environment variables for the database in .env. Make sure to use the master credentials since you will be modifying the database. To run the script:
 
 `pnpm ts-node scripts/migrations.ts`
 
 TODO: look into optimizing event queries
+
+### Old Subgraph/Pipeline Cleanup
+Once we are fully switched over to a new subgraph and pipeline, we can delete the old one. This is important so we don't continue to pay for Subgraphs and Pipelines that are no longer in use. Pipeline have to be manually deleted in the goldsky UI. You should delete both pipelines (one in Splits project and one in Splits publicgood project). Be very careful deleting pipelines, be absolutely certain we are not actively using it anymore in production.
+
+Once an old pipeline has been deleted, you can delete the subgraphs that are pointing to it. If you have not deleted all pipelines associated with these subgraphs, the delete request will fail. There is a script you can run to delete all subgraphs on a specific version:
+
+`pnpm ts-node scripts/subgraph/deleteAll.ts --version=0.0.3`
