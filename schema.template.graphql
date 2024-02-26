@@ -7,7 +7,8 @@ enum ParentEntityType {
 enum AccountType {
   user
   split
-  splitV2
+  splitV2Push
+  splitV2Pull
   vesting
   waterfall
   liquidSplit
@@ -18,16 +19,14 @@ enum AccountType {
 type Account @entity {
   id: ID! # ethereum address
   type: AccountType!
-  internalBalances: [TokenInternalBalance!]! @derivedFrom(field: "account")
-  withdrawals: [TokenWithdrawal!]! @derivedFrom(field: "account")
+  balances: [ContractAccountBalance!]! @derivedFrom(field: "account")
+  withdrawals: [ContractAccountWithdrawals!]! @derivedFrom(field: "account")
+  deposits: [ContractAccountDeposits!]! @derivedFrom(field: "account")
+  earnings: [ContractAccountEarnings!]! @derivedFrom(field: "account")
   distributions: [TokenDistribution!]! @derivedFrom(field: "account")
-  warehouseTokenBalances: [WarehouseTokenBalance!]!
-    @derivedFrom(field: "account")
-  warehouseDeposits: [WarehouseDeposit!]! @derivedFrom(field: "account")
-  warehouseWithdraws: [WarehouseWithdraw!]! @derivedFrom(field: "account")
   accountEvents: [AccountEvent!]! @derivedFrom(field: "account")
-  contractEarnings: [ContractEarnings!]! @derivedFrom(field: "account")
   withdrawConfig: WarehouseWithdrawConfig! @derivedFrom(field: "account")
+  warehouseRewards: [WarehouseReward!]! @derivedFrom(field: "account")
   createdBlock: Int!
   latestBlock: Int!
   latestActivity: BigInt!
@@ -38,6 +37,11 @@ interface Contract {
   id: ID! # ethereum address
   account: Account!
   parentEntityType: ParentEntityType
+}
+
+type BasicContract implements Contract @entity {
+  id: ID! # ethereum address
+  account: Account!
 }
 
 type Token @entity(immutable: true) {
@@ -53,20 +57,6 @@ interface TokenBalance {
   account: Account!
 }
 
-type TokenInternalBalance implements TokenBalance @entity {
-  id: ID! # ib-${accountId}-${tokenId}
-  amount: BigInt!
-  token: Token!
-  account: Account!
-}
-
-type TokenWithdrawal implements TokenBalance @entity {
-  id: ID! # w-${accountId}-${tokenId}
-  amount: BigInt!
-  token: Token!
-  account: Account!
-}
-
 type TokenDistribution implements TokenBalance @entity {
   id: ID! # d-${accountId}-${tokenId}
   amount: BigInt!
@@ -74,36 +64,44 @@ type TokenDistribution implements TokenBalance @entity {
   account: Account!
 }
 
-type ContractEarnings @entity {
-  id: ID! # ce-${contractId}-${accountId}
-  contract: Account!
+interface ContractAccountTokenBalance {
+  id: ID! # ${prefix}-${accountId}-${tokenId}
+  token: Token!
   account: Account!
-  internalBalances: [ContractEarningsInternalBalance!]!
-    @derivedFrom(field: "contractEarnings")
-  withdrawals: [ContractEarningsWithdrawal!]!
-    @derivedFrom(field: "contractEarnings")
+  amount: BigInt!
+  contract: Contract!
 }
 
-interface ContractEarningsBalance {
-  id: ID!
-  contractEarnings: ContractEarnings!
+type ContractAccountBalance implements ContractAccountTokenBalance @entity {
+  id: ID! # b-${contractId}-${token}-${account}
   token: Token!
   amount: BigInt!
+  account: Account!
+  contract: Contract!
 }
 
-type ContractEarningsInternalBalance implements ContractEarningsBalance
-  @entity {
-  id: ID! # ib-${contractEarningsId}-${tokenId}
-  contractEarnings: ContractEarnings!
+type ContractAccountDeposits implements ContractAccountTokenBalance @entity {
+  id: ID! # d-${contractId}-${token}-${account}
   token: Token!
   amount: BigInt!
+  account: Account!
+  contract: Contract!
 }
 
-type ContractEarningsWithdrawal implements ContractEarningsBalance @entity {
-  id: ID! # w-${contractEarningsId}-${tokenId}
-  contractEarnings: ContractEarnings!
+type ContractAccountWithdrawals implements ContractAccountTokenBalance @entity {
+  id: ID! # w-${contractId}-${token}-${account}
   token: Token!
   amount: BigInt!
+  account: Account!
+  contract: Contract!
+}
+
+type ContractAccountEarnings implements ContractAccountTokenBalance @entity {
+  id: ID! # e-${contractId}-${token}-${account}
+  token: Token!
+  amount: BigInt!
+  account: Account!
+  contract: Contract!
 }
 
 type SplitRecipient @entity {
@@ -940,46 +938,11 @@ type OwnerSwapDiversifierFundsEvent implements AccountEvent
     @derivedFrom(field: "ownerSwapDiversifierFundsEvent")
 }
 
-# Warehouse entities
-
-interface WarehouseBalance {
-  id: ID! # ${prefix}-${accountId}-${tokenId}
-  amount: BigInt!
-  account: Account!
-  tokenId: BigInt!
-  token: Token!
-}
-
-type WarehouseTokenBalance implements WarehouseBalance @entity {
-  id: ID! # wtb-${accountId}-${tokenId}
-  amount: BigInt!
-  tokenId: BigInt!
+type WarehouseReward implements TokenBalance @entity {
+  id: ID! # wr-${account}-${token}
   account: Account!
   token: Token!
-}
-
-type WarehouseDeposit implements WarehouseBalance @entity {
-  id: ID! # wd-${accountId}-${tokenId}
   amount: BigInt!
-  tokenId: BigInt!
-  account: Account!
-  token: Token!
-}
-
-type WarehouseWithdraw implements WarehouseBalance @entity {
-  id: ID! # ww-${accountId}-${tokenId}
-  amount: BigInt!
-  tokenId: BigInt!
-  account: Account!
-  token: Token!
-}
-
-type WarehouseReward implements WarehouseBalance @entity {
-  id: ID! # wr-${accountId}-${tokenId}
-  amount: BigInt!
-  tokenId: BigInt!
-  account: Account!
-  token: Token!
 }
 
 type WarehouseWithdrawConfig @entity {
