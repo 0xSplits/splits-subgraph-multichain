@@ -281,6 +281,7 @@ export function handlePassThrough(event: PassThrough): void {
   receivePassThroughFundsEvent.logIndex = logIdx
   receivePassThroughFundsEvent.account = passThroughWallet.passThroughAccount
   receivePassThroughFundsEvent.passThroughFundsEvent = passThroughFundsEventId
+  receivePassThroughFundsEvent.upstreamAccount = passThroughWalletId
   receivePassThroughFundsEvent.save()
 }
 
@@ -693,6 +694,7 @@ function updateSwapBalance(
     receiveOwnerSwappedDiversifierFundsEvent.logIndex = logIdx
     receiveOwnerSwappedDiversifierFundsEvent.account = recipient
     receiveOwnerSwappedDiversifierFundsEvent.swapDiversifierFundsBalance = swapDiversifierFundsBalanceId
+    receiveOwnerSwappedDiversifierFundsEvent.upstreamAccount = passThroughWalletId
     receiveOwnerSwappedDiversifierFundsEvent.save()
   }
 }

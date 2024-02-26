@@ -135,6 +135,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
   beneficiaryAddedEvent.logIndex = logIdx
   beneficiaryAddedEvent.account = beneficiary
   beneficiaryAddedEvent.createSwapperEvent = createSwapperEventId
+  beneficiaryAddedEvent.upstreamAccount = swapperId
   beneficiaryAddedEvent.save()
 }
 
@@ -184,6 +185,7 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   beneficiaryAddedEvent.logIndex = logIdx
   beneficiaryAddedEvent.account = newBeneficiary
   beneficiaryAddedEvent.updateSwapperEvent = updateBeneficiaryEventId
+  beneficiaryAddedEvent.upstreamAccount = swapperId
   beneficiaryAddedEvent.save()
 
   let beneficiaryRemovedEventId = createJointId([
@@ -197,6 +199,7 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   beneficiaryRemovedEvent.logIndex = logIdx
   beneficiaryRemovedEvent.account = oldBeneficiary
   beneficiaryRemovedEvent.updateSwapperEvent = updateBeneficiaryEventId
+  beneficiaryRemovedEvent.upstreamAccount = swapperId
   beneficiaryRemovedEvent.save()
 }
 
@@ -757,6 +760,7 @@ function updateSwapBalance(
   receiveSwappedFundsEvent.logIndex = logIdx
   receiveSwappedFundsEvent.account = beneficiary
   receiveSwappedFundsEvent.swapFundsEvent = swapFundsEventId
+  receiveSwappedFundsEvent.upstreamAccount = swapperId
   receiveSwappedFundsEvent.save()
 }
 

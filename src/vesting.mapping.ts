@@ -160,5 +160,6 @@ export function handleReleaseFromVestingStream(
   receiveVestedFundsEvent.account = vestingModule.beneficiary
   receiveVestedFundsEvent.logIndex = logIdx
   receiveVestedFundsEvent.releaseVestingFundsEvent = releaseVestingFundsEventId
+  receiveVestedFundsEvent.upstreamAccount = vestingModuleId
   receiveVestedFundsEvent.save()
 }
