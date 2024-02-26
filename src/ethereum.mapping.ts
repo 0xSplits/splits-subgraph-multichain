@@ -140,7 +140,7 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
-    saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
+    saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, splitId, accountId, percentAllocations[i])
   }
 
   let liquidSplitController = LiquidSplit.load(controllerId)
@@ -566,7 +566,7 @@ function _updateSplit(
     recipient.save()
 
     if (shouldSaveRecipientEvents && !oldRecipientIds.includes(recipientId)) {
-      saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, accountId, percentAllocations[i])
+      saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, splitId, accountId, percentAllocations[i])
     }
   }
 
@@ -580,6 +580,7 @@ function _updateSplit(
           timestamp,
           txHash,
           logIdx,
+          splitId,
           recipient.account,
         )
       store.remove('SplitRecipient', recipient.id)

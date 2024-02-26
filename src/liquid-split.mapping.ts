@@ -465,6 +465,7 @@ function saveTransferEvents(
     nftAddedEvent.account = toAddress
     nftAddedEvent.logIndex = logIdx
     nftAddedEvent.nftTransferEvent = nftTransferEventId
+    nftAddedEvent.upstreamAccount = liquidSplitId
     nftAddedEvent.save()
   }
 
@@ -475,6 +476,7 @@ function saveTransferEvents(
     nftRemovedEvent.account = fromAddress
     nftRemovedEvent.logIndex = logIdx
     nftRemovedEvent.nftTransferEvent = nftTransferEventId
+    nftRemovedEvent.upstreamAccount = liquidSplitId
     nftRemovedEvent.save()
   }
 }

@@ -281,6 +281,7 @@ export function handlePassThrough(event: PassThrough): void {
   receivePassThroughFundsEvent.logIndex = logIdx
   receivePassThroughFundsEvent.account = passThroughWallet.passThroughAccount
   receivePassThroughFundsEvent.passThroughFundsEvent = passThroughFundsEventId
+  receivePassThroughFundsEvent.upstreamAccount = passThroughWalletId
   receivePassThroughFundsEvent.save()
 }
 
@@ -339,7 +340,7 @@ function handleOwnerSwap(
     }
   }
 
-  let receipt = event.receipt as ethereum.TransactionReceipt
+  let receipt = event.receipt
   if (receipt) {
     let receiptLogs = receipt.logs
     let pendingInputToken = ''
@@ -693,6 +694,7 @@ function updateSwapBalance(
     receiveOwnerSwappedDiversifierFundsEvent.logIndex = logIdx
     receiveOwnerSwappedDiversifierFundsEvent.account = recipient
     receiveOwnerSwappedDiversifierFundsEvent.swapDiversifierFundsBalance = swapDiversifierFundsBalanceId
+    receiveOwnerSwappedDiversifierFundsEvent.upstreamAccount = passThroughWalletId
     receiveOwnerSwappedDiversifierFundsEvent.save()
   }
 }
