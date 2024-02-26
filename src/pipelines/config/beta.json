@@ -6,5 +6,5 @@
     { "id": "QmYiSPyHk7yzNe6DqgQb3d4T7RTwq3mPutejqM1k4TkE6h", "_comment": "splits-polygon/0.0.1" },
     { "id": "QmPqvqNujredbrAsSkzMD5YZEHTYfmBjYCBtoA4UR8AwJ2", "_comment": "splits-optimism/0.0.1" }
   ],
-  "secretName": "SPLITS_SUBGRAPH_BETA"
+  "secretName": "SPLITS_SUBGRAPH_BETA_0_0_5"
 }
