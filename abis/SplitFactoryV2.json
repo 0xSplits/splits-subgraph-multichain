@@ -46,11 +46,6 @@
               "name": "distributionIncentive",
               "type": "uint16",
               "internalType": "uint16"
-            },
-            {
-              "name": "distributeByPush",
-              "type": "bool",
-              "internalType": "bool"
             }
           ]
         },
@@ -90,11 +85,6 @@
               "name": "distributionIncentive",
               "type": "uint16",
               "internalType": "uint16"
-            },
-            {
-              "name": "distributeByPush",
-              "type": "bool",
-              "internalType": "bool"
             }
           ]
         },
@@ -135,11 +125,6 @@
               "name": "distributionIncentive",
               "type": "uint16",
               "internalType": "uint16"
-            },
-            {
-              "name": "distributeByPush",
-              "type": "bool",
-              "internalType": "bool"
             }
           ]
         },
@@ -189,11 +174,6 @@
               "name": "distributionIncentive",
               "type": "uint16",
               "internalType": "uint16"
-            },
-            {
-              "name": "distributeByPush",
-              "type": "bool",
-              "internalType": "bool"
             }
           ]
         },
@@ -230,11 +210,6 @@
               "name": "distributionIncentive",
               "type": "uint16",
               "internalType": "uint16"
-            },
-            {
-              "name": "distributeByPush",
-              "type": "bool",
-              "internalType": "bool"
             }
           ]
         },
@@ -279,11 +254,6 @@
               "name": "distributionIncentive",
               "type": "uint16",
               "internalType": "uint16"
-            },
-            {
-              "name": "distributeByPush",
-              "type": "bool",
-              "internalType": "bool"
             }
           ]
         },

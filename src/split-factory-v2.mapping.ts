@@ -12,7 +12,15 @@ import {
 } from './helpers'
 import { SplitWalletV2 } from '../generated/templates'
 
-export function handleSplitCreated(event: SplitCreated): void {
+export function handlePullSplitCreated(event: SplitCreated): void {
+  handleSplitCreated(event, false)
+}
+
+export function handlePushSplitCreated(event: SplitCreated): void {
+  handleSplitCreated(event, true)
+}
+
+function handleSplitCreated(event: SplitCreated, distributeByPush: bool): void {
   let splitAddress = event.params.split.toHexString()
   let splitOwner = event.params.owner.toHexString()
   let splitCreator = event.params.owner.toHexString()
@@ -34,9 +42,7 @@ export function handleSplitCreated(event: SplitCreated): void {
   split.distributionsPaused = false
   split.newPotentialController = ZERO_ADDRESS
 
-  split.distributeDirection = event.params.splitParams.distributeByPush
-    ? 'push'
-    : 'pull'
+  split.distributeDirection = distributeByPush ? 'push' : 'pull'
 
   split.creator = splitCreator
 
