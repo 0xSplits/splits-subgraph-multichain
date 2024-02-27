@@ -44,12 +44,13 @@ import {
   WETH_WITHDRAWAL_EVENT_TOPIC,
   getAddressHexFromBytes32,
   WETH_DEPOSIT_EVENT_TOPIC,
-  updateWithdrawalAmount,
   updateDistributionAmount,
   saveToken,
   createAccount,
   updateAccount,
   AccountType,
+  addContractEarnings,
+  addContractWithdrawals,
 } from './helpers'
 
 const CREATE_SWAPPER_EVENT_PREFIX = 'cswe'
@@ -101,7 +102,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
     let quote = quotePair.quote.toHexString()
     saveToken(base)
     saveToken(quote)
-    
+
     let scaledOfferFactor = scaledOfferFactorPairOverrides[i].scaledOfferFactor
 
     updatePairOverride(swapperId, base, quote, scaledOfferFactor)
@@ -304,15 +305,18 @@ export function handleSetDefaultScaledOfferFactor(
     txHash,
     logIdx.toString(),
   ])
-  let updateDefaultScaledOfferFactorEvent = new UpdateSwapperDefaultScaledOfferFactorEvent(
-    updateDefaultScaledOfferFactorEventId,
-  )
+  let updateDefaultScaledOfferFactorEvent =
+    new UpdateSwapperDefaultScaledOfferFactorEvent(
+      updateDefaultScaledOfferFactorEventId,
+    )
   updateDefaultScaledOfferFactorEvent.timestamp = timestamp
   updateDefaultScaledOfferFactorEvent.transaction = txHash
   updateDefaultScaledOfferFactorEvent.logIndex = logIdx
   updateDefaultScaledOfferFactorEvent.account = swapperId
-  updateDefaultScaledOfferFactorEvent.oldScaledOfferFactor = oldScaledOfferFactor
-  updateDefaultScaledOfferFactorEvent.newScaledOfferFactor = defaultScaledOfferFactor
+  updateDefaultScaledOfferFactorEvent.oldScaledOfferFactor =
+    oldScaledOfferFactor
+  updateDefaultScaledOfferFactorEvent.newScaledOfferFactor =
+    defaultScaledOfferFactor
   updateDefaultScaledOfferFactorEvent.save()
 }
 
@@ -354,9 +358,10 @@ export function handleSetPairScaledOfferFactors(
     txHash,
     logIdx.toString(),
   ])
-  let updateScaledOfferFactorOverridesEvent = new UpdateSwapperScaledOfferFactorOverridesEvent(
-    updateScaledOfferFactorOverridesEventId,
-  )
+  let updateScaledOfferFactorOverridesEvent =
+    new UpdateSwapperScaledOfferFactorOverridesEvent(
+      updateScaledOfferFactorOverridesEventId,
+    )
   updateScaledOfferFactorOverridesEvent.timestamp = timestamp
   updateScaledOfferFactorOverridesEvent.transaction = txHash
   updateScaledOfferFactorOverridesEvent.logIndex = logIdx
@@ -665,14 +670,22 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
   }
 
   const inputTokens = swapBalanceData.keys()
-  for (let inputTokensIndex: i32 = 0; inputTokensIndex < inputTokens.length; inputTokensIndex++) {
+  for (
+    let inputTokensIndex: i32 = 0;
+    inputTokensIndex < inputTokens.length;
+    inputTokensIndex++
+  ) {
     let inputToken = inputTokens[inputTokensIndex]
     let swapData = swapBalanceData.get(inputToken)
 
     saveToken(inputToken)
 
     let outputTokens = swapData.outputs.keys()
-    for (let outputTokensIndex: i32 = 0; outputTokensIndex < outputTokens.length; outputTokensIndex++) {
+    for (
+      let outputTokensIndex: i32 = 0;
+      outputTokensIndex < outputTokens.length;
+      outputTokensIndex++
+    ) {
       let outputToken = outputTokens[outputTokensIndex]
       let outputAmount = swapData.outputs.get(outputToken)
 
@@ -720,7 +733,8 @@ function updateSwapBalance(
   updateDistributionAmount(swapperId, inputTokenId, inputAmount)
 
   // It's a direct transfer, so treat it as a "withdrawal" for the beneficiary
-  updateWithdrawalAmount(swapperId, beneficiary, outputTokenId, outputAmount)
+  addContractEarnings(swapperId, beneficiary, outputTokenId, outputAmount)
+  addContractWithdrawals(swapperId, beneficiary, outputTokenId, outputAmount)
 
   // Save events
   let swapFundsEventId = createJointId([

@@ -33,7 +33,6 @@ import {
   RECEIVE_PREFIX,
   TRANSFER_EVENT_TOPIC,
   updateDistributionAmount,
-  updateWithdrawalAmount,
   WETH_DEPOSIT_EVENT_TOPIC,
   WETH_WITHDRAWAL_EVENT_TOPIC,
   ZERO,
@@ -41,6 +40,8 @@ import {
   createAccount,
   updateAccount,
   AccountType,
+  addContractWithdrawals,
+  addContractEarnings,
 } from './helpers'
 
 const CREATE_PASS_THROUGH_WALLET_EVENT_PREFIX = 'cptwe'
@@ -62,7 +63,12 @@ export function handleCreatePassThroughWallet(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  createAccount(passThroughWalletId, AccountType.passThroughWallet, blockNumber, timestamp)
+  createAccount(
+    passThroughWalletId,
+    AccountType.passThroughWallet,
+    blockNumber,
+    timestamp,
+  )
   let passThroughWallet = new PassThroughWallet(passThroughWalletId)
   passThroughWallet.account = passThroughWalletId
 
@@ -164,7 +170,7 @@ export function handleSetPaused(event: SetPaused): void {
   let passThroughWallet = getPassThroughWallet(passThroughWalletId)
 
   let blockNumber = event.block.number.toI32()
-  let timestamp = event.block.timestamp;
+  let timestamp = event.block.timestamp
   // let txHash = event.transaction.hash.toHexString();
   // createTransactionIfMissing(txHash);
   // let logIdx = event.logIndex;
@@ -307,7 +313,11 @@ function handleOwnerSwap(
 
   let ethTransfers: EthTransferData[] = []
   let swapperBeneficiaries: string[] = []
-  for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+  for (
+    let recipientIndex: i32 = 0;
+    recipientIndex < splitRecipients.length;
+    recipientIndex++
+  ) {
     let recipient = splitRecipients[recipientIndex]
     let swapper = Swapper.load(recipient.account)
     if (swapper) {
@@ -320,7 +330,11 @@ function handleOwnerSwap(
     let toAddress = calls[callIndex].to.toHexString()
     let value = calls[callIndex].value
 
-    for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+    for (
+      let recipientIndex: i32 = 0;
+      recipientIndex < splitRecipients.length;
+      recipientIndex++
+    ) {
       let recipient = splitRecipients[recipientIndex]
       let beneficiary = recipient.account
 
@@ -372,7 +386,11 @@ function handleOwnerSwap(
           pendingInputToken = token
           pendingInputAmount = amount
 
-          for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+          for (
+            let recipientIndex: i32 = 0;
+            recipientIndex < splitRecipients.length;
+            recipientIndex++
+          ) {
             let recipient = splitRecipients[recipientIndex]
             let beneficiary = recipient.account
 
@@ -438,7 +456,11 @@ function handleOwnerSwap(
             pendingOutputBeneficiary = ''
           }
         } else {
-          for (let recipientIndex: i32 = 0; recipientIndex < splitRecipients.length; recipientIndex++) {
+          for (
+            let recipientIndex: i32 = 0;
+            recipientIndex < splitRecipients.length;
+            recipientIndex++
+          ) {
             let recipient = splitRecipients[recipientIndex]
             let beneficiary = recipient.account
 
@@ -491,7 +513,11 @@ function handleOwnerSwap(
           // swap balance, and also remove from eth --> eth array.
 
           let beneficiary = ''
-          for (let transfersIndex: i32 = ethTransfers.length - 1; transfersIndex >= 0; transfersIndex--) {
+          for (
+            let transfersIndex: i32 = ethTransfers.length - 1;
+            transfersIndex >= 0;
+            transfersIndex--
+          ) {
             let ethTransferData = ethTransfers[transfersIndex]
             if (ethTransferData.amount == amount) {
               beneficiary = ethTransferData.beneficiary
@@ -576,7 +602,11 @@ function handleOwnerSwap(
   }
 
   // Update swap balances for the eth --> eth transfers
-  for (let transfersIndex: i32 = 0; transfersIndex < ethTransfers.length; transfersIndex++) {
+  for (
+    let transfersIndex: i32 = 0;
+    transfersIndex < ethTransfers.length;
+    transfersIndex++
+  ) {
     let ethTransferData = ethTransfers[transfersIndex]
     updateSwapBalance(
       passThroughWallet.id,
@@ -615,9 +645,8 @@ function updateSwapBalance(
   swapBalance.save()
 
   let swapBalanceOutputId = createJointId([swapBalanceId, outputTokenId])
-  let swapBalanceOutput = PassThroughWalletSwapBalanceOutput.load(
-    swapBalanceOutputId,
-  )
+  let swapBalanceOutput =
+    PassThroughWalletSwapBalanceOutput.load(swapBalanceOutputId)
   if (!swapBalanceOutput) {
     swapBalanceOutput = new PassThroughWalletSwapBalanceOutput(
       swapBalanceOutputId,
@@ -629,7 +658,14 @@ function updateSwapBalance(
   swapBalanceOutput.amount += outputAmount
   swapBalanceOutput.save()
 
-  updateWithdrawalAmount(
+  addContractWithdrawals(
+    passThroughWalletId,
+    recipient,
+    outputTokenId,
+    outputAmount,
+  )
+
+  addContractEarnings(
     passThroughWalletId,
     recipient,
     outputTokenId,
@@ -673,7 +709,8 @@ function updateSwapBalance(
     swapDiversifierFundsBalance.outputToken = outputTokenId
     swapDiversifierFundsBalance.inputAmount = ZERO
     swapDiversifierFundsBalance.outputAmount = ZERO
-    swapDiversifierFundsBalance.ownerSwapDiversifierFundsEvent = ownerSwapDiversifierFundsEventId
+    swapDiversifierFundsBalance.ownerSwapDiversifierFundsEvent =
+      ownerSwapDiversifierFundsEventId
   }
   swapDiversifierFundsBalance.inputAmount += inputAmount
   swapDiversifierFundsBalance.outputAmount += outputAmount
@@ -683,18 +720,22 @@ function updateSwapBalance(
     RECEIVE_PREFIX,
     swapDiversifierFundsBalanceId,
   ])
-  let receiveOwnerSwappedDiversifierFundsEvent = ReceiveOwnerSwappedDiversifierFundsEvent.load(
-    receiveOwnerSwappedDiversifierFundsEventId,
-  )
-  if (!receiveOwnerSwappedDiversifierFundsEvent) {
-    receiveOwnerSwappedDiversifierFundsEvent = new ReceiveOwnerSwappedDiversifierFundsEvent(
+  let receiveOwnerSwappedDiversifierFundsEvent =
+    ReceiveOwnerSwappedDiversifierFundsEvent.load(
       receiveOwnerSwappedDiversifierFundsEventId,
     )
+  if (!receiveOwnerSwappedDiversifierFundsEvent) {
+    receiveOwnerSwappedDiversifierFundsEvent =
+      new ReceiveOwnerSwappedDiversifierFundsEvent(
+        receiveOwnerSwappedDiversifierFundsEventId,
+      )
     receiveOwnerSwappedDiversifierFundsEvent.timestamp = timestamp
     receiveOwnerSwappedDiversifierFundsEvent.logIndex = logIdx
     receiveOwnerSwappedDiversifierFundsEvent.account = recipient
-    receiveOwnerSwappedDiversifierFundsEvent.swapDiversifierFundsBalance = swapDiversifierFundsBalanceId
-    receiveOwnerSwappedDiversifierFundsEvent.upstreamAccount = passThroughWalletId
+    receiveOwnerSwappedDiversifierFundsEvent.swapDiversifierFundsBalance =
+      swapDiversifierFundsBalanceId
+    receiveOwnerSwappedDiversifierFundsEvent.upstreamAccount =
+      passThroughWalletId
     receiveOwnerSwappedDiversifierFundsEvent.save()
   }
 }

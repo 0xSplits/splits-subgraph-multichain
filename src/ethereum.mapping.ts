@@ -46,6 +46,7 @@ import {
   createAccount,
   updateAccount,
   AccountType,
+  getBasicContract,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -186,7 +187,6 @@ export function handleDistributeETH(event: DistributeETH): void {
 }
 
 export function handleDistributeERC20Call(call: DistributeERC20Call): void {
-  // TODO: explore cleaning this up w union type
   let timestamp = call.block.timestamp
   let blockNumber = call.block.number.toI32()
   let txHash = call.transaction.hash.toHexString()
@@ -197,6 +197,12 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
       ? call.inputs.distributorAddress
       : call.from
 
+  let splitMain = getBasicContract(
+    call.to.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   let distributionEvent = _getDistributionEvent(
     txHash,
     splitId,
@@ -205,6 +211,7 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
   let amount = distributionEvent.amount
   let logIdx = distributionEvent.logIndex
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -228,6 +235,12 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
       ? call.inputs.distributorAddress
       : call.from
 
+  let splitMain = getBasicContract(
+    call.to.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   let distributionEvent = _getDistributionEvent(
     txHash,
     splitId,
@@ -236,6 +249,7 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
   let amount = distributionEvent.amount
   let logIdx = distributionEvent.logIndex
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -388,6 +402,12 @@ export function handleUpdateAndDistributeETHCall(
       ? call.inputs.distributorAddress
       : call.from
 
+  let splitMain = getBasicContract(
+    call.to.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   _updateSplit(
     txHash,
     timestamp,
@@ -406,6 +426,7 @@ export function handleUpdateAndDistributeETHCall(
   let amount = distributionEvent.amount
   let logIdx = distributionEvent.logIndex
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -433,6 +454,12 @@ export function handleUpdateAndDistributeERC20Call(
       ? call.inputs.distributorAddress
       : call.from
 
+  let splitMain = getBasicContract(
+    call.to.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   _updateSplit(
     txHash,
     timestamp,
@@ -451,6 +478,7 @@ export function handleUpdateAndDistributeERC20Call(
   let amount = distributionEvent.amount
   let logIdx = distributionEvent.logIndex
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -499,6 +527,12 @@ export function handleWithdrawCall(call: WithdrawCall): void {
   let withdrawEth = call.inputs.withdrawETH
   let tokens = call.inputs.tokens
 
+  let splitMain = getBasicContract(
+    call.to.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   let withdrawEvent = _getWithdrawEvent(txHash, accountId) as WithdrawalEvent
 
   if (withdrawEth != ZERO) {
@@ -512,6 +546,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     ) as TokenWithdrawalEvent
 
     handleTokenWithdrawal(
+      splitMain.id,
       accountId,
       ZERO_ADDRESS,
       tokenWithdrawalEvent.amount,
@@ -532,6 +567,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     ) as TokenWithdrawalEvent
 
     handleTokenWithdrawal(
+      splitMain.id,
       accountId,
       tokenId,
       tokenWithdrawalEvent.amount,

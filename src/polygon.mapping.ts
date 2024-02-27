@@ -22,14 +22,12 @@ import {
   saveSplitRecipientRemovedEvent,
   getSplit,
   getAccountIdForSplitEvents,
-  PERCENTAGE_SCALE,
   ZERO_ADDRESS,
-  TWO,
-  ONE_ADDRESS,
   handleTokenWithdrawalEvent,
   createAccount,
   updateAccount,
   AccountType,
+  getBasicContract,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -147,7 +145,15 @@ export function handleDistributeERC20(event: DistributeERC20): void {
   let amount = event.params.amount
   let distributorAddress = event.params.distributorAddress
   saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+
+  let splitMain = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -170,7 +176,15 @@ export function handleDistributeETH(event: DistributeETH): void {
   let amount = event.params.amount
   let distributorAddress = event.params.distributorAddress
   saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+
+  let splitMain = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -296,6 +310,12 @@ export function handleWithdrawal(event: Withdrawal): void {
   let tokens = event.params.tokens
   let tokenAmounts = event.params.tokenAmounts
 
+  let splitMain = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   let withdrawalEventId = saveWithdrawalEvent(
     timestamp,
     txHash,
@@ -305,6 +325,7 @@ export function handleWithdrawal(event: Withdrawal): void {
 
   if (ethAmount) {
     handleTokenWithdrawal(
+      splitMain.id,
       account,
       ZERO_ADDRESS,
       ethAmount,
@@ -316,6 +337,7 @@ export function handleWithdrawal(event: Withdrawal): void {
 
   for (let i: i32 = 0; i < tokens.length; i++) {
     handleTokenWithdrawal(
+      splitMain.id,
       account,
       tokens[i].toHexString(),
       tokenAmounts[i],

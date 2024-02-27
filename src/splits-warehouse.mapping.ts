@@ -14,20 +14,19 @@ import {
   WarehouseOperatorSetEvent,
   WarehouseApprovalEvent,
   WarehouseTransferEvent,
-  WarehouseTokenBalance,
-  WarehouseDeposit,
-  WarehouseWithdraw,
   WarehouseReward,
   WarehouseWithdrawEvent,
 } from '../generated/schema'
 import {
   ZERO_ADDRESS,
+  addContractDeposits,
   addContractEarnings,
-  createAccount,
+  addContractWithdrawals,
   createAndUpdateAccount,
   createJointId,
+  getBasicContract,
   saveToken,
-  updateWithdrawalAmount,
+  updateContractTokenBalance,
 } from './helpers'
 
 const WITHDRAW_CONFIG_UPDATE_EVENT_PREFIX = 'wwce'
@@ -36,10 +35,7 @@ const WAREHOUSE_OPERATOR_SET_EVENT_PREFIX = 'woe'
 const WAREHOUSE_APPROVAL_SET_EVENT_PREFIX = 'wae'
 const WAREHOUSE_TRANSFER_EVENT_PREFIX = 'wte'
 const WAREHOUSE_WITHDRAW_EVENT_PREFIX = 'wwe'
-const WAREHOUSE_DEPOSIT_PREFIX = 'wd'
-const WAREHOUSE_WITHDRAW_PREFIX = 'ww'
 const WAREHOUSE_REWARD_PREFIX = 'wr'
-const WAREHOUSE_TOKEN_BALANCE_PREFIX = 'wtb'
 
 export function handleWithdrawConfigUpdated(
   event: WithdrawConfigUpdated,
@@ -184,6 +180,12 @@ export function handleTransfer(event: Transfer): void {
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
 
+  let warehouse = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   let caller = event.params.caller.toHexString()
   let callerAccount = createAndUpdateAccount(caller, blockNumber, timestamp)
 
@@ -199,9 +201,9 @@ export function handleTransfer(event: Transfer): void {
     event.logIndex.toString(),
   ])
 
-  let token = convertIdToToken(event.params.id)
+  let token = convertIdToToken(event.params.id).toHexString()
 
-  saveToken(token.toHexString())
+  saveToken(token)
 
   let transferEvent = new WarehouseTransferEvent(transferEventId)
 
@@ -210,45 +212,39 @@ export function handleTransfer(event: Transfer): void {
   transferEvent.caller = callerAccount.id
   transferEvent.sender = senderAccount.id
   transferEvent.receiver = receiverAccount.id
-  transferEvent.token = token.toHexString()
+  transferEvent.token = token
   transferEvent.amount = event.params.amount
 
   transferEvent.save()
 
-  updateWarehouseTokenBalance(
+  updateContractTokenBalance(
+    warehouse.id,
     sender,
-    token.toHexString(),
+    token,
     event.params.amount.times(BigInt.fromI32(-1)),
-    event.params.id,
   )
 
-  updateWarehouseTokenBalance(
-    receiver,
-    token.toHexString(),
-    event.params.amount,
-    event.params.id,
-  )
+  updateContractTokenBalance(warehouse.id, receiver, token, event.params.amount)
 
-  updateWarehouseDeposit(
-    caller,
-    sender,
-    receiver,
-    token.toHexString(),
-    event.params.amount,
-    event.params.id,
-  )
-
-  updateWarehouseWithdraw(
-    sender,
-    token.toHexString(),
-    event.params.amount,
-    event.params.id,
-  )
+  if (sender != ZERO_ADDRESS) {
+    // transfer flow
+    addContractEarnings(sender, receiver, token, transferEvent.amount)
+  } else if (caller != receiver) {
+    // batch deposit and deposit flow
+    addContractEarnings(caller, receiver, token, transferEvent.amount)
+    addContractDeposits(warehouse.id, receiver, token, transferEvent.amount)
+  }
 }
 
 export function handleWithdraw(event: Withdraw): void {
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
+
+  let warehouse = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
 
   let owner = event.params.owner.toHexString()
   let ownerAccount = createAndUpdateAccount(owner, blockNumber, timestamp)
@@ -283,103 +279,22 @@ export function handleWithdraw(event: Withdraw): void {
     withdrawer,
     event.params.token.toHexString(),
     event.params.reward,
-    covertTokenToId(event.params.token.toHexString()),
   )
 
   withdrawalEvent.save()
-}
 
-function updateWarehouseTokenBalance(
-  user: string,
-  token: string,
-  amount: BigInt,
-  tokenId: BigInt,
-): void {
-  let userBalanceID = createJointId([
-    WAREHOUSE_TOKEN_BALANCE_PREFIX,
-    user,
-    token,
-  ])
-
-  let userBalance = WarehouseTokenBalance.load(userBalanceID)
-
-  if (!userBalance) {
-    userBalance = new WarehouseTokenBalance(userBalanceID)
-    userBalance.tokenId = tokenId
-    userBalance.token = token
-    userBalance.amount = BigInt.fromI32(0)
-  }
-
-  userBalance.amount.plus(amount)
-
-  userBalance.save()
-}
-
-function updateWarehouseDeposit(
-  caller: string,
-  sender: string,
-  receiver: string,
-  token: string,
-  amount: BigInt,
-  tokenId: BigInt,
-): void {
-  let receiverDepositID = createJointId([
-    WAREHOUSE_DEPOSIT_PREFIX,
-    receiver,
-    token,
-  ])
-
-  let receiverDeposit = WarehouseDeposit.load(receiverDepositID)
-
-  if (!receiverDeposit) {
-    receiverDeposit = new WarehouseDeposit(receiverDepositID)
-    receiverDeposit.tokenId = tokenId
-    receiverDeposit.token = token
-    receiverDeposit.amount = BigInt.fromI32(0)
-  }
-
-  receiverDeposit.amount.plus(amount)
-
-  receiverDeposit.save()
-
-  if (sender != ZERO_ADDRESS) {
-    // transfer flow
-    addContractEarnings(sender, receiver, token, amount)
-  } else if (caller != receiver) {
-    // batch deposit and deposit flow
-    addContractEarnings(caller, receiver, token, amount)
-  }
-}
-
-function updateWarehouseWithdraw(
-  user: string,
-  token: string,
-  amount: BigInt,
-  tokenId: BigInt,
-): void {
-  let userWithdrawID = createJointId([WAREHOUSE_WITHDRAW_PREFIX, user, token])
-
-  let userWithdraw = WarehouseWithdraw.load(userWithdrawID)
-
-  if (!userWithdraw) {
-    userWithdraw = new WarehouseWithdraw(userWithdrawID)
-    userWithdraw.tokenId = tokenId
-    userWithdraw.token = token
-    userWithdraw.amount = BigInt.fromI32(0)
-  }
-
-  userWithdraw.amount.plus(amount)
-
-  userWithdraw.save()
-
-  updateWithdrawalAmount(null, user, token, amount)
+  addContractWithdrawals(
+    warehouse.id,
+    owner,
+    withdrawalEvent.token,
+    withdrawalEvent.amount,
+  )
 }
 
 function updateWarehouseReward(
   user: string,
   token: string,
   amount: BigInt,
-  tokenId: BigInt,
 ): void {
   let userRewardID = createJointId([WAREHOUSE_REWARD_PREFIX, user, token])
 
@@ -387,7 +302,6 @@ function updateWarehouseReward(
 
   if (!userReward) {
     userReward = new WarehouseReward(userRewardID)
-    userReward.tokenId = tokenId
     userReward.token = token
     userReward.amount = BigInt.fromI32(0)
   }

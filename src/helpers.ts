@@ -2,8 +2,6 @@ import { BigInt, Address, log } from '@graphprotocol/graph-ts'
 import {
   Split,
   Token,
-  TokenInternalBalance,
-  TokenWithdrawal,
   Transaction,
   SetSplitEvent,
   DistributionEvent,
@@ -22,10 +20,12 @@ import {
   Swapper,
   PassThroughWallet,
   TokenDistribution,
-  ContractEarnings,
-  ContractEarningsWithdrawal,
-  ContractEarningsInternalBalance,
   Account,
+  BasicContract,
+  ContractAccountBalance,
+  ContractAccountEarnings,
+  ContractAccountWithdrawals,
+  ContractAccountDeposits,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
 
@@ -54,9 +54,10 @@ export const CONTROL_TRANSFER_EVENT_PREFIX = 'ct'
 export const FROM_USER_PREFIX = 'fu'
 export const TO_USER_PREFIX = 'tu'
 export const ID_SEPARATOR = '-'
-export const CONTRACT_EARNINGS_PREFIX = 'ce'
-export const CONTRACT_EARINGS_WITHDRAWAL_PREFIX = 'w'
-export const CONTRACT_EARNINGS_INTERNAL_BALANCE_PREFIX = 'ib'
+export const CONTRACT_ACCOUNT_BALANCE_PREFIX = 'b'
+export const CONTRACT_ACCOUNT_EARNINGS_PREFIX = 'e'
+export const CONTRACT_ACCOUNT_WITHDRAW_PREFIX = 'w'
+export const CONTRACT_ACCOUNT_DEPOSIT_PREFIX = 'd'
 
 export const TRANSFER_EVENT_TOPIC =
   '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
@@ -69,84 +70,151 @@ export function createJointId(args: Array<string>): string {
   return args.join(ID_SEPARATOR)
 }
 
-function addInternalBalance(
+function updateTokenBalanceForSplitRecipients(
+  contract: string,
   splitId: string,
   accountId: string,
   tokenId: string,
   amount: BigInt,
   isDistributorIncentive: boolean,
 ): void {
-  let accountTokenInternalBalanceId = createJointId([
-    TOKEN_INTERNAL_BALANCE_PREFIX,
-    accountId,
+  let id = createJointId([
+    CONTRACT_ACCOUNT_BALANCE_PREFIX,
+    contract,
     tokenId,
+    accountId,
   ])
-  let accountTokenInternalBalance = TokenInternalBalance.load(
-    accountTokenInternalBalanceId,
-  )
-  if (!accountTokenInternalBalance) {
-    accountTokenInternalBalance = new TokenInternalBalance(
-      accountTokenInternalBalanceId,
-    )
-    accountTokenInternalBalance.account = accountId
-    accountTokenInternalBalance.token = tokenId
-    accountTokenInternalBalance.amount = ZERO
+  let balance = ContractAccountBalance.load(id)
+  if (!balance) {
+    balance = new ContractAccountBalance(id)
+    balance.account = accountId
+    balance.token = tokenId
+    balance.amount = ZERO
   }
-  accountTokenInternalBalance.amount += amount
-  accountTokenInternalBalance.save()
+  balance.amount.plus(amount)
+  balance.save()
 
-  // TODO: Not including distributor incentives for now. Need to decide if they'll be lumped into
-  // contractEarnings or a separate distributionEarnings entity.
   if (isDistributorIncentive) return
 
-  addContractEarnings(splitId, accountId, tokenId, amount)
+  if (amount.gt(BigInt.fromI32(0)))
+    addContractEarnings(splitId, accountId, tokenId, amount)
+
+  if (amount.lt(BigInt.fromI32(0)))
+    addContractWithdrawals(contract, accountId, tokenId, amount)
 }
 
-export function addContractEarnings(
-  splitId: string,
+export function updateContractTokenBalance(
+  contract: string,
   accountId: string,
   tokenId: string,
   amount: BigInt,
 ): void {
-  let contractEarningsId = saveContractEarnings(splitId, accountId).id
-  let contractEarningsInternalBalanceId = createJointId([
-    CONTRACT_EARNINGS_INTERNAL_BALANCE_PREFIX,
-    contractEarningsId,
+  let id = createJointId([
+    CONTRACT_ACCOUNT_BALANCE_PREFIX,
+    contract,
     tokenId,
-  ])
-  let contractEarningsInternalBalance = ContractEarningsInternalBalance.load(
-    contractEarningsInternalBalanceId,
-  )
-  if (!contractEarningsInternalBalance) {
-    contractEarningsInternalBalance = new ContractEarningsInternalBalance(
-      contractEarningsInternalBalanceId,
-    )
-    contractEarningsInternalBalance.contractEarnings = contractEarningsId
-    contractEarningsInternalBalance.token = tokenId
-    contractEarningsInternalBalance.amount = ZERO
-  }
-  contractEarningsInternalBalance.amount += amount
-  contractEarningsInternalBalance.save()
-}
-
-function saveContractEarnings(
-  contractId: string,
-  accountId: string,
-): ContractEarnings {
-  let contractEarningsId = createJointId([
-    CONTRACT_EARNINGS_PREFIX,
-    contractId,
     accountId,
   ])
-  let contractEarnings = ContractEarnings.load(contractEarningsId)
-  if (!contractEarnings) {
-    contractEarnings = new ContractEarnings(contractEarningsId)
-    contractEarnings.contract = contractId
-    contractEarnings.account = accountId
-    contractEarnings.save()
+  let balance = ContractAccountBalance.load(id)
+  if (!balance) {
+    balance = new ContractAccountBalance(id)
+    balance.account = accountId
+    balance.token = tokenId
+    balance.amount = ZERO
   }
+  balance.amount.plus(amount)
+  balance.save()
+}
 
-  return contractEarnings
+export function setContractTokenBalance(
+  contract: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+): void {
+  let id = createJointId([
+    CONTRACT_ACCOUNT_BALANCE_PREFIX,
+    contract,
+    tokenId,
+    accountId,
+  ])
+  let balance = ContractAccountBalance.load(id)
+  if (!balance) {
+    balance = new ContractAccountBalance(id)
+    balance.account = accountId
+    balance.token = tokenId
+    balance.amount = amount
+  }
+  balance.save()
+}
+
+export function addContractEarnings(
+  contract: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+): void {
+  let id = createJointId([
+    CONTRACT_ACCOUNT_BALANCE_PREFIX,
+    contract,
+    tokenId,
+    accountId,
+  ])
+  let balance = ContractAccountEarnings.load(id)
+  if (!balance) {
+    balance = new ContractAccountEarnings(id)
+    balance.account = accountId
+    balance.token = tokenId
+    balance.amount = ZERO
+  }
+  balance.amount.plus(amount)
+  balance.save()
+}
+
+export function addContractWithdrawals(
+  contract: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+): void {
+  let id = createJointId([
+    CONTRACT_ACCOUNT_WITHDRAW_PREFIX,
+    contract,
+    tokenId,
+    accountId,
+  ])
+  let balance = ContractAccountWithdrawals.load(id)
+  if (!balance) {
+    balance = new ContractAccountWithdrawals(id)
+    balance.account = accountId
+    balance.token = tokenId
+    balance.amount = ZERO
+  }
+  balance.amount.plus(amount)
+  balance.save()
+}
+
+export function addContractDeposits(
+  contract: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+): void {
+  let id = createJointId([
+    CONTRACT_ACCOUNT_DEPOSIT_PREFIX,
+    contract,
+    tokenId,
+    accountId,
+  ])
+  let balance = ContractAccountDeposits.load(id)
+  if (!balance) {
+    balance = new ContractAccountDeposits(id)
+    balance.account = accountId
+    balance.token = tokenId
+    balance.amount = ZERO
+  }
+  balance.amount.plus(amount)
+  balance.save()
 }
 
 export function saveSetSplitEvent(
@@ -297,6 +365,7 @@ export function saveDistributeEvent(
 }
 
 export function distributeSplit(
+  splitMain: string,
   timestamp: BigInt,
   txHash: string,
   logIdx: BigInt,
@@ -316,21 +385,9 @@ export function distributeSplit(
     logIdx.toString(),
   ])
 
-  updateWithdrawalAmount(splitId, splitId, tokenId, amount)
+  setContractTokenBalance(splitMain, splitId, tokenId, BigInt.fromI32(1))
+  addContractWithdrawals(splitMain, splitId, tokenId, amount)
   updateDistributionAmount(splitId, tokenId, amount)
-
-  let splitTokenBalanceId = createJointId([splitId, tokenId])
-  let splitTokenInternalBalanceId = createJointId([
-    TOKEN_INTERNAL_BALANCE_PREFIX,
-    splitTokenBalanceId,
-  ])
-  let splitTokenInternalBalance = TokenInternalBalance.load(
-    splitTokenInternalBalanceId,
-  )
-  if (splitTokenInternalBalance) {
-    splitTokenInternalBalance.amount = ONE
-    splitTokenInternalBalance.save()
-  }
 
   updateAccount(splitId, blockNumber, timestamp)
 
@@ -339,8 +396,8 @@ export function distributeSplit(
   // likely very rare & can fix accounting on withdrawal anyway)
   let distributorFee = split.distributorFee
   if (distributorFee != ZERO) {
-    let distributorAmount = (amount * distributorFee) / PERCENTAGE_SCALE
-    amount -= distributorAmount
+    let distributorAmount = amount.times(distributorFee).div(PERCENTAGE_SCALE)
+    amount.minus(distributorAmount)
 
     // if address is zero, dont give to any account (don't know msg.sender)
     if (distributorAddress != Address.zero()) {
@@ -354,7 +411,8 @@ export function distributeSplit(
         timestamp,
       )
 
-      addInternalBalance(
+      updateTokenBalanceForSplitRecipients(
+        splitMain,
         splitId,
         distributorAddressString,
         tokenId,
@@ -385,10 +443,12 @@ export function distributeSplit(
   for (let i: i32 = 0; i < recipients.length; i++) {
     let recipient = recipients[i]
     let ownership = recipient.ownership
-    let recipientAmount = (amount * ownership) / PERCENTAGE_SCALE
-    addInternalBalance(
+    let recipientAmount = amount.times(ownership).div(PERCENTAGE_SCALE)
+
+    updateTokenBalanceForSplitRecipients(
+      splitMain,
       splitId,
-      recipient.account,
+      recipient.id,
       tokenId,
       recipientAmount,
       false,
@@ -519,132 +579,18 @@ export function handleTokenWithdrawalEvent(
 }
 
 export function handleTokenWithdrawal(
+  contract: string,
   accountId: string,
   tokenId: string,
   amount: BigInt,
   blockNumber: i32,
   timestamp: BigInt,
 ): void {
-  updateWithdrawalAmount(null, accountId, tokenId, amount)
-
-  let tokenBalanceId = createJointId([accountId, tokenId])
-  let tokenInternalBalanceId = createJointId([
-    TOKEN_INTERNAL_BALANCE_PREFIX,
-    tokenBalanceId,
-  ])
-  let tokenInternalBalance = TokenInternalBalance.load(tokenInternalBalanceId)
-  if (!tokenInternalBalance) {
-    tokenInternalBalance = new TokenInternalBalance(tokenInternalBalanceId)
-    tokenInternalBalance.account = accountId
-    tokenInternalBalance.token = tokenId
-  }
-
-  tokenInternalBalance.amount = ONE
-  tokenInternalBalance.save()
+  addContractWithdrawals(contract, accountId, tokenId, amount)
 
   let account = Account.load(accountId)
   if (account && account.type == 'user') {
     updateAccount(accountId, blockNumber, timestamp)
-  }
-}
-
-export function updateWithdrawalAmount(
-  contractId: string | null,
-  accountId: string,
-  tokenId: string,
-  amount: BigInt,
-): void {
-  // Create TokenWithdrawal if account is a user
-  let account = Account.load(accountId) as Account
-  if (account.type == 'user') {
-    let tokenBalanceId = createJointId([accountId, tokenId])
-
-    let tokenWithdrawalId = createJointId([
-      TOKEN_WITHDRAWAL_USER_PREFIX,
-      tokenBalanceId,
-    ])
-    let tokenWithdrawal = TokenWithdrawal.load(tokenWithdrawalId)
-    if (!tokenWithdrawal) {
-      tokenWithdrawal = new TokenWithdrawal(tokenWithdrawalId)
-      tokenWithdrawal.account = accountId
-      tokenWithdrawal.token = tokenId
-      tokenWithdrawal.amount = ZERO
-    }
-    tokenWithdrawal.amount += amount
-    tokenWithdrawal.save()
-  }
-
-  updateContractEarningsWithdrawal(contractId, accountId, tokenId, amount)
-}
-
-export function updateContractEarningsWithdrawal(
-  contractId: string | null,
-  accountId: string,
-  tokenId: string,
-  amount: BigInt,
-): void {
-  if (contractId && contractId != accountId) {
-    // Funds were pushed directly to the recipient, did not go through split main
-    let contractEarningsId = saveContractEarnings(contractId, accountId).id
-    let contractEarningsWithdrawalId = createJointId([
-      CONTRACT_EARINGS_WITHDRAWAL_PREFIX,
-      contractEarningsId,
-      tokenId,
-    ])
-    let contractEarningsWithdrawal = ContractEarningsWithdrawal.load(
-      contractEarningsWithdrawalId,
-    )
-    if (!contractEarningsWithdrawal) {
-      contractEarningsWithdrawal = new ContractEarningsWithdrawal(
-        contractEarningsWithdrawalId,
-      )
-      contractEarningsWithdrawal.contractEarnings = contractEarningsId
-      contractEarningsWithdrawal.token = tokenId
-      contractEarningsWithdrawal.amount = ZERO
-    }
-    contractEarningsWithdrawal.amount += amount
-    contractEarningsWithdrawal.save()
-  } else if (contractId == accountId || !contractId) {
-    // Funds were pushed throughs split main
-    // contractId == accountId => split distribution, !contractId => split main withdrawal
-    // Move contract earnings internal balances over to contract earnings withdrawals
-    let contractEarningsArray = getContractEarnings(accountId)
-    for (let i = 0; i < contractEarningsArray.length; i++) {
-      let contractEarnings = contractEarningsArray[i]
-      let contractEarningsInternalBalanceId = createJointId([
-        CONTRACT_EARNINGS_INTERNAL_BALANCE_PREFIX,
-        contractEarnings.id,
-        tokenId,
-      ])
-      let contractEarningsInternalBalance =
-        ContractEarningsInternalBalance.load(contractEarningsInternalBalanceId)
-      if (contractEarningsInternalBalance) {
-        if (contractEarningsInternalBalance.amount > ZERO) {
-          let contractEarningsWithdrawalId = createJointId([
-            CONTRACT_EARINGS_WITHDRAWAL_PREFIX,
-            contractEarnings.id,
-            tokenId,
-          ])
-          let contractEarningsWithdrawal = ContractEarningsWithdrawal.load(
-            contractEarningsWithdrawalId,
-          )
-          if (!contractEarningsWithdrawal) {
-            contractEarningsWithdrawal = new ContractEarningsWithdrawal(
-              contractEarningsWithdrawalId,
-            )
-            contractEarningsWithdrawal.contractEarnings = contractEarnings.id
-            contractEarningsWithdrawal.token = tokenId
-            contractEarningsWithdrawal.amount = ZERO
-          }
-          contractEarningsWithdrawal.amount +=
-            contractEarningsInternalBalance.amount
-          contractEarningsWithdrawal.save()
-
-          contractEarningsInternalBalance.amount = ZERO
-          contractEarningsInternalBalance.save()
-        }
-      }
-    }
   }
 }
 
@@ -666,13 +612,8 @@ export function updateDistributionAmount(
     tokenDistribution.token = tokenId
     tokenDistribution.amount = ZERO
   }
-  tokenDistribution.amount += amount
+  tokenDistribution.amount.plus(amount)
   tokenDistribution.save()
-}
-
-function getContractEarnings(accountId: string): ContractEarnings[] {
-  const account = Account.load(accountId) as Account
-  return account.contractEarnings.load()
 }
 
 export function getSplit(splitId: string): Split {
@@ -868,4 +809,23 @@ export function saveToken(address: string): Token {
     token.save()
   }
   return token
+}
+
+export function getBasicContract(
+  address: string,
+  blockNumber: i32,
+  timestamp: BigInt,
+): BasicContract {
+  let contract = BasicContract.load(address)
+  if (!contract) {
+    contract = new BasicContract(address)
+    contract.account = createAndUpdateAccount(
+      address,
+      blockNumber,
+      timestamp,
+    ).id
+  }
+
+  contract.save()
+  return contract
 }

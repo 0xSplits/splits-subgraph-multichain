@@ -24,6 +24,8 @@ import {
   RECEIVE_PREFIX,
   ZERO,
   ZERO_ADDRESS,
+  addContractEarnings,
+  addContractWithdrawals,
   createAccount,
   createAndUpdateAccount,
   createJointId,
@@ -34,9 +36,9 @@ import {
   saveSplitRecipientAddedEvent,
   saveSplitRecipientRemovedEvent,
   saveToken,
+  setContractTokenBalance,
   updateAccount,
   updateDistributionAmount,
-  updateWithdrawalAmount,
 } from './helpers'
 import { BigInt, store } from '@graphprotocol/graph-ts'
 
@@ -334,14 +336,8 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     receiveDistributionEvent.distributionEvent = distributionEventId
     receiveDistributionEvent.save()
 
-    if (split.distributeDirection == 'push') {
-      updateWithdrawalAmount(
-        splitId,
-        recipient.account,
-        tokenId,
-        recipientAmount,
-      )
-    }
+    addContractEarnings(splitId, recipient.id, tokenId, recipientAmount)
+    addContractWithdrawals(splitId, recipient.id, tokenId, recipientAmount)
   }
 }
 
