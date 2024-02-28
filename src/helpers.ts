@@ -45,10 +45,6 @@ export const DISTRIBUTE_PREFIX = 'd'
 export const DISTRIBUTION_EVENT_PREFIX = 'de'
 export const TOKEN_PREFIX = 't'
 export const WITHDRAWAL_EVENT_PREFIX = 'we'
-export const TOKEN_WITHDRAWAL_SPLIT_PREFIX = 'w-s'
-export const TOKEN_WITHDRAWAL_USER_PREFIX = 'w-u'
-export const TOKEN_WITHDRAWAL_WATERFALL_PREFIX = 'w-w'
-export const TOKEN_INTERNAL_BALANCE_PREFIX = 'ib'
 export const TOKEN_DISTRIBUTION_BALANCE_PREFIX = 'd'
 export const CONTROL_TRANSFER_EVENT_PREFIX = 'ct'
 export const FROM_USER_PREFIX = 'fu'
@@ -90,8 +86,9 @@ function updateTokenBalanceForSplitRecipients(
     balance.account = accountId
     balance.token = tokenId
     balance.amount = ZERO
+    balance.contract = contract
   }
-  balance.amount.plus(amount)
+  balance.amount = balance.amount.plus(amount)
   balance.save()
 
   if (isDistributorIncentive) return
@@ -121,8 +118,9 @@ export function updateContractTokenBalance(
     balance.account = accountId
     balance.token = tokenId
     balance.amount = ZERO
+    balance.contract = contract
   }
-  balance.amount.plus(amount)
+  balance.amount = balance.amount.plus(amount)
   balance.save()
 }
 
@@ -144,6 +142,7 @@ export function setContractTokenBalance(
     balance.account = accountId
     balance.token = tokenId
     balance.amount = amount
+    balance.contract = contract
   }
   balance.save()
 }
@@ -166,8 +165,9 @@ export function addContractEarnings(
     balance.account = accountId
     balance.token = tokenId
     balance.amount = ZERO
+    balance.contract = contract
   }
-  balance.amount.plus(amount)
+  balance.amount = balance.amount.plus(amount)
   balance.save()
 }
 
@@ -189,8 +189,9 @@ export function addContractWithdrawals(
     balance.account = accountId
     balance.token = tokenId
     balance.amount = ZERO
+    balance.contract = contract
   }
-  balance.amount.plus(amount)
+  balance.amount = balance.amount.plus(amount)
   balance.save()
 }
 
@@ -212,8 +213,9 @@ export function addContractDeposits(
     balance.account = accountId
     balance.token = tokenId
     balance.amount = ZERO
+    balance.contract = contract
   }
-  balance.amount.plus(amount)
+  balance.amount = balance.amount.plus(amount)
   balance.save()
 }
 
@@ -340,8 +342,6 @@ export function saveDistributeEvent(
   // Handle regular split vs liquid split
   let accountId = getAccountIdForSplitEvents(splitId)
 
-  let split = getSplit(splitId)
-
   let distEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,
     txHash,
@@ -354,7 +354,6 @@ export function saveDistributeEvent(
   distEvent.account = accountId
   distEvent.amount = amount
   distEvent.token = tokenId
-  distEvent.distributeDirection = split.distributeDirection
   distEvent.save()
   distEvents.push(distEventId)
 
@@ -397,7 +396,7 @@ export function distributeSplit(
   let distributorFee = split.distributorFee
   if (distributorFee != ZERO) {
     let distributorAmount = amount.times(distributorFee).div(PERCENTAGE_SCALE)
-    amount.minus(distributorAmount)
+    amount = amount.minus(distributorAmount)
 
     // if address is zero, dont give to any account (don't know msg.sender)
     if (distributorAddress != Address.zero()) {
@@ -612,7 +611,7 @@ export function updateDistributionAmount(
     tokenDistribution.token = tokenId
     tokenDistribution.amount = ZERO
   }
-  tokenDistribution.amount.plus(amount)
+  tokenDistribution.amount = tokenDistribution.amount.plus(amount)
   tokenDistribution.save()
 }
 

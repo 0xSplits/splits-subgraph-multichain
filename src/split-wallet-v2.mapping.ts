@@ -12,7 +12,6 @@ import {
   DistributionPausedEvent,
   Split,
   SplitRecipient,
-  DistributeDirectionUpdatedEvent,
   DistributionFeeUpdatedEvent,
   DistributeDistributionEvent,
   ReceiveDistributionEvent,
@@ -36,7 +35,6 @@ import {
   saveSplitRecipientAddedEvent,
   saveSplitRecipientRemovedEvent,
   saveToken,
-  setContractTokenBalance,
   updateAccount,
   updateDistributionAmount,
 } from './helpers'
@@ -45,7 +43,6 @@ import { BigInt, store } from '@graphprotocol/graph-ts'
 const WALLET_EXEC_CALL_PREFIX = 'wece'
 const OWNERSHIP_TRANSFERRED_PREFIX = 'ote'
 const DISTRIBUTION_PAUSED_EVENT_PREFIX = 'dpe'
-const DISTRIBUTE_DIRECTION_UPDATED_EVENT_PREFIX = 'dde'
 const DISTRIBUTE_FEE_UPDATED_EVENT_PREFIX = 'dfe'
 
 export function handleExecCalls(event: ExecCalls): void {
@@ -64,6 +61,7 @@ export function handleExecCalls(event: ExecCalls): void {
   execEvent.timestamp = timestamp
   execEvent.account = event.address.toHexString()
   execEvent.logIndex = logIndex
+  execEvent.upstreamAccount = event.address.toHexString()
 
   let calls = event.params.calls
 
@@ -104,6 +102,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   ownershipTransferredEvent.logIndex = logIndex
   ownershipTransferredEvent.oldOwner = event.params.oldOwner.toHexString()
   ownershipTransferredEvent.newOwner = event.params.newOwner.toHexString()
+  ownershipTransferredEvent.upstreamAccount = event.address.toHexString()
 
   createAndUpdateAccount(
     ownershipTransferredEvent.newOwner,
@@ -122,6 +121,10 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
     ownershipTransferredEvent.oldOwner,
     ownershipTransferredEvent.newOwner,
   )
+
+  let split = getSplit(event.address.toHexString())
+  split.controller = ownershipTransferredEvent.newOwner
+  split.save()
 }
 
 export function handleSetPaused(event: SetPaused): void {
@@ -140,13 +143,10 @@ export function handleSetPaused(event: SetPaused): void {
   distributionPausedEvent.account = event.address.toHexString()
   distributionPausedEvent.logIdx = logIndex
   distributionPausedEvent.paused = event.params.paused
+  distributionPausedEvent.upstreamAccount = event.address.toHexString()
   distributionPausedEvent.save()
 
-  let split = Split.load(distributionPausedEvent.account)
-
-  if (!split) {
-    throw new Error('Split missing in set paused event')
-  }
+  let split = getSplit(distributionPausedEvent.account)
 
   split.distributionsPaused = distributionPausedEvent.paused
   split.save()
@@ -168,7 +168,6 @@ export function handleSplitUpdated(event: SplitUpdated): void {
 
   let accounts = event.params._split.recipients
   let allocations = event.params._split.allocations
-  let distributeByPush = event.params._split.distributeByPush
   let distributeFee = BigInt.fromI32(event.params._split.distributionIncentive)
 
   let oldRecipients = split.recipients.load()
@@ -218,23 +217,6 @@ export function handleSplitUpdated(event: SplitUpdated): void {
     }
   }
 
-  let newDirection = distributeByPush ? 'push' : 'pull'
-  if (split.distributeDirection !== newDirection) {
-    let distributeDirectionEventId = createJointId([
-      DISTRIBUTE_DIRECTION_UPDATED_EVENT_PREFIX,
-      txHash,
-      logIdx.toString(),
-    ])
-    let distributeDirectionEvent = new DistributeDirectionUpdatedEvent(
-      distributeDirectionEventId,
-    )
-    distributeDirectionEvent.account = splitId
-    distributeDirectionEvent.timestamp = timestamp
-    distributeDirectionEvent.logIndex = logIdx
-    distributeDirectionEvent.distributeDirection = newDirection
-    distributeDirectionEvent.save()
-  }
-
   if (split.distributorFee !== distributeFee) {
     let distributeFeeId = createJointId([
       DISTRIBUTE_FEE_UPDATED_EVENT_PREFIX,
@@ -246,10 +228,10 @@ export function handleSplitUpdated(event: SplitUpdated): void {
     distributeFeeEvent.timestamp = timestamp
     distributeFeeEvent.logIndex = logIdx
     distributeFeeEvent.distributorFee = distributeFee
+    distributeFeeEvent.upstreamAccount = splitId
     distributeFeeEvent.save()
   }
 
-  split.distributeDirection = distributeByPush ? 'push' : 'pull'
   split.distributorFee = distributeFee
 
   split.save()
@@ -336,8 +318,11 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     receiveDistributionEvent.distributionEvent = distributionEventId
     receiveDistributionEvent.save()
 
-    addContractEarnings(splitId, recipient.id, tokenId, recipientAmount)
-    addContractWithdrawals(splitId, recipient.id, tokenId, recipientAmount)
+    if (split.distributeDirection == 'push') {
+      addContractEarnings(splitId, recipient.id, tokenId, recipientAmount)
+      addContractWithdrawals(splitId, recipient.id, tokenId, recipientAmount)
+    }
+    // In pull flow the contract earnings get updated during transfer event
   }
 }
 

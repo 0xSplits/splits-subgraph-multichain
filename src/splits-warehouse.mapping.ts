@@ -14,8 +14,9 @@ import {
   WarehouseOperatorSetEvent,
   WarehouseApprovalEvent,
   WarehouseTransferEvent,
-  WarehouseReward,
   WarehouseWithdrawEvent,
+  WarehouseSentTransferEvent,
+  WarehouseReceivedTransferEvent,
 } from '../generated/schema'
 import {
   ZERO_ADDRESS,
@@ -35,7 +36,8 @@ const WAREHOUSE_OPERATOR_SET_EVENT_PREFIX = 'woe'
 const WAREHOUSE_APPROVAL_SET_EVENT_PREFIX = 'wae'
 const WAREHOUSE_TRANSFER_EVENT_PREFIX = 'wte'
 const WAREHOUSE_WITHDRAW_EVENT_PREFIX = 'wwe'
-const WAREHOUSE_REWARD_PREFIX = 'wr'
+const WAREHOUSE_RECEIVED_TRANSFER_EVENT_PREFIX = 'wrte'
+const WAREHOUSE_SENT_TRANSFER_EVENT_PREFIX = 'wrte'
 
 export function handleWithdrawConfigUpdated(
   event: WithdrawConfigUpdated,
@@ -179,6 +181,8 @@ export function handleApproval(event: Approval): void {
 export function handleTransfer(event: Transfer): void {
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIdx = event.logIndex
 
   let warehouse = getBasicContract(
     event.address.toHexString(),
@@ -197,8 +201,8 @@ export function handleTransfer(event: Transfer): void {
 
   let transferEventId = createJointId([
     WAREHOUSE_TRANSFER_EVENT_PREFIX,
-    event.transaction.hash.toHexString(),
-    event.logIndex.toString(),
+    txHash,
+    logIdx.toString(),
   ])
 
   let token = convertIdToToken(event.params.id).toHexString()
@@ -217,6 +221,37 @@ export function handleTransfer(event: Transfer): void {
 
   transferEvent.save()
 
+  // save transfer event for sender
+  let sentTransferEventId = createJointId([
+    WAREHOUSE_SENT_TRANSFER_EVENT_PREFIX,
+    txHash,
+    logIdx.toString(),
+  ])
+
+  let sentTransferEvent = new WarehouseSentTransferEvent(sentTransferEventId)
+  sentTransferEvent.timestamp = timestamp
+  sentTransferEvent.logIndex = logIdx
+  sentTransferEvent.account = senderAccount.id
+  sentTransferEvent.warehouseTransferEvent = transferEventId
+  sentTransferEvent.save()
+
+  // save transfer event for receiver
+  let receivedTransferEventId = createJointId([
+    WAREHOUSE_RECEIVED_TRANSFER_EVENT_PREFIX,
+    txHash,
+    logIdx.toString(),
+  ])
+
+  let receivedTransferEvent = new WarehouseReceivedTransferEvent(
+    receivedTransferEventId,
+  )
+  receivedTransferEvent.timestamp = timestamp
+  receivedTransferEvent.logIndex = logIdx
+  receivedTransferEvent.account = receiverAccount.id
+  receivedTransferEvent.warehouseTransferEvent = transferEventId
+  receivedTransferEvent.save()
+
+  // update contract balances
   updateContractTokenBalance(
     warehouse.id,
     sender,
@@ -275,12 +310,6 @@ export function handleWithdraw(event: Withdraw): void {
   withdrawalEvent.amount = event.params.amount
   withdrawalEvent.reward = event.params.reward
 
-  updateWarehouseReward(
-    withdrawer,
-    event.params.token.toHexString(),
-    event.params.reward,
-  )
-
   withdrawalEvent.save()
 
   addContractWithdrawals(
@@ -289,26 +318,6 @@ export function handleWithdraw(event: Withdraw): void {
     withdrawalEvent.token,
     withdrawalEvent.amount,
   )
-}
-
-function updateWarehouseReward(
-  user: string,
-  token: string,
-  amount: BigInt,
-): void {
-  let userRewardID = createJointId([WAREHOUSE_REWARD_PREFIX, user, token])
-
-  let userReward = WarehouseReward.load(userRewardID)
-
-  if (!userReward) {
-    userReward = new WarehouseReward(userRewardID)
-    userReward.token = token
-    userReward.amount = BigInt.fromI32(0)
-  }
-
-  userReward.amount.plus(amount)
-
-  userReward.save()
 }
 
 function convertIdToToken(id: BigInt): Address {

@@ -14,7 +14,6 @@ import {
   ReceiveWaterfallFundsEvent,
   RecoverNonWaterfallFundsEvent,
   ReceiveNonWaterfallFundsEvent,
-  Account,
 } from '../generated/schema'
 import {
   ADDED_PREFIX,

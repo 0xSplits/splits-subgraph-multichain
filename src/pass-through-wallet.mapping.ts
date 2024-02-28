@@ -1,4 +1,4 @@
-import { BigInt, Bytes, ethereum } from '@graphprotocol/graph-ts'
+import { BigInt, Bytes } from '@graphprotocol/graph-ts'
 import { CreatePassThroughWallet } from '../generated/PassThroughWalletFactory/PassThroughWalletFactory'
 import {
   ExecCalls,
@@ -48,7 +48,6 @@ const CREATE_PASS_THROUGH_WALLET_EVENT_PREFIX = 'cptwe'
 const UPDATE_PASS_THROUGH_ACCOUNT_EVENT_PREFIX = 'uptae'
 const PASS_THROUGH_FUNDS_EVENT_PREFIX = 'ptfe'
 const OWNER_SWAP_DIVERSIFIER_FUNDS_EVENT_PREFIX = 'osdfe'
-const TOKEN_RELEASE_PREFIX = 'tr'
 
 const DIVERSIFIER_FACTORY_ADDRESS = '0x78791997483f25217F4C3FE2a568Fe3eFaf77884'
 

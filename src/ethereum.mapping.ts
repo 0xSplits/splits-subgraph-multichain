@@ -1,4 +1,4 @@
-import { store, BigInt, Address, log } from '@graphprotocol/graph-ts'
+import { store, BigInt, Address } from '@graphprotocol/graph-ts'
 import {
   CancelControlTransfer,
   ControlTransfer,
@@ -25,7 +25,6 @@ import {
   SetSplitEvent,
   WithdrawalEvent,
   TokenWithdrawalEvent,
-  Account,
 } from '../generated/schema'
 import {
   createJointId,

@@ -1,4 +1,4 @@
-import { Address, store, log, BigInt } from '@graphprotocol/graph-ts'
+import { Address, store, BigInt } from '@graphprotocol/graph-ts'
 import {
   CancelControlTransfer,
   ControlTransfer,

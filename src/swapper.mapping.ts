@@ -29,7 +29,6 @@ import {
   UnknownOracle,
   UniswapV3TWAPOracle,
   ChainlinkOracle,
-  Account,
 } from '../generated/schema'
 import {
   createJointId,
