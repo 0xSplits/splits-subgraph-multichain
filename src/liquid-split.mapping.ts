@@ -240,11 +240,13 @@ export function handleTransferChaos721(event: TransferChaos): void {
       blockNumber,
       timestamp,
     )
-    fromHolder.ownership =
-      (chaosContract.superchargeBalances(event.params.from) *
-        CHAOS_MULTIPLIER) /
-      CHAOS_TOTAL_SUPPLY
-    fromHolder.save()
+    let ownership = (chaosContract.superchargeBalances(event.params.from) * CHAOS_MULTIPLIER) / CHAOS_TOTAL_SUPPLY
+    if (ownership == ZERO) {
+      store.remove('Holder', fromHolder.id)
+    } else {
+      fromHolder.ownership = ownership
+      fromHolder.save()  
+    }
   }
 
   let toAddressString = event.params.to.toHexString()
@@ -255,10 +257,13 @@ export function handleTransferChaos721(event: TransferChaos): void {
       blockNumber,
       timestamp,
     )
-    toHolder.ownership =
-      (chaosContract.superchargeBalances(event.params.to) * CHAOS_MULTIPLIER) /
-      CHAOS_TOTAL_SUPPLY
-    toHolder.save()
+    let ownership = (chaosContract.superchargeBalances(event.params.to) * CHAOS_MULTIPLIER) / CHAOS_TOTAL_SUPPLY
+    if (ownership == ZERO) {
+      store.remove('Holder', toHolder.id)
+    } else {
+      toHolder.ownership = ownership
+      toHolder.save()
+    }
   }
 
   // Save event
