@@ -1,4 +1,4 @@
-import { BigInt, Address, log } from '@graphprotocol/graph-ts'
+import { BigInt, Address, log, store } from '@graphprotocol/graph-ts'
 import {
   Split,
   Token,
@@ -26,6 +26,9 @@ import {
   ContractEarningsWithdrawal,
   ContractEarningsInternalBalance,
   Account,
+  SplitRecipient,
+  Holder,
+  SwapperPairOverride,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
 
@@ -830,4 +833,31 @@ export function saveToken(address: string): Token {
     token.save();
   }
   return token;
+}
+
+export function removeSplitRecipient(
+  entity: SplitRecipient,
+  blockNumber: i32
+): void {
+  entity.deletedBlock = blockNumber
+  entity.save()
+  store.remove('SplitRecipient', entity.id)
+}
+
+export function removeHolder(
+  entity: Holder,
+  blockNumber: i32
+): void {
+  entity.deletedBlock = blockNumber
+  entity.save()
+  store.remove('Holder', entity.id)
+}
+
+export function removeSwapperPairOverride(
+  entity: SwapperPairOverride,
+  blockNumber: i32
+): void {
+  entity.deletedBlock = blockNumber
+  entity.save()
+  store.remove('SplitRecipient', entity.id)
 }
