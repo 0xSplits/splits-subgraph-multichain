@@ -50,6 +50,7 @@ import {
   createAccount,
   updateAccount,
   AccountType,
+  removeSwapperPairOverride,
 } from './helpers'
 
 const CREATE_SWAPPER_EVENT_PREFIX = 'cswe'
@@ -104,7 +105,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
     
     let scaledOfferFactor = scaledOfferFactorPairOverrides[i].scaledOfferFactor
 
-    updatePairOverride(swapperId, base, quote, scaledOfferFactor)
+    updatePairOverride(swapperId, base, quote, scaledOfferFactor, blockNumber)
   }
 
   swapper.save()
@@ -343,7 +344,7 @@ export function handleSetPairScaledOfferFactors(
 
     let scaledOfferFactor = scaledOfferFactorPairOverrides[i].scaledOfferFactor
 
-    updatePairOverride(swapperId, base, quote, scaledOfferFactor)
+    updatePairOverride(swapperId, base, quote, scaledOfferFactor, blockNumber)
   }
 
   swapper.save()
@@ -780,6 +781,7 @@ function updatePairOverride(
   baseToken: string,
   quoteToken: string,
   scaledOfferFactor: BigInt,
+  blockNumber: i32
 ): void {
   let pairOverrideId = createJointId([swapperId, baseToken, quoteToken])
   let pairOverride = SwapperPairOverride.load(pairOverrideId)
@@ -792,7 +794,7 @@ function updatePairOverride(
   pairOverride.scaledOfferFactor = scaledOfferFactor
 
   if (scaledOfferFactor == ZERO) {
-    store.remove('SwapperPairOverride', pairOverrideId)
+    removeSwapperPairOverride(pairOverride, blockNumber)
   } else {
     pairOverride.save()
   }
