@@ -859,5 +859,5 @@ export function removeSwapperPairOverride(
 ): void {
   entity.deletedBlock = blockNumber
   entity.save()
-  store.remove('SplitRecipient', entity.id)
+  store.remove('SwapperPairOverride', entity.id)
 }
