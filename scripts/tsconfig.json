@@ -12,5 +12,5 @@
     },
     "types": ["node"]
   },
-  "include": ["deploy.ts"]
+  "include": ["**/*.ts"]
 }
