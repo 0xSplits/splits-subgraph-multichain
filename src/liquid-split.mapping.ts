@@ -461,7 +461,7 @@ function getTransferType(fromAddress: string, toAddress: string): string {
   return 'transfer'
 }
 
-function updateHolderOwnership(holder: Holder, newOwnership: BigInt) {
+function updateHolderOwnership(holder: Holder, newOwnership: BigInt): void {
   if (newOwnership == ZERO) {
     store.remove('Holder', holder.id)
   } else {
