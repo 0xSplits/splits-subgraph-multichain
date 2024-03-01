@@ -80,7 +80,7 @@ We need to create a new user in the DB with read only access. Once the DB instan
 Connect to the database using the new user you created. Ensure you can run read operations.
 
 ### Pipeline Setup Instructions
-- Create new secrets with goldsky. Run the `createSecrets.ts` script:
+- Create new secrets with goldsky. Run the `createSecrets.ts` script (use the 'writer' endpoint from aurora and put the password in single quotes):
 
 `pnpm ts-node scripts/pipeline/createSecrets.ts --version=0.0.5 --env=prod --host=subgraph-prod-0-0-5.cluster-c3dkvxkukchb.us-west-2.rds.amazonaws.com --password='[masterUserPassword]'`
 
