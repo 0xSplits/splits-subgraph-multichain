@@ -30,7 +30,6 @@ import {
   createAccount,
   updateAccount,
   AccountType,
-  removeSplitRecipient,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -258,7 +257,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
           splitId,
           recipient.account,
         )
-      removeSplitRecipient(recipient, blockNumber)
+      store.remove('SplitRecipient', recipient.id)
     }
   }
 

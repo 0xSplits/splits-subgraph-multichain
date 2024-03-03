@@ -120,7 +120,6 @@ type SplitRecipient @entity {
   split: Split!
   account: Account!
   ownership: BigInt!
-  deletedBlock: Int
 }
 
 type VestingModule implements Contract @entity {
@@ -180,7 +179,6 @@ type Holder @entity {
   liquidSplit: LiquidSplit!
   account: Account!
   ownership: BigInt!
-  deletedBlock: Int
 }
 
 type Transaction @entity(immutable: true) {
@@ -283,7 +281,6 @@ type SwapperPairOverride @entity {
   base: Token!
   quote: Token!
   scaledOfferFactor: BigInt!
-  deletedBlock: Int
 }
 
 type Swapper implements Contract @entity {
