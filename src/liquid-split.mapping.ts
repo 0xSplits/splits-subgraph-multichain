@@ -32,7 +32,6 @@ import {
   getLiquidSplit,
   PERCENTAGE_SCALE,
   REMOVED_PREFIX,
-  removeHolder,
   ZERO,
   ZERO_ADDRESS,
 } from './helpers'
@@ -106,7 +105,7 @@ export function handleTransferSingle1155(event: TransferSingle): void {
         timestamp,
       )
       let newOwnership = fromHolder.ownership.minus((event.params.amount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
-      updateHolderOwnership(fromHolder, newOwnership, blockNumber)
+      updateHolderOwnership(fromHolder, newOwnership)
     }
     if (toAddressString != ZERO_ADDRESS) {
       let toHolder = getHolder(
@@ -116,7 +115,7 @@ export function handleTransferSingle1155(event: TransferSingle): void {
         timestamp,
       )
       let newOwnership = toHolder.ownership.plus((event.params.amount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
-      updateHolderOwnership(toHolder, newOwnership, blockNumber)
+      updateHolderOwnership(toHolder, newOwnership)
     }
   } else {
     updateHolderOwnershipNonFactoryLiquidSplit(
@@ -163,7 +162,7 @@ export function handleTransferBatch1155(event: TransferBatch): void {
         timestamp,
       )
       let newOwnership = fromHolder.ownership.minus((totalAmount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
-      updateHolderOwnership(fromHolder, newOwnership, blockNumber)
+      updateHolderOwnership(fromHolder, newOwnership)
     }
     if (toAddressString != ZERO_ADDRESS) {
       let toHolder = getHolder(
@@ -173,7 +172,7 @@ export function handleTransferBatch1155(event: TransferBatch): void {
         timestamp,
       )
       let newOwnership = toHolder.ownership.plus((totalAmount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
-      updateHolderOwnership(toHolder, newOwnership, blockNumber)
+      updateHolderOwnership(toHolder, newOwnership)
     }
   } else {
     updateHolderOwnershipNonFactoryLiquidSplit(
@@ -236,7 +235,7 @@ export function handleTransferChaos721(event: TransferChaos): void {
       timestamp,
     )
     let ownership = (chaosContract.superchargeBalances(event.params.from) * CHAOS_MULTIPLIER) / CHAOS_TOTAL_SUPPLY
-    updateHolderOwnership(fromHolder, ownership, blockNumber)
+    updateHolderOwnership(fromHolder, ownership)
   }
 
   let toAddressString = event.params.to.toHexString()
@@ -248,7 +247,7 @@ export function handleTransferChaos721(event: TransferChaos): void {
       timestamp,
     )
     let ownership = (chaosContract.superchargeBalances(event.params.to) * CHAOS_MULTIPLIER) / CHAOS_TOTAL_SUPPLY
-    updateHolderOwnership(toHolder, ownership, blockNumber)
+    updateHolderOwnership(toHolder, ownership)
   }
 
   // Save event
@@ -370,13 +369,13 @@ function updateHolderOwnershipNonFactoryLiquidSplit(
     if (fromAddressString != ZERO_ADDRESS) {
       let fromHolder = getHolder(fromAddressString, liquidSplitId, blockNumber, timestamp)
       let ownership = liquidSplitContract.scaledPercentBalanceOf(fromAddress)
-      updateHolderOwnership(fromHolder, ownership, blockNumber)
+      updateHolderOwnership(fromHolder, ownership)
     }
   
     if (toAddressString != ZERO_ADDRESS) {
       let toHolder = getHolder(toAddressString, liquidSplitId, blockNumber, timestamp)
       let ownership = liquidSplitContract.scaledPercentBalanceOf(toAddress)
-      updateHolderOwnership(toHolder, ownership, blockNumber)
+      updateHolderOwnership(toHolder, ownership)
     }
 
     let liquidSplit = LiquidSplit.load(liquidSplitId) as LiquidSplit
@@ -393,11 +392,11 @@ function updateHolderOwnershipNonFactoryLiquidSplit(
     // if it's a transfer, just update the from/to ownership
     let fromHolder = getHolder(fromAddressString, liquidSplitId, blockNumber, timestamp)
     let fromOwnership = liquidSplitContract.scaledPercentBalanceOf(fromAddress)
-    updateHolderOwnership(fromHolder, fromOwnership, blockNumber)
+    updateHolderOwnership(fromHolder, fromOwnership)
   
     let toHolder = getHolder(toAddressString, liquidSplitId, blockNumber, timestamp)
     let toOwnership = liquidSplitContract.scaledPercentBalanceOf(toAddress)
-    updateHolderOwnership(toHolder, toOwnership, blockNumber)
+    updateHolderOwnership(toHolder, toOwnership)
   }
 }
 
@@ -462,9 +461,9 @@ function getTransferType(fromAddress: string, toAddress: string): string {
   return 'transfer'
 }
 
-function updateHolderOwnership(holder: Holder, newOwnership: BigInt, blockNumber: i32): void {
+function updateHolderOwnership(holder: Holder, newOwnership: BigInt): void {
   if (newOwnership == ZERO) {
-    removeHolder(holder, blockNumber)
+    store.remove('Holder', holder.id)
   } else {
     holder.ownership = newOwnership
     holder.save()
