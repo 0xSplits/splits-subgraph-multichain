@@ -7,6 +7,7 @@ dotenv.config()
 
 const sqlFiles = [
   '../src/pipelines/migrations/20240215221224_init.sql',
+  '../src/pipelines/migrations/20240313201311_secondary_table_indexes.sql'
 ]
 
 const host = process.env.SUBGRAPH_HOST
