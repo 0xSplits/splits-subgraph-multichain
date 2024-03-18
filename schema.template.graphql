@@ -45,6 +45,7 @@ interface Contract {
 type BasicContract implements Contract @entity {
   id: ID! # ethereum address
   account: Account!
+  parentEntityType: ParentEntityType
 }
 
 type Token @entity(immutable: true) {
@@ -414,7 +415,7 @@ type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # dpe-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account!
-  logIdx: BigInt!
+  logIndex: BigInt!
   upstreamAccount: Account
 
   paused: Boolean!
@@ -947,6 +948,7 @@ type WarehouseReceivedTransferEvent implements AccountEvent
   logIndex: BigInt!
   account: Account! #receiver
   warehouseTransferEvent: WarehouseTransferEvent!
+  upstreamAccount: Account
 }
 
 type WarehouseSentTransferEvent implements AccountEvent
@@ -956,6 +958,7 @@ type WarehouseSentTransferEvent implements AccountEvent
   logIndex: BigInt!
   account: Account! #sender
   warehouseTransferEvent: WarehouseTransferEvent!
+  upstreamAccount: Account
 }
 
 type WarehouseTransferEvent @entity(immutable: true) {
@@ -974,6 +977,8 @@ type WarehouseWithdrawEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # wwe-${txHash}-${logIdx}
   timestamp: BigInt!
   logIndex: BigInt!
+  account: Account! # owner
+  upstreamAccount: Account
 
   owner: Account!
   withdrawer: Account!
@@ -986,6 +991,8 @@ type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # wwe-${txHash}-${logIdx}
   timestamp: BigInt!
   logIndex: BigInt!
+  account: Account! # owner
+  upstreamAccount: Account
 
   token: Token!
   amount: BigInt!
@@ -997,8 +1004,9 @@ type WarehouseNonceInvalidationEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # wni-${txHash}-${logIdx}
   timestamp: BigInt!
-  account: Account!
+  account: Account! # owner
   logIndex: BigInt!
+  upstreamAccount: Account
 
   nonce: BigInt!
 }
@@ -1008,6 +1016,8 @@ type WarehouseOperatorSetEvent implements AccountEvent
   id: ID! # wos-${txHash}-${logIdx}
   timestamp: BigInt!
   logIndex: BigInt!
+  account: Account!
+  upstreamAccount: Account
 
   owner: Account!
   operator: Account!
@@ -1020,6 +1030,7 @@ type WarehouseWithdrawConfigUpdatedEvent implements AccountEvent
   timestamp: BigInt!
   account: Account!
   logIndex: BigInt!
+  upstreamAccount: Account
 
   incentive: BigInt!
   paused: Boolean!

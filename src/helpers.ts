@@ -333,6 +333,7 @@ export function saveDistributeEvent(
   splitId: string,
   tokenId: string,
   amount: BigInt,
+  distributorAddress: string,
 ): string {
   let tx = createTransactionIfMissing(txHash)
 
@@ -354,6 +355,7 @@ export function saveDistributeEvent(
   distEvent.account = accountId
   distEvent.amount = amount
   distEvent.token = tokenId
+  distEvent.distributor = distributorAddress
   distEvent.save()
   distEvents.push(distEventId)
 

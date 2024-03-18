@@ -141,7 +141,7 @@ export function handleSetPaused(event: SetPaused): void {
   let distributionPausedEvent = new DistributionPausedEvent(eventId)
   distributionPausedEvent.timestamp = timestamp
   distributionPausedEvent.account = event.address.toHexString()
-  distributionPausedEvent.logIdx = logIndex
+  distributionPausedEvent.logIndex = logIndex
   distributionPausedEvent.paused = event.params.paused
   distributionPausedEvent.upstreamAccount = event.address.toHexString()
   distributionPausedEvent.save()
@@ -247,7 +247,15 @@ export function handleSplitDistributed(event: SplitDistributed): void {
   let amount = event.params.amount
   let distributorAddress = event.params.distributor.toHexString()
 
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    distributorAddress,
+  )
 
   let split = getSplit(splitId)
 

@@ -144,7 +144,15 @@ export function handleDistributeERC20(event: DistributeERC20): void {
   let tokenId = event.params.token.toHexString()
   let amount = event.params.amount
   let distributorAddress = event.params.distributorAddress
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    distributorAddress.toHexString(),
+  )
 
   let splitMain = getBasicContract(
     event.address.toHexString(),
@@ -175,7 +183,15 @@ export function handleDistributeETH(event: DistributeETH): void {
   let tokenId = Address.zero().toHexString()
   let amount = event.params.amount
   let distributorAddress = event.params.distributorAddress
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    distributorAddress.toHexString(),
+  )
 
   let splitMain = getBasicContract(
     event.address.toHexString(),

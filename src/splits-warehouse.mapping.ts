@@ -115,29 +115,38 @@ export function handleNonceInvalidation(event: NonceInvalidation): void {
 }
 
 export function handleOperatorSet(event: OperatorSet): void {
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIdx = event.logIndex
+
   let owner = event.params.owner.toHexString()
   let operator = event.params.spender.toHexString()
   let approved = event.params.approved
 
   let ownerAccount = createAndUpdateAccount(
     owner,
-    event.block.number.toI32(),
+    blockNumber,
     event.block.timestamp,
   )
 
   let operatorAccount = createAndUpdateAccount(
     operator,
-    event.block.number.toI32(),
+    blockNumber,
     event.block.timestamp,
   )
 
   let eventId = createJointId([
     WAREHOUSE_OPERATOR_SET_EVENT_PREFIX,
-    event.transaction.hash.toHexString(),
+    txHash,
     event.logIndex.toString(),
   ])
 
   let operatorSetEvent = new WarehouseOperatorSetEvent(eventId)
+
+  operatorSetEvent.timestamp = timestamp
+  operatorSetEvent.logIndex = logIdx
+  operatorSetEvent.account = ownerAccount.id
 
   operatorSetEvent.owner = ownerAccount.id
   operatorSetEvent.operator = operatorAccount.id
@@ -147,6 +156,11 @@ export function handleOperatorSet(event: OperatorSet): void {
 }
 
 export function handleApproval(event: Approval): void {
+  let blockNumber = event.block.number.toI32()
+  let timestamp = event.block.timestamp
+  let txHash = event.transaction.hash.toHexString()
+  let logIdx = event.logIndex
+
   let owner = event.params.owner.toHexString()
   let spender = event.params.spender.toHexString()
   let amount = event.params.amount
@@ -170,6 +184,10 @@ export function handleApproval(event: Approval): void {
   ])
 
   let approvalSetEvent = new WarehouseApprovalEvent(eventId)
+
+  approvalSetEvent.timestamp = timestamp
+  approvalSetEvent.logIndex = logIdx
+  approvalSetEvent.account = ownerAccount.id
 
   approvalSetEvent.owner = ownerAccount.id
   approvalSetEvent.spender = spenderAccount.id
@@ -303,6 +321,7 @@ export function handleWithdraw(event: Withdraw): void {
 
   withdrawalEvent.timestamp = timestamp
   withdrawalEvent.logIndex = event.logIndex
+  withdrawalEvent.account = ownerAccount.id
 
   withdrawalEvent.withdrawer = withdrawerAccount.id
   withdrawalEvent.owner = ownerAccount.id

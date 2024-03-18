@@ -171,7 +171,16 @@ export function handleDistributeERC20(event: DistributeERC20): void {
   let splitId = event.params.split.toHexString()
   let tokenId = event.params.token.toHexString()
   let amount = event.params.amount
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  event.transaction.from
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    event.transaction.from.toHexString(),
+  )
 }
 
 export function handleDistributeETH(event: DistributeETH): void {
@@ -182,7 +191,15 @@ export function handleDistributeETH(event: DistributeETH): void {
   let splitId = event.params.split.toHexString()
   let tokenId = Address.zero().toHexString()
   let amount = event.params.amount
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    event.transaction.from.toHexString(),
+  )
 }
 
 export function handleDistributeERC20Call(call: DistributeERC20Call): void {
