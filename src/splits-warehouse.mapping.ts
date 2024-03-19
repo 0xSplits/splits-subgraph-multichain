@@ -25,6 +25,7 @@ import {
   addContractWithdrawals,
   createAndUpdateAccount,
   createJointId,
+  createTransactionIfMissing,
   getBasicContract,
   saveToken,
   updateContractTokenBalance,
@@ -43,6 +44,9 @@ export function handleWithdrawConfigUpdated(
   event: WithdrawConfigUpdated,
 ): void {
   let owner = event.params.owner.toHexString()
+  let txHash = event.transaction.hash.toHexString()
+
+  let transaction = createTransactionIfMissing(txHash)
 
   // create account if it doesn't exist
   let account = createAndUpdateAccount(
@@ -82,6 +86,7 @@ export function handleWithdrawConfigUpdated(
   withdrawConfigUpdateEvent.logIndex = event.logIndex
   withdrawConfigUpdateEvent.incentive = config.incentive
   withdrawConfigUpdateEvent.paused = config.paused
+  withdrawConfigUpdateEvent.transaction = transaction.id
 
   withdrawConfigUpdateEvent.save()
 }
@@ -89,9 +94,10 @@ export function handleWithdrawConfigUpdated(
 export function handleNonceInvalidation(event: NonceInvalidation): void {
   let owner = event.params.owner.toHexString()
   let nonce = event.params.nonce
-
   let txHash = event.transaction.hash.toHexString()
   let logIdx = event.logIndex
+
+  let transaction = createTransactionIfMissing(txHash)
 
   let account = createAndUpdateAccount(
     owner,
@@ -110,6 +116,7 @@ export function handleNonceInvalidation(event: NonceInvalidation): void {
   nonceInvalidationEvent.account = account.id
   nonceInvalidationEvent.logIndex = logIdx
   nonceInvalidationEvent.nonce = nonce
+  nonceInvalidationEvent.transaction = transaction.id
 
   nonceInvalidationEvent.save()
 }
@@ -119,6 +126,8 @@ export function handleOperatorSet(event: OperatorSet): void {
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   let logIdx = event.logIndex
+
+  let transaction = createTransactionIfMissing(txHash)
 
   let owner = event.params.owner.toHexString()
   let operator = event.params.spender.toHexString()
@@ -151,15 +160,17 @@ export function handleOperatorSet(event: OperatorSet): void {
   operatorSetEvent.owner = ownerAccount.id
   operatorSetEvent.operator = operatorAccount.id
   operatorSetEvent.approved = approved
+  operatorSetEvent.transaction = transaction.id
 
   operatorSetEvent.save()
 }
 
 export function handleApproval(event: Approval): void {
-  let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   let logIdx = event.logIndex
+
+  let transaction = createTransactionIfMissing(txHash)
 
   let owner = event.params.owner.toHexString()
   let spender = event.params.spender.toHexString()
@@ -192,6 +203,7 @@ export function handleApproval(event: Approval): void {
   approvalSetEvent.owner = ownerAccount.id
   approvalSetEvent.spender = spenderAccount.id
   approvalSetEvent.amount = amount
+  approvalSetEvent.transaction = transaction.id
 
   approvalSetEvent.save()
 }
@@ -201,6 +213,8 @@ export function handleTransfer(event: Transfer): void {
   let timestamp = event.block.timestamp
   let txHash = event.transaction.hash.toHexString()
   let logIdx = event.logIndex
+
+  let transaction = createTransactionIfMissing(txHash)
 
   let warehouse = getBasicContract(
     event.address.toHexString(),
@@ -236,6 +250,7 @@ export function handleTransfer(event: Transfer): void {
   transferEvent.receiver = receiverAccount.id
   transferEvent.token = token
   transferEvent.amount = event.params.amount
+  transferEvent.transaction = transaction.id
 
   transferEvent.save()
 
@@ -290,8 +305,11 @@ export function handleTransfer(event: Transfer): void {
 }
 
 export function handleWithdraw(event: Withdraw): void {
+  let txHash = event.transaction.hash.toHexString()
   let blockNumber = event.block.number.toI32()
   let timestamp = event.block.timestamp
+
+  let transaction = createTransactionIfMissing(txHash)
 
   let warehouse = getBasicContract(
     event.address.toHexString(),
@@ -328,6 +346,7 @@ export function handleWithdraw(event: Withdraw): void {
   withdrawalEvent.token = event.params.token.toHexString()
   withdrawalEvent.amount = event.params.amount
   withdrawalEvent.reward = event.params.reward
+  withdrawalEvent.transaction = transaction.id
 
   withdrawalEvent.save()
 

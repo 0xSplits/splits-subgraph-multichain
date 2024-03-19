@@ -28,6 +28,7 @@ import {
   createAccount,
   createAndUpdateAccount,
   createJointId,
+  createTransactionIfMissing,
   getSplit,
   saveControlTransferEvents,
   saveDistributeEvent,
@@ -50,6 +51,8 @@ export function handleExecCalls(event: ExecCalls): void {
   let timestamp = event.block.timestamp
   let logIndex = event.logIndex
 
+  let transaction = createTransactionIfMissing(txHash)
+
   let eventId = createJointId([
     WALLET_EXEC_CALL_PREFIX,
     txHash,
@@ -62,6 +65,7 @@ export function handleExecCalls(event: ExecCalls): void {
   execEvent.account = event.address.toHexString()
   execEvent.logIndex = logIndex
   execEvent.upstreamAccount = event.address.toHexString()
+  execEvent.transaction = transaction.id
 
   let calls = event.params.calls
 
@@ -90,6 +94,8 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   let txHash = event.transaction.hash.toHexString()
   let logIndex = event.logIndex
 
+  let transaction = createTransactionIfMissing(txHash)
+
   let eventId = createJointId([
     OWNERSHIP_TRANSFERRED_PREFIX,
     txHash,
@@ -103,6 +109,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
   ownershipTransferredEvent.oldOwner = event.params.oldOwner.toHexString()
   ownershipTransferredEvent.newOwner = event.params.newOwner.toHexString()
   ownershipTransferredEvent.upstreamAccount = event.address.toHexString()
+  ownershipTransferredEvent.transaction = transaction.id
 
   createAndUpdateAccount(
     ownershipTransferredEvent.newOwner,
@@ -132,6 +139,8 @@ export function handleSetPaused(event: SetPaused): void {
   let txHash = event.transaction.hash.toHexString()
   let logIndex = event.logIndex
 
+  let transaction = createTransactionIfMissing(txHash)
+
   let eventId = createJointId([
     DISTRIBUTION_PAUSED_EVENT_PREFIX,
     txHash,
@@ -144,6 +153,7 @@ export function handleSetPaused(event: SetPaused): void {
   distributionPausedEvent.logIndex = logIndex
   distributionPausedEvent.paused = event.params.paused
   distributionPausedEvent.upstreamAccount = event.address.toHexString()
+  distributionPausedEvent.transaction = transaction.id
   distributionPausedEvent.save()
 
   let split = getSplit(distributionPausedEvent.account)
@@ -158,6 +168,8 @@ export function handleSplitUpdated(event: SplitUpdated): void {
   let txHash = event.transaction.hash.toHexString()
   let logIdx = event.logIndex
   let splitId = event.address.toHexString()
+
+  let transaction = createTransactionIfMissing(txHash)
 
   saveSetSplitEvent(timestamp, txHash, logIdx, splitId, 'update')
 
@@ -229,6 +241,7 @@ export function handleSplitUpdated(event: SplitUpdated): void {
     distributeFeeEvent.logIndex = logIdx
     distributeFeeEvent.distributorFee = distributeFee
     distributeFeeEvent.upstreamAccount = splitId
+    distributeFeeEvent.transaction = transaction.id
     distributeFeeEvent.save()
   }
 

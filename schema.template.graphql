@@ -408,6 +408,7 @@ type DistributionFeeUpdatedEvent implements AccountEvent
   logIndex: BigInt!
   upstreamAccount: Account
 
+  transaction: Transaction!
   distributorFee: BigInt!
 }
 
@@ -418,6 +419,7 @@ type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
   upstreamAccount: Account
 
+  transaction: Transaction!
   paused: Boolean!
 }
 
@@ -966,6 +968,7 @@ type WarehouseTransferEvent @entity(immutable: true) {
   timestamp: BigInt!
   logIndex: BigInt!
 
+  transaction: Transaction!
   caller: Account!
   sender: Account!
   receiver: Account!
@@ -980,6 +983,7 @@ type WarehouseWithdrawEvent implements AccountEvent @entity(immutable: true) {
   account: Account! # owner
   upstreamAccount: Account
 
+  transaction: Transaction!
   owner: Account!
   withdrawer: Account!
   token: Token!
@@ -994,6 +998,7 @@ type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
   account: Account! # owner
   upstreamAccount: Account
 
+  transaction: Transaction!
   token: Token!
   amount: BigInt!
   spender: Account!
@@ -1008,6 +1013,7 @@ type WarehouseNonceInvalidationEvent implements AccountEvent
   logIndex: BigInt!
   upstreamAccount: Account
 
+  transaction: Transaction!
   nonce: BigInt!
 }
 
@@ -1019,6 +1025,7 @@ type WarehouseOperatorSetEvent implements AccountEvent
   account: Account!
   upstreamAccount: Account
 
+  transaction: Transaction!
   owner: Account!
   operator: Account!
   approved: Boolean!
@@ -1032,6 +1039,7 @@ type WarehouseWithdrawConfigUpdatedEvent implements AccountEvent
   logIndex: BigInt!
   upstreamAccount: Account
 
+  transaction: Transaction!
   incentive: BigInt!
   paused: Boolean!
 }
@@ -1052,6 +1060,7 @@ type WalletExecCallEvent implements AccountEvent @entity(immutable: true) {
   logIndex: BigInt!
   upstreamAccount: Account
 
+  transaction: Transaction!
   calls: [Call!] @derivedFrom(field: "event")
 }
 
@@ -1063,6 +1072,7 @@ type OwnershipTransferredEvent implements AccountEvent
   logIndex: BigInt!
   upstreamAccount: Account
 
+  transaction: Transaction!
   oldOwner: Account!
   newOwner: Account!
 }
