@@ -988,7 +988,7 @@ type WarehouseWithdrawEvent implements AccountEvent @entity(immutable: true) {
 }
 
 type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
-  id: ID! # wwe-${txHash}-${logIdx}
+  id: ID! # wae-${txHash}-${logIdx}
   timestamp: BigInt!
   logIndex: BigInt!
   account: Account! # owner
@@ -1002,7 +1002,7 @@ type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
 
 type WarehouseNonceInvalidationEvent implements AccountEvent
   @entity(immutable: true) {
-  id: ID! # wni-${txHash}-${logIdx}
+  id: ID! # wnie-${txHash}-${logIdx}
   timestamp: BigInt!
   account: Account! # owner
   logIndex: BigInt!
@@ -1013,7 +1013,7 @@ type WarehouseNonceInvalidationEvent implements AccountEvent
 
 type WarehouseOperatorSetEvent implements AccountEvent
   @entity(immutable: true) {
-  id: ID! # wos-${txHash}-${logIdx}
+  id: ID! # wose-${txHash}-${logIdx}
   timestamp: BigInt!
   logIndex: BigInt!
   account: Account!
