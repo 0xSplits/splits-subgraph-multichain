@@ -577,14 +577,6 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
-      name: withdrawal_event
-    referenceName: withdrawal_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
       name: distribution_fee_updated_event
     referenceName: distribution_fee_updated_event
     deployments:
@@ -625,6 +617,14 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
+      name: warehouse_transfer_event
+    referenceName: warehouse_transfer_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
       name: warehouse_withdraw_event
     referenceName: warehouse_withdraw_event
     deployments:
@@ -649,8 +649,8 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
-      name: warehouse_operator_event
-    referenceName: warehouse_operator_event
+      name: warehouse_operator_set_event
+    referenceName: warehouse_operator_set_event
     deployments:
       {{#deployments}}
       - id: {{id}}
@@ -1271,7 +1271,7 @@ sinks:
     referenceName: postgres.warehouse_nonce_invalidation_event
     sourceStreamName: warehouse_nonce_invalidation_event
   - type: postgres
-    table: warehouse_operator_sent_events
+    table: warehouse_operator_set_events
     schema: public
     secretName: {{secretName}}
     description: 'Postgres sink for subgraph entity: warehouse_operator_set_event'
