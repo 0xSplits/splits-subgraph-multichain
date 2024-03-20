@@ -154,7 +154,7 @@ export function addContractEarnings(
   amount: BigInt,
 ): void {
   let id = createJointId([
-    CONTRACT_ACCOUNT_BALANCE_PREFIX,
+    CONTRACT_ACCOUNT_EARNINGS_PREFIX,
     contract,
     tokenId,
     accountId,
