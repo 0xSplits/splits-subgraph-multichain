@@ -449,7 +449,7 @@ export function distributeSplit(
     updateTokenBalanceForSplitRecipients(
       splitMain,
       splitId,
-      recipient.id,
+      recipient.account,
       tokenId,
       recipientAmount,
       false,
