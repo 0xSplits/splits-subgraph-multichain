@@ -1,5 +1,7 @@
 import { execSync } from 'child_process'
 
+import { getGoldskyAuthToken } from '../utils'
+
 // Extract and parse command line arguments
 interface CommandLineArgs {
   network?: string
@@ -27,4 +29,5 @@ execSync(`pnpm run subgraph:prepare:${parsedArgs.network}`, { stdio: 'inherit' }
 execSync('pnpm run build', { stdio: 'inherit' })
 
 // Deploy the subgraph to the specified network and version
-execSync(`goldsky subgraph deploy splits-${parsedArgs.network}/${parsedArgs.version} --path .`, { stdio: 'inherit' })
+const authToken = getGoldskyAuthToken(parsedArgs.network)
+execSync(`goldsky subgraph deploy splits-${parsedArgs.network}/${parsedArgs.version} --path . --token ${authToken}`, { stdio: 'inherit' })

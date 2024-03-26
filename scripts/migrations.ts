@@ -20,8 +20,7 @@ sqlFiles.forEach(file => {
   try {
     console.log(`Executing file: ${filePath}`)
     // Here, the environment including PGPASSWORD is automatically available
-    const output = execSync(command, { stdio: 'inherit', env: process.env }).toString()
-    console.log(output)
+    execSync(command, { stdio: 'inherit', env: process.env })
   } catch (error) {
     console.error(`Error executing file ${filePath}:`, error)
     process.exit(1)

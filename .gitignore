@@ -19,4 +19,6 @@ schema.graphql
 src/mapping.ts
 abis/SplitMain.json
 subgraph-prod.yaml
+subgraph-publicgoods-prod.yaml
 subgraph-beta.yaml
+subgraph-publicgoods-beta.yaml
