@@ -336,6 +336,8 @@ dataSources:
       abis:
         - name: SplitsWarehouse
           file: ./abis/SplitsWarehouse.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: Approval(indexed address,indexed address,indexed uint256,uint256)
           handler: handleApproval
@@ -599,6 +601,8 @@ templates:
       abis:
         - name: PullSplit
           file: ./abis/PullSplit.json
+        - name: ERC20
+          file: ./abis/ERC20.json
       eventHandlers:
         - event: ExecCalls((address,uint256,bytes)[])
           handler: handleExecCalls

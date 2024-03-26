@@ -588,6 +588,12 @@ export function handleTokenWithdrawal(
   timestamp: BigInt,
 ): void {
   addContractWithdrawals(contract, accountId, tokenId, amount)
+  updateContractTokenBalance(
+    contract,
+    accountId,
+    tokenId,
+    amount.times(BigInt.fromI32(-1)),
+  )
 
   let account = Account.load(accountId)
   if (account && account.type == 'user') {
@@ -710,6 +716,7 @@ export enum AccountType {
 function accountTypeToString(type: AccountType): string {
   if (type == AccountType.user) return 'user'
   if (type == AccountType.split) return 'split'
+  if (type == AccountType.splitV2) return 'splitV2'
   if (type == AccountType.vesting) return 'vesting'
   if (type == AccountType.waterfall) return 'waterfall'
   if (type == AccountType.liquidSplit) return 'liquidSplit'

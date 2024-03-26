@@ -7,8 +7,7 @@ enum ParentEntityType {
 enum AccountType {
   user
   split
-  splitV2Push
-  splitV2Pull
+  splitV2
   vesting
   waterfall
   liquidSplit
