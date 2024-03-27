@@ -7,7 +7,9 @@
     { "id": "Qmc3fpYdkL5Ph3xDN7h8fvSuyYajEWUTfVvSatgP7nVxzg", "_comment": "splits-mumbai/1.1.0"},
     { "id": "QmdHivvTLrPWrJ5dMtKUpCLDWy19VoQX6E6oFaxh4KNehJ", "_comment": "splits-optimism-sepolia/1.1.0"},
     { "id": "QmWb9sH4J75h6ucBM2iFpSZWY2719yzmT6q6vbD3RcMGF2", "_comment": "splits-base-sepolia/1.1.0"},
-    { "id": "QmZZBdQWjHGFs82aM5LuiqfEw6fwo29iGkVmoqG1VJD3og", "_comment": "splits-sepolia/1.1.0"}
+    { "id": "QmZZBdQWjHGFs82aM5LuiqfEw6fwo29iGkVmoqG1VJD3og", "_comment": "splits-sepolia/1.1.0"},
+    { "id": "Qmc2aofk6rzAt76btVf7penFTFrdY2svVtvyYFHrkHbvMC", "_comment": "splits-blast/1.1.0"},
+    { "id": "QmdjDb4oi2pGPRMk6znTEbnhjpX2qScmJA46HoASGshctN", "_comment": "splits-zora-sepolia/1.1.0"}
   ],
   "secretName": "SPLITS_SUBGRAPH_PROD_1_1_0"
 }
