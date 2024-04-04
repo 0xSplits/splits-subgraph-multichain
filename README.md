@@ -64,7 +64,7 @@ Follow these instructions to setup a new Graphql DB through the AWS Console.
   - Set the upgrade window to Saturday, 3 UTC for 1 hour.
   - Make sure deletion protection is enabled.
 - Click Create
-- After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
+- IMPORTANT: After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
 
 ### Readonly User for DB
 We need to create a new user in the DB with read only access. Once the DB instances are created (can take several minutes) follow these steps:
@@ -80,9 +80,9 @@ We need to create a new user in the DB with read only access. Once the DB instan
 Connect to the database using the new user you created. Ensure you can run read operations.
 
 ### Pipeline Setup Instructions
-- Create new secrets with goldsky. Run the `createSecrets.ts` script:
+- Create new secrets with goldsky. First update the `.env` file with the data for the new database (make sure to use the 'writer' endpoint). Then Run the `createSecrets.ts` script:
 
-`pnpm ts-node scripts/pipeline/createSecrets.ts --version=0.0.5 --env=prod --host=subgraph-prod-0-0-5.cluster-c3dkvxkukchb.us-west-2.rds.amazonaws.com --password='[masterUserPassword]'`
+`pnpm ts-node scripts/pipeline/createSecrets.ts --version=0.0.5 --env=prod`
 
 - Go to the config files and update the secret name (THIS IS IMPORTANT SO WE DON'T ACCIDENTALLY WRITE TO THE WRONG DB). TODO: how can we protect against this?
 - Make sure a new version of each subgraph has been deployed for each network (if changes were made). Gather the deployment ID for each new version (the ID changes with each version that gets deployed).
@@ -95,7 +95,7 @@ Connect to the database using the new user you created. Ensure you can run read 
 ### DB Migrations
 Once data has synced to the DB, you'll want to run some migrations to make our queries more efficient.
 
-There is a migration script at scripts/migrations.ts. Before calling it you need to make sure you've set all the environment variables for the database in .env. Make sure to use the master credentials since you will be modifying the database. To run the script:
+There is a migration script at scripts/migrations.ts. Before calling it you need to make sure you've set all the environment variables for the database in `.env`. Make sure to use the master credentials since you will be modifying the database. To run the script:
 
 `pnpm ts-node scripts/migrations.ts`
 
