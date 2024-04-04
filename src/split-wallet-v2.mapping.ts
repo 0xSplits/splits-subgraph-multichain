@@ -313,6 +313,7 @@ export function handleSplitDistributed(event: SplitDistributed): void {
       distributeDistributionEvent.token = tokenId
       distributeDistributionEvent.amount = distributorAmount
       distributeDistributionEvent.distributionEvent = distributionEventId
+      distributeDistributionEvent.upstreamAccount = splitId
       distributeDistributionEvent.save()
     }
   }
@@ -337,6 +338,7 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     receiveDistributionEvent.token = tokenId
     receiveDistributionEvent.amount = recipientAmount
     receiveDistributionEvent.distributionEvent = distributionEventId
+    receiveDistributionEvent.upstreamAccount = splitId
     receiveDistributionEvent.save()
 
     if (split.distributeDirection == 'push') {
