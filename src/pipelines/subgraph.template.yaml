@@ -698,6 +698,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: account'
     referenceName: postgres.account
     sourceStreamName: account
+    sinkBufferMaxRows: 1
   - type: postgres
     table: chainlink_feeds
     schema: public
@@ -705,6 +706,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: chainlink_feed'
     referenceName: postgres.chainlink_feed
     sourceStreamName: chainlink_feed
+    sinkBufferMaxRows: 1
   - type: postgres
     table: chainlink_oracles
     schema: public
@@ -712,6 +714,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: chainlink_oracle'
     referenceName: postgres.chainlink_oracle
     sourceStreamName: chainlink_oracle
+    sinkBufferMaxRows: 1
   - type: postgres
     table: chainlink_pair_details
     schema: public
@@ -719,6 +722,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: chainlink_pair_detail'
     referenceName: postgres.chainlink_pair_detail
     sourceStreamName: chainlink_pair_detail
+    sinkBufferMaxRows: 1
   - type: postgres
     table: control_transfer_events
     schema: public
@@ -726,6 +730,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: control_transfer_event'
     referenceName: postgres.control_transfer_event
     sourceStreamName: control_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: create_liquid_split_events
     schema: public
@@ -733,6 +738,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: create_liquid_split_event'
     referenceName: postgres.create_liquid_split_event
     sourceStreamName: create_liquid_split_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: create_pass_through_wallet_events
     schema: public
@@ -740,6 +746,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: create_pass_through_wallet_event'
     referenceName: postgres.create_pass_through_wallet_event
     sourceStreamName: create_pass_through_wallet_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: create_swapper_events
     schema: public
@@ -747,6 +754,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: create_swapper_event'
     referenceName: postgres.create_swapper_event
     sourceStreamName: create_swapper_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: create_vesting_module_events
     schema: public
@@ -754,6 +762,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: create_vesting_module_event'
     referenceName: postgres.create_vesting_module_event
     sourceStreamName: create_vesting_module_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: create_vesting_stream_events
     schema: public
@@ -761,6 +770,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: create_vesting_stream_event'
     referenceName: postgres.create_vesting_stream_event
     sourceStreamName: create_vesting_stream_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: create_waterfall_module_events
     schema: public
@@ -768,6 +778,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: create_waterfall_module_event'
     referenceName: postgres.create_waterfall_module_event
     sourceStreamName: create_waterfall_module_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: distribute_distribution_events
     schema: public
@@ -775,6 +786,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: distribute_distribution_event'
     referenceName: postgres.distribute_distribution_event
     sourceStreamName: distribute_distribution_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: distribution_events
     schema: public
@@ -782,6 +794,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: distribution_event'
     referenceName: postgres.distribution_event
     sourceStreamName: distribution_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: from_user_control_transfer_events
     schema: public
@@ -789,6 +802,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: from_user_control_transfer_event'
     referenceName: postgres.from_user_control_transfer_event
     sourceStreamName: from_user_control_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: holders
     schema: public
@@ -796,6 +810,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: holder'
     referenceName: postgres.holder
     sourceStreamName: holder
+    sinkBufferMaxRows: 1
   - type: postgres
     table: liquid_splits
     schema: public
@@ -803,6 +818,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: liquid_split'
     referenceName: postgres.liquid_split
     sourceStreamName: liquid_split
+    sinkBufferMaxRows: 1
   - type: postgres
     table: liquid_split_nft_added_events
     schema: public
@@ -810,6 +826,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: liquid_split_nft_added_event'
     referenceName: postgres.liquid_split_nft_added_event
     sourceStreamName: liquid_split_nft_added_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: liquid_split_nft_removed_events
     schema: public
@@ -817,6 +834,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: liquid_split_nft_removed_event'
     referenceName: postgres.liquid_split_nft_removed_event
     sourceStreamName: liquid_split_nft_removed_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: liquid_split_nft_transfer_events
     schema: public
@@ -824,6 +842,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: liquid_split_nft_transfer_event'
     referenceName: postgres.liquid_split_nft_transfer_event
     sourceStreamName: liquid_split_nft_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: owner_swap_diversifier_funds_events
     schema: public
@@ -831,6 +850,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: owner_swap_diversifier_funds_event'
     referenceName: postgres.owner_swap_diversifier_funds_event
     sourceStreamName: owner_swap_diversifier_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: pass_through_funds_balances
     schema: public
@@ -838,6 +858,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: pass_through_funds_balance'
     referenceName: postgres.pass_through_funds_balance
     sourceStreamName: pass_through_funds_balance
+    sinkBufferMaxRows: 1
   - type: postgres
     table: pass_through_funds_events
     schema: public
@@ -845,6 +866,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: pass_through_funds_event'
     referenceName: postgres.pass_through_funds_event
     sourceStreamName: pass_through_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: pass_through_wallets
     schema: public
@@ -852,6 +874,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: pass_through_wallet'
     referenceName: postgres.pass_through_wallet
     sourceStreamName: pass_through_wallet
+    sinkBufferMaxRows: 1
   - type: postgres
     table: pass_through_wallet_swap_balances
     schema: public
@@ -859,16 +882,15 @@ sinks:
     description: 'Postgres sink for subgraph entity: pass_through_wallet_swap_balance'
     referenceName: postgres.pass_through_wallet_swap_balance
     sourceStreamName: pass_through_wallet_swap_balance
+    sinkBufferMaxRows: 1
   - type: postgres
-    table: >-
-      pass_through_wallet_swap_balance_outputs
+    table: pass_through_wallet_swap_balance_outputs
     schema: public
     secretName: {{secretName}}
-    description: >-
-      Postgres sink for subgraph entity:
-      pass_through_wallet_swap_balance_output
+    description: 'Postgres sink for subgraph entity: pass_through_wallet_swap_balance_output'
     referenceName: postgres.pass_through_wallet_swap_balance_output
     sourceStreamName: pass_through_wallet_swap_balance_output
+    sinkBufferMaxRows: 1
   - type: postgres
     table: receive_distribution_events
     schema: public
@@ -876,6 +898,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: receive_distribution_event'
     referenceName: postgres.receive_distribution_event
     sourceStreamName: receive_distribution_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: receive_non_waterfall_funds_events
     schema: public
@@ -883,16 +906,15 @@ sinks:
     description: 'Postgres sink for subgraph entity: receive_non_waterfall_funds_event'
     referenceName: postgres.receive_non_waterfall_funds_event
     sourceStreamName: receive_non_waterfall_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
-    table: >-
-      receive_owner_swapped_diversifier_funds_events
+    table: receive_owner_swapped_diversifier_funds_events
     schema: public
     secretName: {{secretName}}
-    description: >-
-      Postgres sink for subgraph entity:
-      receive_owner_swapped_diversifier_funds_event
+    description: 'Postgres sink for subgraph entity: receive_owner_swapped_diversifier_funds_event'
     referenceName: postgres.receive_owner_swapped_diversifier_funds_event
     sourceStreamName: receive_owner_swapped_diversifier_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: receive_pass_through_funds_events
     schema: public
@@ -900,6 +922,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: receive_pass_through_funds_event'
     referenceName: postgres.receive_pass_through_funds_event
     sourceStreamName: receive_pass_through_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: receive_swapped_funds_events
     schema: public
@@ -907,6 +930,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: receive_swapped_funds_event'
     referenceName: postgres.receive_swapped_funds_event
     sourceStreamName: receive_swapped_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: receive_vested_funds_events
     schema: public
@@ -914,6 +938,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: receive_vested_funds_event'
     referenceName: postgres.receive_vested_funds_event
     sourceStreamName: receive_vested_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: receive_waterfall_funds_events
     schema: public
@@ -921,6 +946,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: receive_waterfall_funds_event'
     referenceName: postgres.receive_waterfall_funds_event
     sourceStreamName: receive_waterfall_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: split_recipients
     schema: public
@@ -928,6 +954,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: split_recipient'
     referenceName: postgres.split_recipient
     sourceStreamName: split_recipient
+    sinkBufferMaxRows: 1
   - type: postgres
     table: recipient_added_events
     schema: public
@@ -935,6 +962,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: recipient_added_event'
     referenceName: postgres.recipient_added_event
     sourceStreamName: recipient_added_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: recipient_removed_events
     schema: public
@@ -942,6 +970,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: recipient_removed_event'
     referenceName: postgres.recipient_removed_event
     sourceStreamName: recipient_removed_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: recover_non_waterfall_funds_events
     schema: public
@@ -949,6 +978,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: recover_non_waterfall_funds_event'
     referenceName: postgres.recover_non_waterfall_funds_event
     sourceStreamName: recover_non_waterfall_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: release_vesting_funds_events
     schema: public
@@ -956,6 +986,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: release_vesting_funds_event'
     referenceName: postgres.release_vesting_funds_event
     sourceStreamName: release_vesting_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: set_split_events
     schema: public
@@ -963,6 +994,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: set_split_event'
     referenceName: postgres.set_split_event
     sourceStreamName: set_split_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: splits
     schema: public
@@ -970,6 +1002,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: split'
     referenceName: postgres.split
     sourceStreamName: split
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swap_balances
     schema: public
@@ -977,6 +1010,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swap_balance'
     referenceName: postgres.swap_balance
     sourceStreamName: swap_balance
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swap_diversifier_funds_balances
     schema: public
@@ -984,6 +1018,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swap_diversifier_funds_balance'
     referenceName: postgres.swap_diversifier_funds_balance
     sourceStreamName: swap_diversifier_funds_balance
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swap_funds_events
     schema: public
@@ -991,6 +1026,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swap_funds_event'
     referenceName: postgres.swap_funds_event
     sourceStreamName: swap_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swappers
     schema: public
@@ -998,6 +1034,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swapper'
     referenceName: postgres.swapper
     sourceStreamName: swapper
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swapper_beneficiary_added_events
     schema: public
@@ -1005,6 +1042,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swapper_beneficiary_added_event'
     referenceName: postgres.swapper_beneficiary_added_event
     sourceStreamName: swapper_beneficiary_added_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swapper_beneficiary_removed_events
     schema: public
@@ -1012,6 +1050,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swapper_beneficiary_removed_event'
     referenceName: postgres.swapper_beneficiary_removed_event
     sourceStreamName: swapper_beneficiary_removed_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: swapper_pair_overrides
     schema: public
@@ -1019,6 +1058,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: swapper_pair_override'
     referenceName: postgres.swapper_pair_override
     sourceStreamName: swapper_pair_override
+    sinkBufferMaxRows: 1
   - type: postgres
     table: to_user_control_transfer_events
     schema: public
@@ -1026,6 +1066,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: to_user_control_transfer_event'
     referenceName: postgres.to_user_control_transfer_event
     sourceStreamName: to_user_control_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: tokens
     schema: public
@@ -1033,6 +1074,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: token'
     referenceName: postgres.token
     sourceStreamName: token
+    sinkBufferMaxRows: 1
   - type: postgres
     table: token_distributions
     schema: public
@@ -1040,6 +1082,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: token_distribution'
     referenceName: postgres.token_distribution
     sourceStreamName: token_distribution
+    sinkBufferMaxRows: 1
   - type: postgres
     table: token_withdrawal_events
     schema: public
@@ -1047,6 +1090,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: token_withdrawal_event'
     referenceName: postgres.token_withdrawal_event
     sourceStreamName: token_withdrawal_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: transactions
     schema: public
@@ -1054,6 +1098,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: transaction'
     referenceName: postgres.transaction
     sourceStreamName: transaction
+    sinkBufferMaxRows: 1
   - type: postgres
     table: uniswap_v3twap_oracles
     schema: public
@@ -1061,6 +1106,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: uniswap_v3twap_oracle'
     referenceName: postgres.uniswap_v3twap_oracle
     sourceStreamName: uniswap_v3twap_oracle
+    sinkBufferMaxRows: 1
   - type: postgres
     table: uniswap_v3twap_pair_details
     schema: public
@@ -1068,6 +1114,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: uniswap_v3twap_pair_detail'
     referenceName: postgres.uniswap_v3twap_pair_detail
     sourceStreamName: uniswap_v3twap_pair_detail
+    sinkBufferMaxRows: 1
   - type: postgres
     table: unknown_oracles
     schema: public
@@ -1075,6 +1122,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: unknown_oracle'
     referenceName: postgres.unknown_oracle
     sourceStreamName: unknown_oracle
+    sinkBufferMaxRows: 1
   - type: postgres
     table: update_pass_through_account_events
     schema: public
@@ -1082,6 +1130,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: update_pass_through_account_event'
     referenceName: postgres.update_pass_through_account_event
     sourceStreamName: update_pass_through_account_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: update_swapper_beneficiary_events
     schema: public
@@ -1089,16 +1138,15 @@ sinks:
     description: 'Postgres sink for subgraph entity: update_swapper_beneficiary_event'
     referenceName: postgres.update_swapper_beneficiary_event
     sourceStreamName: update_swapper_beneficiary_event
+    sinkBufferMaxRows: 1
   - type: postgres
-    table: >-
-      update_swapper_default_scaled_offer_factor_events
+    table: update_swapper_default_scaled_offer_factor_events
     schema: public
     secretName: {{secretName}}
-    description: >-
-      Postgres sink for subgraph entity:
-      update_swapper_default_scaled_offer_factor_event
+    description: 'Postgres sink for subgraph entity: update_swapper_default_scaled_offer_factor_event'
     referenceName: postgres.update_swapper_default_scaled_offer_factor_event
     sourceStreamName: update_swapper_default_scaled_offer_factor_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: update_swapper_oracle_events
     schema: public
@@ -1106,16 +1154,15 @@ sinks:
     description: 'Postgres sink for subgraph entity: update_swapper_oracle_event'
     referenceName: postgres.update_swapper_oracle_event
     sourceStreamName: update_swapper_oracle_event
+    sinkBufferMaxRows: 1
   - type: postgres
-    table: >-
-      update_swapper_scaled_offer_factor_overrides_events
+    table: update_swapper_scaled_offer_factor_overrides_events
     schema: public
     secretName: {{secretName}}
-    description: >-
-      Postgres sink for subgraph entity:
-      update_swapper_scaled_offer_factor_overrides_event
+    description: 'Postgres sink for subgraph entity: update_swapper_scaled_offer_factor_overrides_event'
     referenceName: postgres.update_swapper_scaled_offer_factor_overrides_event
     sourceStreamName: update_swapper_scaled_offer_factor_overrides_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: update_swapper_token_events
     schema: public
@@ -1123,6 +1170,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: update_swapper_token_event'
     referenceName: postgres.update_swapper_token_event
     sourceStreamName: update_swapper_token_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: vesting_modules
     schema: public
@@ -1130,6 +1178,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: vesting_module'
     referenceName: postgres.vesting_module
     sourceStreamName: vesting_module
+    sinkBufferMaxRows: 1
   - type: postgres
     table: vesting_streams
     schema: public
@@ -1137,6 +1186,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: vesting_stream'
     referenceName: postgres.vesting_stream
     sourceStreamName: vesting_stream
+    sinkBufferMaxRows: 1
   - type: postgres
     table: waterfall_funds_events
     schema: public
@@ -1144,6 +1194,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: waterfall_funds_event'
     referenceName: postgres.waterfall_funds_event
     sourceStreamName: waterfall_funds_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: waterfall_modules
     schema: public
@@ -1151,6 +1202,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: waterfall_module'
     referenceName: postgres.waterfall_module
     sourceStreamName: waterfall_module
+    sinkBufferMaxRows: 1
   - type: postgres
     table: waterfall_recipient_added_events
     schema: public
@@ -1158,6 +1210,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: waterfall_recipient_added_event'
     referenceName: postgres.waterfall_recipient_added_event
     sourceStreamName: waterfall_recipient_added_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: waterfall_tranches
     schema: public
@@ -1165,6 +1218,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: waterfall_tranche'
     referenceName: postgres.waterfall_tranche
     sourceStreamName: waterfall_tranche
+    sinkBufferMaxRows: 1
   - type: postgres
     table: withdrawal_events
     schema: public
@@ -1172,6 +1226,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: withdrawal_event'
     referenceName: postgres.withdrawal_event
     sourceStreamName: withdrawal_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: basic_contracts
     schema: public
@@ -1179,6 +1234,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: basic_contract'
     referenceName: postgres.basic_contract
     sourceStreamName: basic_contract
+    sinkBufferMaxRows: 1
   - type: postgres
     table: contract_account_balances
     schema: public
@@ -1186,6 +1242,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: contract_account_balance'
     referenceName: postgres.contract_account_balance
     sourceStreamName: contract_account_balance
+    sinkBufferMaxRows: 1
   - type: postgres
     table: contract_account_deposits
     schema: public
@@ -1193,6 +1250,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: contract_account_deposits'
     referenceName: postgres.contract_account_deposits
     sourceStreamName: contract_account_deposits
+    sinkBufferMaxRows: 1
   - type: postgres
     table: contract_account_withdrawals
     schema: public
@@ -1200,6 +1258,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: contract_account_withdrawals'
     referenceName: postgres.contract_account_withdrawals
     sourceStreamName: contract_account_withdrawals
+    sinkBufferMaxRows: 1
   - type: postgres
     table: contract_account_earnings
     schema: public
@@ -1207,6 +1266,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: contract_account_earnings'
     referenceName: postgres.contract_account_earnings
     sourceStreamName: contract_account_earnings
+    sinkBufferMaxRows: 1
   - type: postgres
     table: distribution_fee_updated_events
     schema: public
@@ -1214,6 +1274,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: distribution_fee_updated_event'
     referenceName: postgres.distribution_fee_updated_event
     sourceStreamName: distribution_fee_updated_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: distribution_paused_events
     schema: public
@@ -1221,6 +1282,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: distribution_paused_event'
     referenceName: postgres.distribution_paused_event
     sourceStreamName: distribution_paused_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_withdraw_configs
     schema: public
@@ -1228,6 +1290,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_withdraw_config'
     referenceName: postgres.warehouse_withdraw_config
     sourceStreamName: warehouse_withdraw_config
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_received_transfer_events
     schema: public
@@ -1235,6 +1298,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_received_transfer_event'
     referenceName: postgres.warehouse_received_transfer_event
     sourceStreamName: warehouse_received_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_sent_transfer_events
     schema: public
@@ -1242,6 +1306,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_sent_transfer_event'
     referenceName: postgres.warehouse_sent_transfer_event
     sourceStreamName: warehouse_sent_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_transfer_events
     schema: public
@@ -1249,6 +1314,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_transfer_event'
     referenceName: postgres.warehouse_transfer_event
     sourceStreamName: warehouse_transfer_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_withdraw_events
     schema: public
@@ -1256,6 +1322,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_withdraw_event'
     referenceName: postgres.warehouse_withdraw_event
     sourceStreamName: warehouse_withdraw_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_approval_events
     schema: public
@@ -1263,6 +1330,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_approval_event'
     referenceName: postgres.warehouse_approval_event
     sourceStreamName: warehouse_approval_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_nonce_invalidation_events
     schema: public
@@ -1270,6 +1338,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_nonce_invalidation_event'
     referenceName: postgres.warehouse_nonce_invalidation_event
     sourceStreamName: warehouse_nonce_invalidation_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_operator_set_events
     schema: public
@@ -1277,6 +1346,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_operator_set_event'
     referenceName: postgres.warehouse_operator_set_event
     sourceStreamName: warehouse_operator_set_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: warehouse_withdraw_config_updated_events
     schema: public
@@ -1284,6 +1354,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: warehouse_withdraw_config_updated_event'
     referenceName: postgres.warehouse_withdraw_config_updated_event
     sourceStreamName: warehouse_withdraw_config_updated_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: calls
     schema: public
@@ -1291,6 +1362,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: call'
     referenceName: postgres.call
     sourceStreamName: call
+    sinkBufferMaxRows: 1
   - type: postgres
     table: wallet_exec_call_events
     schema: public
@@ -1298,6 +1370,7 @@ sinks:
     description: 'Postgres sink for subgraph entity: wallet_exec_call_event'
     referenceName: postgres.wallet_exec_call_event
     sourceStreamName: wallet_exec_call_event
+    sinkBufferMaxRows: 1
   - type: postgres
     table: ownership_transferred_events
     schema: public
@@ -1305,3 +1378,4 @@ sinks:
     description: 'Postgres sink for subgraph entity: ownership_transferred_event'
     referenceName: postgres.ownership_transferred_event
     sourceStreamName: ownership_transferred_event
+    sinkBufferMaxRows: 1
