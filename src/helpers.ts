@@ -329,7 +329,12 @@ export function distributeSplit(
       let distributorAddressString = distributorAddress.toHexString()
 
       // 'Create' the user in case they don't exist yet
-      createAccount(distributorAddressString, AccountType.user, blockNumber, timestamp)
+      createAccount(
+        distributorAddressString,
+        AccountType.user,
+        blockNumber,
+        timestamp,
+      )
 
       addInternalBalance(
         splitId,
@@ -585,9 +590,8 @@ export function updateWithdrawalAmount(
         contractEarnings.id,
         tokenId,
       ])
-      let contractEarningsInternalBalance = ContractEarningsInternalBalance.load(
-        contractEarningsInternalBalanceId,
-      )
+      let contractEarningsInternalBalance =
+        ContractEarningsInternalBalance.load(contractEarningsInternalBalanceId)
       if (contractEarningsInternalBalance) {
         if (contractEarningsInternalBalance.amount > ZERO) {
           let contractEarningsWithdrawalId = createJointId([
@@ -645,9 +649,7 @@ function getContractEarnings(accountId: string): ContractEarnings[] {
   return account.contractEarnings.load()
 }
 
-export function getSplit(
-  splitId: string,
-): Split {
+export function getSplit(splitId: string): Split {
   let split = Split.load(splitId)
   if (!split) {
     throw new Error('Split must exist')
@@ -656,9 +658,7 @@ export function getSplit(
   return split
 }
 
-export function getWaterfallModule(
-  waterfallModuleId: string,
-): WaterfallModule {
+export function getWaterfallModule(waterfallModuleId: string): WaterfallModule {
   let waterfall = WaterfallModule.load(waterfallModuleId)
   if (!waterfall) {
     throw new Error('Waterfall must exist')
@@ -667,9 +667,7 @@ export function getWaterfallModule(
   return waterfall
 }
 
-export function getVestingModule(
-  vestingModuleId: string,
-): VestingModule {
+export function getVestingModule(vestingModuleId: string): VestingModule {
   let vesting = VestingModule.load(vestingModuleId)
   if (!vesting) {
     throw new Error('Vesting must exist')
@@ -678,9 +676,7 @@ export function getVestingModule(
   return vesting
 }
 
-export function getLiquidSplit(
-  liquidSplitId: string,
-): LiquidSplit {
+export function getLiquidSplit(liquidSplitId: string): LiquidSplit {
   let liquidSplit = LiquidSplit.load(liquidSplitId)
   if (!liquidSplit) {
     throw new Error('Liquid split must exist')
@@ -689,9 +685,7 @@ export function getLiquidSplit(
   return liquidSplit
 }
 
-export function getSwapper(
-  swapperId: string,
-): Swapper {
+export function getSwapper(swapperId: string): Swapper {
   let swapper = Swapper.load(swapperId)
   if (!swapper) {
     throw new Error('Swapper must exist')
@@ -760,7 +754,7 @@ export function createAccount(
   address: string,
   type: AccountType,
   blockNumber: i32,
-  timestamp: BigInt
+  timestamp: BigInt,
 ): void {
   let stringType = accountTypeToString(type)
   let account = Account.load(address)
@@ -772,7 +766,8 @@ export function createAccount(
     // contract -> user: ok, expected to happen, but don't update type
     // contractA -> contractB: error, not expected to happen
     if (account.type != stringType && stringType != 'user') {
-      if (account.type != 'user') throw new Error('Cannot convert contract to another contract')
+      if (account.type != 'user')
+        throw new Error('Cannot convert contract to another contract')
 
       account.type = stringType
       account.latestBlock = blockNumber
@@ -782,7 +777,7 @@ export function createAccount(
 
     return
   }
-  
+
   account = new Account(address)
   account.type = stringType
   account.createdBlock = blockNumber
@@ -795,7 +790,7 @@ export function createAccount(
 export function updateAccount(
   address: string,
   blockNumber: i32,
-  timestamp: BigInt
+  timestamp: BigInt,
 ): void {
   let account = Account.load(address) as Account
   if (blockNumber > account.latestBlock) {
@@ -806,9 +801,9 @@ export function updateAccount(
 }
 
 export function saveToken(address: string): Token {
-  let token = Token.load(address);
+  let token = Token.load(address)
   if (!token) {
-    token = new Token(address);
+    token = new Token(address)
 
     let erc20Contract = ERC20.bind(Address.fromString(address))
     let symbolResult = erc20Contract.try_symbol()
@@ -827,7 +822,7 @@ export function saveToken(address: string): Token {
       token.decimals = decimals
     }
 
-    token.save();
+    token.save()
   }
-  return token;
+  return token
 }
