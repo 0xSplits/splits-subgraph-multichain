@@ -113,7 +113,14 @@ export function handleCreateSplit(event: CreateSplit): void {
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
-    saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, splitId, accountId, percentAllocations[i])
+    saveSplitRecipientAddedEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      splitId,
+      accountId,
+      percentAllocations[i],
+    )
   }
 
   let liquidSplitController = LiquidSplit.load(controllerId)
@@ -240,7 +247,14 @@ export function handleUpdateSplit(event: UpdateSplit): void {
     recipient.save()
 
     if (shouldSaveRecipientEvents && !oldRecipientIds.includes(recipientId)) {
-      saveSplitRecipientAddedEvent(timestamp, txHash, logIdx, splitId, accountId, percentAllocations[i])
+      saveSplitRecipientAddedEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        splitId,
+        accountId,
+        percentAllocations[i],
+      )
     }
   }
 
@@ -273,6 +287,8 @@ export function handleWithdrawal(event: Withdrawal): void {
   let ethAmount = event.params.ethAmount
   let tokens = event.params.tokens
   let tokenAmounts = event.params.tokenAmounts
+
+  createAccount(account, AccountType.user, blockNumber, timestamp)
 
   let withdrawalEventId = saveWithdrawalEvent(
     timestamp,
