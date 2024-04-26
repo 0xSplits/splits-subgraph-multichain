@@ -144,6 +144,7 @@ export function setContractTokenBalance(
     balance.amount = amount
     balance.contract = contract
   }
+  balance.amount = amount
   balance.save()
 }
 

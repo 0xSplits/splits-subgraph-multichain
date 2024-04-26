@@ -1,24 +1,24 @@
 {
   "deployments": [
     {
-      "id": "QmeFQebC57vx1zHEQyrVf7mN9BUUpxkYLht9qJbbQKvxky",
-      "_comment": "splits-base/2.0.0"
+      "id": "QmXHDacsUiarxrF2qpv2HA8pWgR18YCuqdBHFYKsaDN5X6",
+      "_comment": "splits-base/2.0.1"
     },
     {
-      "id": "QmVggGq5MaFCpKZD72DNvURLZrTzuDn2txxHKWvN2UrHTV",
-      "_comment": "split-zora/2.0.0"
+      "id": "QmUvVrpWmEhtFXBtDFtdwRdpwNzDcoxfBtSjB2spv1Jdew",
+      "_comment": "split-zora/2.0.1"
     },
     {
-      "id": "QmcpChELh7eJShPHvG5zLBUYBsBQby9KZ8roh7BrT2Yp5B",
-      "_comment": "splits-mainnet/2.0.0"
+      "id": "QmNWmp5rED88KMXFA3qMdMfRCH3n39kmFSGoYLJoTVWRWs",
+      "_comment": "splits-mainnet/2.0.1"
     },
     {
-      "id": "Qmden9Ve5YtVaBaJQx6SGkA8KWCq1wj719PvLkeyyeZyF3",
-      "_comment": "splits-polygon/2.0.0"
+      "id": "QmXF9p96oaMRw1bhUpRwPj29gVo2VnWrb1yfCqjjTUYdv4",
+      "_comment": "splits-polygon/2.0.1"
     },
     {
-      "id": "QmQ7ydtse82DH3NDTYhhYijtCKduxvcinfXthaWA44XtvE",
-      "_comment": "splits-optimism/2.0.0"
+      "id": "QmNux2AVBMKjK7AjvLTvkpFDjziy1xUzGEb2BgJzy3hTYw",
+      "_comment": "splits-optimism/2.0.1"
     }
   ],
   "secretName": "SPLITS_SUBGRAPH_PROD_2_0_0"

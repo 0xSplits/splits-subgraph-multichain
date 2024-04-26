@@ -5,7 +5,7 @@
   "waterfallFactoryAddress": "'0x4Df01754eBd055498C8087b1e9a5c7a9ad19b0F6'",
   "liquidSplitFactoryAddress": "'0xdEcd8B99b7F763e16141450DAa5EA414B7994831'",
   "recoupAddress": "'0xCbB386B801Ec72A5aB02AEB723dECd12f96EdE41'",
-  "splitStartBlock": "220516",
+  "splitStartBlock": "220517",
   "vestingStartBlock": "220516",
   "waterfallStartBlock": "220516",
   "liquidSplitStartBlock": "220516",
