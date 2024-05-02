@@ -171,7 +171,6 @@ export function handleDistributeERC20(event: DistributeERC20): void {
   let splitId = event.params.split.toHexString()
   let tokenId = event.params.token.toHexString()
   let amount = event.params.amount
-  event.transaction.from
   saveDistributeEvent(
     timestamp,
     txHash,
