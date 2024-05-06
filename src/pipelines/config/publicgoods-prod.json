@@ -1,44 +1,40 @@
 {
   "deployments": [
     {
-      "id": "QmXmoCAs6XSxBiG6FQfwytnaD7NMBMVJbcSoFKCvX3B7Fr",
-      "_comment": "splits-arbitrum/2.0.1"
+      "id": "QmRLPNvaPhMhLyewDMKewgKrntTiD5TiaeyAq53PKMqV6R",
+      "_comment": "splits-arbitrum/2.0.2"
     },
     {
-      "id": "QmYcFfTuGA69Agfw1avW8Um1cjQAMgD4T16Ayc6RZPykY4",
-      "_comment": "splits-xdai/2.0.1"
+      "id": "QmRy7nET7HhmCuAx7drLsfKTwYKmtq3ykA928q81wuVJpt",
+      "_comment": "splits-xdai/2.0.2"
     },
     {
-      "id": "QmWycsS9s2bF6Vot38UgCKwLAUJ1WHuPHVo6CLTP5yJ6X7",
-      "_comment": "splits-bsc/2.0.1"
+      "id": "QmS4JTFLbHeGvwrNdcHhm9BYzgSvSuVewaSjf7aX1Qsv8p",
+      "_comment": "splits-bsc/2.0.2"
     },
     {
-      "id": "QmfVFwd1hQAWuRgW9bcvD8iGNwaKhKKf1tDEJUXVNAR9CZ",
-      "_comment": "splits-holesky/2.0.1"
+      "id": "QmYh9XDEbAQQR7biA57ZiPayq6kif8rwm6S84xYdoWBddJ",
+      "_comment": "splits-holesky/2.0.2"
     },
     {
-      "id": "Qmaoz7qpFJDNF2puzUYUMtaGkHj2N4dcBh72yYqcYaG1BC",
-      "_comment": "splits-mumbai/2.0.1"
+      "id": "Qmbfr2ysWnKeae2MzVMrEsG1MzYnyeeAJeTkY5mq3Vd2UK",
+      "_comment": "splits-optimism-sepolia/2.0.2"
     },
     {
-      "id": "Qmc5pzz9EGVMJLZeA2mgePPnvZkYYARQzQYh5tANp1EDov",
-      "_comment": "splits-optimism-sepolia/2.0.1"
+      "id": "QmUHPjdCmFA9V6iL8h8jMvPNYbpvmrdNwJ2fFyh82dLHdj",
+      "_comment": "splits-base-sepolia/2.0.2"
     },
     {
-      "id": "QmWuU1vuFT7iSvEJfkPQAm7qeuvLtJQuraAh1PZY4YUNqj",
-      "_comment": "splits-base-sepolia/2.0.1"
+      "id": "QmNMhjVgCXjN5Rw8Ui4w14sKHVWnZY3XX7p65UVHdp4q3S",
+      "_comment": "splits-sepolia/2.0.2"
     },
     {
-      "id": "QmUTebf4614qu53tGjpSeAKyibhvMfrfV7ewCwZXwAFKcF",
-      "_comment": "splits-sepolia/2.0.1"
+      "id": "QmPDpMwgcWoWgyGyyXY8vWmMsnCU9t9Gmterbo9kBUH4Nq",
+      "_comment": "splits-blast/2.0.2"
     },
     {
-      "id": "QmeHgqpciZD4sCDDbeChpaFqEVpHZbcwhLVh3uuZ4kwhap",
-      "_comment": "splits-blast/2.0.1"
-    },
-    {
-      "id": "QmPgi3wALp2YtEwD22PYjUdkA1bG7pLJCnN2GpBzpwAX8Z",
-      "_comment": "splits-zora-sepolia/2.0.1"
+      "id": "QmPuJLJVnFF6UDFSrukY2EyqQg1uWKmHq6AojuA6maJxhv",
+      "_comment": "splits-zora-sepolia/2.0.2"
     }
   ],
   "secretName": "SPLITS_SUBGRAPH_PROD_2_0_0"
