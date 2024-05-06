@@ -1,6 +1,6 @@
 import { CreateRecoup } from '../generated/Recoup/Recoup'
 import { CreateDiversifier } from '../generated/DiversifierFactory/DiversifierFactory'
-import { WaterfallTranche, Split, WaterfallModule, PassThroughWallet } from '../generated/schema'
+import { WaterfallTranche, Split } from '../generated/schema'
 import {
   createJointId,
   getPassThroughWallet,

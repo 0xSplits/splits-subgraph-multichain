@@ -14,7 +14,6 @@ import {
   ReceiveWaterfallFundsEvent,
   RecoverNonWaterfallFundsEvent,
   ReceiveNonWaterfallFundsEvent,
-  Account,
 } from '../generated/schema'
 import {
   ADDED_PREFIX,
@@ -23,12 +22,13 @@ import {
   getWaterfallModule,
   RECEIVE_PREFIX,
   updateDistributionAmount,
-  updateWithdrawalAmount,
   saveToken,
   createAccount,
   updateAccount,
   AccountType,
-} from "./helpers"
+  addContractEarnings,
+  addContractWithdrawals,
+} from './helpers'
 
 export const ZERO = BigInt.fromI32(0)
 
@@ -48,15 +48,26 @@ export function handleCreateWaterfallModule(
   createTransactionIfMissing(txHash)
   let logIdx = event.logIndex
 
-  createAccount(waterfallModuleId, AccountType.waterfall, blockNumber, timestamp)
+  createAccount(
+    waterfallModuleId,
+    AccountType.waterfall,
+    blockNumber,
+    timestamp,
+  )
   let waterfallModule = new WaterfallModule(waterfallModuleId)
   waterfallModule.account = waterfallModuleId
 
-  let tokenId = event.params.token.toHexString();
-  saveToken(tokenId);
+  let tokenId = event.params.token.toHexString()
+  saveToken(tokenId)
 
-  let nonWaterfallRecipientAccountId = event.params.nonWaterfallRecipient.toHexString()
-  createAccount(nonWaterfallRecipientAccountId, AccountType.user, blockNumber, timestamp)
+  let nonWaterfallRecipientAccountId =
+    event.params.nonWaterfallRecipient.toHexString()
+  createAccount(
+    nonWaterfallRecipientAccountId,
+    AccountType.user,
+    blockNumber,
+    timestamp,
+  )
 
   waterfallModule.token = tokenId
   waterfallModule.nonWaterfallRecipient = nonWaterfallRecipientAccountId
@@ -79,7 +90,13 @@ export function handleCreateWaterfallModule(
       previousThreshold,
       currentTrancheAmount,
     )
-    saveWaterfallRecipientAddedEvent(timestamp, txHash, logIdx, waterfallModuleId, accountId)
+    saveWaterfallRecipientAddedEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      waterfallModuleId,
+      accountId,
+    )
 
     previousThreshold = waterfallTrancheThresholds[i]
   }
@@ -94,7 +111,13 @@ export function handleCreateWaterfallModule(
     i.toString(),
     previousThreshold,
   )
-  saveWaterfallRecipientAddedEvent(timestamp, txHash, logIdx, waterfallModuleId, accountId)
+  saveWaterfallRecipientAddedEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    waterfallModuleId,
+    accountId,
+  )
 
   waterfallModule.save()
   WaterfallModuleTemplate.create(event.params.waterfallModule)
@@ -240,12 +263,14 @@ export function handleRecoverNonWaterfallFunds(
   receiveNonWaterfallFundsEvent.timestamp = timestamp
   receiveNonWaterfallFundsEvent.account = accountId
   receiveNonWaterfallFundsEvent.logIndex = logIdx
-  receiveNonWaterfallFundsEvent.recoverNonWaterfallFundsEvent = recoverNonWaterfallFundsEventId
+  receiveNonWaterfallFundsEvent.recoverNonWaterfallFundsEvent =
+    recoverNonWaterfallFundsEventId
   receiveNonWaterfallFundsEvent.upstreamAccount = waterfallModuleId
   receiveNonWaterfallFundsEvent.save()
 
   // It's a direct transfer, so treat it as a "withdrawal" for the user
-  updateWithdrawalAmount(waterfallModuleId, accountId, tokenId, amount)
+  addContractEarnings(waterfallModuleId, accountId, tokenId, amount)
+  addContractWithdrawals(waterfallModuleId, accountId, tokenId, amount)
 }
 
 function createWaterfallTranche(
@@ -343,7 +368,8 @@ function saveWaterfallRecipientReceivedFunds(
   waterfallModuleId: string,
 ): void {
   // It's a direct transfer, so treat it as a "withdrawal" for the user
-  updateWithdrawalAmount(waterfallModuleId, accountId, tokenId, amount)
+  addContractEarnings(waterfallModuleId, accountId, tokenId, amount)
+  addContractWithdrawals(waterfallModuleId, accountId, tokenId, amount)
 
   // Save event
   let waterfallFundsEventId = createJointId([

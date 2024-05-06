@@ -1,4 +1,4 @@
-import { Address, store, log } from '@graphprotocol/graph-ts'
+import { Address, store, BigInt } from '@graphprotocol/graph-ts'
 import {
   CancelControlTransfer,
   ControlTransfer,
@@ -22,14 +22,12 @@ import {
   saveSplitRecipientRemovedEvent,
   getSplit,
   getAccountIdForSplitEvents,
-  PERCENTAGE_SCALE,
   ZERO_ADDRESS,
-  TWO,
-  ONE_ADDRESS,
   handleTokenWithdrawalEvent,
   createAccount,
   updateAccount,
   AccountType,
+  getBasicContract,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -101,15 +99,19 @@ export function handleCreateSplit(event: CreateSplit): void {
   split.controller = event.params.controller.toHexString()
   split.newPotentialController = Address.zero().toHexString()
   split.distributorFee = event.params.distributorFee
+  split.distributeDirection = 'pull'
+  split.distributionsPaused = false
+  split.creator = ZERO_ADDRESS
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
     createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
-    let recipientId = createJointId([splitId, accountId])
+    let recipientId = createJointId([splitId, accountId, i.toString()])
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitId
     recipient.account = accountId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
@@ -119,6 +121,7 @@ export function handleCreateSplit(event: CreateSplit): void {
       logIdx,
       splitId,
       accountId,
+      recipient.idx,
       percentAllocations[i],
     )
   }
@@ -141,8 +144,24 @@ export function handleDistributeERC20(event: DistributeERC20): void {
   let tokenId = event.params.token.toHexString()
   let amount = event.params.amount
   let distributorAddress = event.params.distributorAddress
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    distributorAddress.toHexString(),
+  )
+
+  let splitMain = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -164,8 +183,24 @@ export function handleDistributeETH(event: DistributeETH): void {
   let tokenId = Address.zero().toHexString()
   let amount = event.params.amount
   let distributorAddress = event.params.distributorAddress
-  saveDistributeEvent(timestamp, txHash, logIdx, splitId, tokenId, amount)
+  saveDistributeEvent(
+    timestamp,
+    txHash,
+    logIdx,
+    splitId,
+    tokenId,
+    amount,
+    distributorAddress.toHexString(),
+  )
+
+  let splitMain = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
+
   distributeSplit(
+    splitMain.id,
     timestamp,
     txHash,
     logIdx,
@@ -238,11 +273,12 @@ export function handleUpdateSplit(event: UpdateSplit): void {
     let accountId = accounts[i].toHexString()
     createAccount(accountId, AccountType.user, blockNumber, timestamp)
 
-    let recipientId = createJointId([splitId, accountId])
+    let recipientId = createJointId([splitId, accountId, i.toString()])
     newRecipientIdSet.add(recipientId)
     let recipient = new SplitRecipient(recipientId)
     recipient.account = accountId
     recipient.split = splitId
+    recipient.idx = BigInt.fromI32(i)
     recipient.ownership = percentAllocations[i]
     recipient.save()
 
@@ -253,6 +289,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
         logIdx,
         splitId,
         accountId,
+        recipient.idx,
         percentAllocations[i],
       )
     }
@@ -270,6 +307,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
           logIdx,
           splitId,
           recipient.account,
+          recipient.idx,
         )
       store.remove('SplitRecipient', recipient.id)
     }
@@ -288,7 +326,11 @@ export function handleWithdrawal(event: Withdrawal): void {
   let tokens = event.params.tokens
   let tokenAmounts = event.params.tokenAmounts
 
-  createAccount(account, AccountType.user, blockNumber, timestamp)
+  let splitMain = getBasicContract(
+    event.address.toHexString(),
+    blockNumber,
+    timestamp,
+  )
 
   let withdrawalEventId = saveWithdrawalEvent(
     timestamp,
@@ -299,6 +341,7 @@ export function handleWithdrawal(event: Withdrawal): void {
 
   if (ethAmount) {
     handleTokenWithdrawal(
+      splitMain.id,
       account,
       ZERO_ADDRESS,
       ethAmount,
@@ -310,6 +353,7 @@ export function handleWithdrawal(event: Withdrawal): void {
 
   for (let i: i32 = 0; i < tokens.length; i++) {
     handleTokenWithdrawal(
+      splitMain.id,
       account,
       tokens[i].toHexString(),
       tokenAmounts[i],

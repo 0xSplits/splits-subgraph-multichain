@@ -1,12 +1,9 @@
 {
   "deployments": [
-    { "id": "QmSt71xCCz574XLNxibzUTjmUubXGrNnu7mMZvZAmrornN", "_comment": "splits-arbitrum/0.0.5"},
-    { "id": "QmYSfLhkVFBrpqNLfJ7KK7K6K4C418j5Jo8VorWQA2Yzj4", "_comment": "splits-xdai/0.0.5"},
-    { "id": "QmaN5DTGQBVQVkHF2DaVPX3opyeruGBMQc5zTMGyfbFvoJ", "_comment": "splits-bsc/0.0.5"},
-    { "id": "QmZXT7xvGC9S1RZaKYfgHp2sHwyNNC4xzA9ZzE8yzD99vh", "_comment": "splits-holesky/0.0.5"},
-    { "id": "QmdHYqetJKxau2boHUa2AT1wniQ3kgkSXhiax9gTaS3Uny", "_comment": "splits-mumbai/0.0.5"},
-    { "id": "QmY7o11LiTWpzkE2nuVJoM6DGdb1jxeMRRo95VcNwye3YM", "_comment": "splits-optimism-sepolia/0.0.5"},
-    { "id": "QmUg1nTKNx2G6pY4eXeUhygG4hAsDhEmVvKXmCgiAz4LLZ", "_comment": "splits-base-sepolia/0.0.5"}
+    {
+      "id": "QmYPi9LbFxs6yRVGRWjAosNHN4CECKPkibMtXNFd89QLWY",
+      "_comment": "splits-sepolia/2.0.0"
+    }
   ],
-  "secretName": "SPLITS_SUBGRAPH_BETA_0_0_5"
+  "secretName": "SPLITS_SUBGRAPH_V2"
 }
