@@ -19,6 +19,7 @@ import {
   WarehouseReceivedTransferEvent,
 } from '../generated/schema'
 import {
+  MathOP,
   ZERO_ADDRESS,
   addContractDeposits,
   addContractEarnings,
@@ -290,7 +291,7 @@ export function handleTransfer(event: Transfer): void {
     sender,
     token,
     event.params.amount,
-    false,
+    MathOP.SUB,
   )
 
   updateContractTokenBalance(
@@ -298,7 +299,7 @@ export function handleTransfer(event: Transfer): void {
     receiver,
     token,
     event.params.amount,
-    true,
+    MathOP.ADD,
   )
 
   if (sender != ZERO_ADDRESS) {
