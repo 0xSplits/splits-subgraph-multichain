@@ -62,6 +62,11 @@ export const WETH_DEPOSIT_EVENT_TOPIC =
 export const WETH_WITHDRAWAL_EVENT_TOPIC =
   '0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65'
 
+export enum MathOP {
+  ADD,
+  SUB,
+}
+
 export function createJointId(args: Array<string>): string {
   return args.join(ID_SEPARATOR)
 }
@@ -105,7 +110,9 @@ export function updateContractTokenBalance(
   accountId: string,
   tokenId: string,
   amount: BigInt,
+  mathOP: MathOP,
 ): void {
+  if (amount.lt(new BigInt(0))) throw new RangeError('Amount less than zero')
   let id = createJointId([
     CONTRACT_ACCOUNT_BALANCE_PREFIX,
     contract,
@@ -120,7 +127,9 @@ export function updateContractTokenBalance(
     balance.amount = ZERO
     balance.contract = contract
   }
-  balance.amount = balance.amount.plus(amount)
+  if (mathOP === MathOP.ADD) balance.amount = balance.amount.plus(amount)
+  else if (mathOP === MathOP.SUB) balance.amount = balance.amount.minus(amount)
+  else throw new TypeError('Invalid math operation')
   balance.save()
 }
 
@@ -589,12 +598,7 @@ export function handleTokenWithdrawal(
   timestamp: BigInt,
 ): void {
   addContractWithdrawals(contract, accountId, tokenId, amount)
-  updateContractTokenBalance(
-    contract,
-    accountId,
-    tokenId,
-    amount.times(BigInt.fromI32(-1)),
-  )
+  setContractTokenBalance(contract, accountId, tokenId, BigInt.fromI32(1))
 
   let account = Account.load(accountId)
   if (account && account.type == 'user') {
