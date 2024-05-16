@@ -105,6 +105,7 @@ export function updateContractTokenBalance(
   accountId: string,
   tokenId: string,
   amount: BigInt,
+  add: boolean,
 ): void {
   let id = createJointId([
     CONTRACT_ACCOUNT_BALANCE_PREFIX,
@@ -120,7 +121,8 @@ export function updateContractTokenBalance(
     balance.amount = ZERO
     balance.contract = contract
   }
-  balance.amount = balance.amount.plus(amount)
+  if (add) balance.amount = balance.amount.plus(amount)
+  else balance.amount = balance.amount.minus(amount)
   balance.save()
 }
 
@@ -589,12 +591,7 @@ export function handleTokenWithdrawal(
   timestamp: BigInt,
 ): void {
   addContractWithdrawals(contract, accountId, tokenId, amount)
-  updateContractTokenBalance(
-    contract,
-    accountId,
-    tokenId,
-    amount.times(BigInt.fromI32(-1)),
-  )
+  setContractTokenBalance(contract, accountId, tokenId, BigInt.fromI32(1))
 
   let account = Account.load(accountId)
   if (account && account.type == 'user') {

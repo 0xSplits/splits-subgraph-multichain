@@ -289,10 +289,17 @@ export function handleTransfer(event: Transfer): void {
     warehouse.id,
     sender,
     token,
-    event.params.amount.times(BigInt.fromI32(-1)),
+    event.params.amount,
+    false,
   )
 
-  updateContractTokenBalance(warehouse.id, receiver, token, event.params.amount)
+  updateContractTokenBalance(
+    warehouse.id,
+    receiver,
+    token,
+    event.params.amount,
+    true,
+  )
 
   if (sender != ZERO_ADDRESS) {
     // transfer flow
