@@ -1,7 +1,6 @@
 # 0xSplits Subgraph
 
-
-### Install
+## Install
 
 ```bash
 pnpm install
@@ -23,7 +22,8 @@ pnpm subgraph:prepare:${NETWORK} (mainnet, polygon)
 ```bash
 pnpm build
 ```
-- Runs graph build 
+
+- Runs graph build
 
 ### Deploy
 
@@ -38,6 +38,7 @@ To deploy to all chains use the deployAll script, which just requires a version:
 ## Pipelines & DB
 
 ### DB Setup Instructions
+
 TODO: automate this (with aws cli?)
 
 Follow these instructions to setup a new Graphql DB through the AWS Console.
@@ -47,7 +48,7 @@ Follow these instructions to setup a new Graphql DB through the AWS Console.
 - If creating a new production database, select Production template. Otherwise Dev/Test template.
 - Name the cluster
 - Check box to manage credentials in AWS Secrets Manager
-- Use Aurora Standard for the cluster configuation
+- Use Aurora Standard for the cluster configuration
 - Select Serverless V2 for the instance class. Set minimum capacity to minimum (0.5), and max to 16
 - If creating a new production database, create a replica/reader in a different AZ. Otherwise don't create a replica
 - Don't connect to EC2 instance and use IPV4
@@ -67,6 +68,7 @@ Follow these instructions to setup a new Graphql DB through the AWS Console.
 - IMPORTANT: After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
 
 ### Readonly User for DB
+
 We need to create a new user in the DB with read only access. Once the DB instances are created (can take several minutes) follow these steps:
 
 - Use the following command to connect to the database: `psql -h [host] -U [username] -d [database_name]`. Enter the master user's password when prompted.
@@ -80,6 +82,7 @@ We need to create a new user in the DB with read only access. Once the DB instan
 Connect to the database using the new user you created. Ensure you can run read operations.
 
 ### Pipeline Setup Instructions
+
 - Create new secrets with goldsky. First update the `.env` file with the data for the new database (make sure to use the 'writer' endpoint). Then Run the `createSecrets.ts` script:
 
 `pnpm ts-node scripts/pipeline/createSecrets.ts --version=0.0.5 --env=prod`
@@ -93,6 +96,7 @@ Connect to the database using the new user you created. Ensure you can run read 
 `pnpm ts-node scripts/pipeline/deploy.ts --version=0.0.5 --env=prod`
 
 ### DB Migrations
+
 Once data has synced to the DB, you'll want to run some migrations to make our queries more efficient.
 
 There is a migration script at scripts/migrations.ts. Before calling it you need to make sure you've set all the environment variables for the database in `.env`. Make sure to use the master credentials since you will be modifying the database. To run the script:
@@ -102,6 +106,7 @@ There is a migration script at scripts/migrations.ts. Before calling it you need
 TODO: look into optimizing event queries
 
 ### Old Subgraph/Pipeline Cleanup
+
 Once we are fully switched over to a new subgraph and pipeline, we can delete the old one. This is important so we don't continue to pay for Subgraphs and Pipelines that are no longer in use. Pipelines have to be manually deleted in the goldsky UI. You should delete both pipelines (one in Splits project and one in Splits publicgood project). Be very careful deleting pipelines, be absolutely certain we are not actively using it anymore in production.
 
 Once an old pipeline has been deleted, you can delete the subgraphs that are pointing to it. If you have not deleted all pipelines associated with these subgraphs, the delete request will fail. There is a script you can run to delete all subgraphs on a specific version:
@@ -109,6 +114,7 @@ Once an old pipeline has been deleted, you can delete the subgraphs that are poi
 `pnpm ts-node scripts/subgraph/deleteAll.ts --version=0.0.3`
 
 ### Goldsky Auth
+
 In the Goldsky UI, make sure you are on the Splits project and go to the Settings tab. Create a new API key and save it in `.env` in this repo (you cannot access that key again from the UI). Then switch to the splits-publicgoods project in the Goldsky UI. Do the same thing, go to Settings and create a new API key. Also save that key in `.env` (the names matter, use the names in `.env.sample`).
 
 If you are going to manually run goldsky commands, you can run `goldsky login` and then paste in the API key depending on which project you want to interact with. If you just use the scripts you don't need to do that.
