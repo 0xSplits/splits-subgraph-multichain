@@ -1,24 +1,8 @@
 {
   "deployments": [
     {
-      "id": "Qme6y8xBmoydEFGY7RgpDTGjTdMT4rcj9byr1z18jNwcYq",
-      "_comment": "splits-base/2.0.3"
-    },
-    {
-      "id": "QmdFdZxh9isHzYLDwVP7bHDwX1nAtAaN6GZ1cfUBErfsoX",
-      "_comment": "split-zora/2.0.3"
-    },
-    {
-      "id": "QmW5tMygdnKEbwJtx8cKPi4h1D1NBGkJr9mxshVDeSTrSc",
-      "_comment": "splits-mainnet/2.0.3"
-    },
-    {
-      "id": "QmToWHjKhc9XVCVGMPoThz5iaZfpqWf8gBaoVaVLW5R43d",
-      "_comment": "splits-polygon/2.0.3"
-    },
-    {
-      "id": "QmTA5ZfMtPqEXvjwpAdyRaLRHbZ9J1KoaVKDJj9guKXqjB",
-      "_comment": "splits-optimism/2.0.3"
+      "id": "QmVS5THQLKfRQypSwLquvxutBKKoePA6o19FShrrkbQGyy",
+      "_comment": "splits-base/2.0.4"
     }
   ],
   "secretName": "SPLITS_SUBGRAPH_PROD_2_0_3"
