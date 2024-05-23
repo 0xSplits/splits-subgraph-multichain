@@ -367,7 +367,14 @@ export function handleWithdraw(event: Withdraw): void {
 }
 
 function convertIdToToken(id: BigInt): Address {
-  return Address.fromString(id.toHexString())
+  // Convert the BigInt to a hex string and remove the '0x' prefix
+  let hexString = id.toHexString().slice(2)
+
+  // Pad the hex string with leading zeroes to ensure it's 40 characters long
+  hexString = hexString.padStart(40, '0')
+
+  // Convert the padded hex string back to an Address object
+  return Address.fromString('0x' + hexString)
 }
 
 function covertTokenToId(token: string): BigInt {
