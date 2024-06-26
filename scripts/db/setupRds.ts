@@ -83,28 +83,28 @@ const disableSecretRotation = async (secretArn: string) => {
 
 const main = async () => {
   // Extract and parse command line arguments
-interface CommandLineArgs {
-  version?: string
-  env?: string
-}
+  interface CommandLineArgs {
+    version?: string
+    env?: string
+  }
 
-const args = process.argv.slice(2)
-const parsedArgs: CommandLineArgs = args.reduce((acc: CommandLineArgs, arg: string) => {
-  const [key, value] = arg.split('=')
-  if (key === '--version') acc.version = value
-  if (key === '--env') acc.env = value
-  return acc;
-}, {})
+  const args = process.argv.slice(2)
+  const parsedArgs: CommandLineArgs = args.reduce((acc: CommandLineArgs, arg: string) => {
+    const [key, value] = arg.split('=')
+    if (key === '--version') acc.version = value
+    if (key === '--env') acc.env = value
+    return acc;
+  }, {})
 
-// Validate inputs
-if (!parsedArgs.version || !parsedArgs.env) {
-  console.error('--version and --env arguments are required')
-  process.exit(1)
-}
+  // Validate inputs
+  if (!parsedArgs.version || !parsedArgs.env) {
+    console.error('--version and --env arguments are required')
+    process.exit(1)
+  }
 
-if (parsedArgs.env !== 'prod' && parsedArgs.env !== 'beta') {
-  throw new Error(`Unknown env: ${parsedArgs.env}`)
-}
+  if (parsedArgs.env !== 'prod' && parsedArgs.env !== 'beta') {
+    throw new Error(`Unknown env: ${parsedArgs.env}`)
+  }
 
   try {
     const formattedVersion = parsedArgs.version.replaceAll('.', '-')
