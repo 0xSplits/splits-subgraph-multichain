@@ -4,7 +4,7 @@ import {
   SetPaused,
   SplitDistributed,
   SplitUpdated,
-} from '../generated/templates/SplitWalletV2/SplitWalletV2'
+} from '../generated/templates/SplitWalletV2/PullSplit'
 import {
   WalletExecCallEvent,
   Call,
