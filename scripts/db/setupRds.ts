@@ -44,7 +44,7 @@ const waitForClusterAvailable = async (clusterIdentifier: string) => {
     await waitUntilDBClusterAvailable({
       client: rdsClient,
       maxWaitTime: 60 * 10, // wait up to 10 minutes
-      maxDelay: 60, // poll every minute
+      maxDelay: 30, // poll every 30 seconds
       minDelay: 30 // minimum delay between polls
     }, {
       DBClusterIdentifier: clusterIdentifier
