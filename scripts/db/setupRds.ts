@@ -121,9 +121,10 @@ const main = async () => {
     const readerInstance = await createRdsInstance(readerInstanceName, cluster.DBCluster.DBClusterIdentifier, 'b')
     console.log('RDS instance created:', readerInstance.DBInstance?.DBInstanceIdentifier)
 
-    // DISABLE SECRET ROTATION
     console.log('Polling for cluster availability, this could take several minutes. DO NOT EXIT OUT')
     await waitForClusterAvailable(cluster.DBCluster.DBClusterIdentifier)
+    console.log('Cluster is available')
+
     const secretArn = cluster.DBCluster.MasterUserSecret.SecretArn
     const result = await disableSecretRotation(secretArn)
     console.log('Secret rotation disabled:', result.Name)
