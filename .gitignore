@@ -22,3 +22,4 @@ subgraph-prod.yaml
 subgraph-publicgoods-prod.yaml
 subgraph-beta.yaml
 subgraph-publicgoods-beta.yaml
+src/pipelines/pipeline-*.yaml

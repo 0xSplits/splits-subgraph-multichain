@@ -1,0 +1,485 @@
+sources:
+  - type: subgraphEntity
+    entity:
+      name: receive_vested_funds_event
+    referenceName: receive_vested_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: receive_waterfall_funds_event
+    referenceName: receive_waterfall_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: split_recipient
+    referenceName: split_recipient
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: recipient_added_event
+    referenceName: recipient_added_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: recipient_removed_event
+    referenceName: recipient_removed_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: recover_non_waterfall_funds_event
+    referenceName: recover_non_waterfall_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: release_vesting_funds_event
+    referenceName: release_vesting_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: set_split_event
+    referenceName: set_split_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: split
+    referenceName: split
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swap_balance
+    referenceName: swap_balance
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swap_diversifier_funds_balance
+    referenceName: swap_diversifier_funds_balance
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swap_funds_event
+    referenceName: swap_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swapper
+    referenceName: swapper
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swapper_beneficiary_added_event
+    referenceName: swapper_beneficiary_added_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swapper_beneficiary_removed_event
+    referenceName: swapper_beneficiary_removed_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swapper_pair_override
+    referenceName: swapper_pair_override
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: to_user_control_transfer_event
+    referenceName: to_user_control_transfer_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token
+    referenceName: token
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token_distribution
+    referenceName: token_distribution
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token_withdrawal_event
+    referenceName: token_withdrawal_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: transaction
+    referenceName: transaction
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: uniswap_v3twap_oracle
+    referenceName: uniswap_v3twap_oracle
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: uniswap_v3twap_pair_detail
+    referenceName: uniswap_v3twap_pair_detail
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: unknown_oracle
+    referenceName: unknown_oracle
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: update_pass_through_account_event
+    referenceName: update_pass_through_account_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_beneficiary_event
+    referenceName: update_swapper_beneficiary_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_default_scaled_offer_factor_event
+    referenceName: update_swapper_default_scaled_offer_factor_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_oracle_event
+    referenceName: update_swapper_oracle_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_scaled_offer_factor_overrides_event
+    referenceName: update_swapper_scaled_offer_factor_overrides_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: update_swapper_token_event
+    referenceName: update_swapper_token_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+transforms: []
+sinks:
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_vested_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: receive_vested_funds_event"
+    referenceName: postgres.receive_vested_funds_event
+    sourceStreamName: receive_vested_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_waterfall_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: receive_waterfall_funds_event"
+    referenceName: postgres.receive_waterfall_funds_event
+    sourceStreamName: receive_waterfall_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: split_recipients
+    schema: public
+    description: "Postgres sink for subgraph entity: split_recipient"
+    referenceName: postgres.split_recipient
+    sourceStreamName: split_recipient
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: recipient_added_events
+    schema: public
+    description: "Postgres sink for subgraph entity: recipient_added_event"
+    referenceName: postgres.recipient_added_event
+    sourceStreamName: recipient_added_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: recipient_removed_events
+    schema: public
+    description: "Postgres sink for subgraph entity: recipient_removed_event"
+    referenceName: postgres.recipient_removed_event
+    sourceStreamName: recipient_removed_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: recover_non_waterfall_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: recover_non_waterfall_funds_event"
+    referenceName: postgres.recover_non_waterfall_funds_event
+    sourceStreamName: recover_non_waterfall_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: release_vesting_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: release_vesting_funds_event"
+    referenceName: postgres.release_vesting_funds_event
+    sourceStreamName: release_vesting_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: set_split_events
+    schema: public
+    description: "Postgres sink for subgraph entity: set_split_event"
+    referenceName: postgres.set_split_event
+    sourceStreamName: set_split_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: splits
+    schema: public
+    description: "Postgres sink for subgraph entity: split"
+    referenceName: postgres.split
+    sourceStreamName: split
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swap_balances
+    schema: public
+    description: "Postgres sink for subgraph entity: swap_balance"
+    referenceName: postgres.swap_balance
+    sourceStreamName: swap_balance
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swap_diversifier_funds_balances
+    schema: public
+    description: "Postgres sink for subgraph entity: swap_diversifier_funds_balance"
+    referenceName: postgres.swap_diversifier_funds_balance
+    sourceStreamName: swap_diversifier_funds_balance
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swap_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: swap_funds_event"
+    referenceName: postgres.swap_funds_event
+    sourceStreamName: swap_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swappers
+    schema: public
+    description: "Postgres sink for subgraph entity: swapper"
+    referenceName: postgres.swapper
+    sourceStreamName: swapper
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swapper_beneficiary_added_events
+    schema: public
+    description: "Postgres sink for subgraph entity: swapper_beneficiary_added_event"
+    referenceName: postgres.swapper_beneficiary_added_event
+    sourceStreamName: swapper_beneficiary_added_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swapper_beneficiary_removed_events
+    schema: public
+    description: "Postgres sink for subgraph entity: swapper_beneficiary_removed_event"
+    referenceName: postgres.swapper_beneficiary_removed_event
+    sourceStreamName: swapper_beneficiary_removed_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swapper_pair_overrides
+    schema: public
+    description: "Postgres sink for subgraph entity: swapper_pair_override"
+    referenceName: postgres.swapper_pair_override
+    sourceStreamName: swapper_pair_override
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: to_user_control_transfer_events
+    schema: public
+    description: "Postgres sink for subgraph entity: to_user_control_transfer_event"
+    referenceName: postgres.to_user_control_transfer_event
+    sourceStreamName: to_user_control_transfer_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: tokens
+    schema: public
+    description: "Postgres sink for subgraph entity: token"
+    referenceName: postgres.token
+    sourceStreamName: token
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: token_distributions
+    schema: public
+    description: "Postgres sink for subgraph entity: token_distribution"
+    referenceName: postgres.token_distribution
+    sourceStreamName: token_distribution
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: token_withdrawal_events
+    schema: public
+    description: "Postgres sink for subgraph entity: token_withdrawal_event"
+    referenceName: postgres.token_withdrawal_event
+    sourceStreamName: token_withdrawal_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: transactions
+    schema: public
+    description: "Postgres sink for subgraph entity: transaction"
+    referenceName: postgres.transaction
+    sourceStreamName: transaction
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: uniswap_v3twap_oracles
+    schema: public
+    description: "Postgres sink for subgraph entity: uniswap_v3twap_oracle"
+    referenceName: postgres.uniswap_v3twap_oracle
+    sourceStreamName: uniswap_v3twap_oracle
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: uniswap_v3twap_pair_details
+    schema: public
+    description: "Postgres sink for subgraph entity: uniswap_v3twap_pair_detail"
+    referenceName: postgres.uniswap_v3twap_pair_detail
+    sourceStreamName: uniswap_v3twap_pair_detail
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: unknown_oracles
+    schema: public
+    description: "Postgres sink for subgraph entity: unknown_oracle"
+    referenceName: postgres.unknown_oracle
+    sourceStreamName: unknown_oracle
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: update_pass_through_account_events
+    schema: public
+    description: "Postgres sink for subgraph entity: update_pass_through_account_event"
+    referenceName: postgres.update_pass_through_account_event
+    sourceStreamName: update_pass_through_account_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: update_swapper_beneficiary_events
+    schema: public
+    description: "Postgres sink for subgraph entity: update_swapper_beneficiary_event"
+    referenceName: postgres.update_swapper_beneficiary_event
+    sourceStreamName: update_swapper_beneficiary_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: update_swapper_default_scaled_offer_factor_events
+    schema: public
+    description: "Postgres sink for subgraph entity:
+      update_swapper_default_scaled_offer_factor_event"
+    referenceName: postgres.update_swapper_default_scaled_offer_factor_event
+    sourceStreamName: update_swapper_default_scaled_offer_factor_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: update_swapper_oracle_events
+    schema: public
+    description: "Postgres sink for subgraph entity: update_swapper_oracle_event"
+    referenceName: postgres.update_swapper_oracle_event
+    sourceStreamName: update_swapper_oracle_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: update_swapper_scaled_offer_factor_overrides_events
+    schema: public
+    description: "Postgres sink for subgraph entity:
+      update_swapper_scaled_offer_factor_overrides_event"
+    referenceName: postgres.update_swapper_scaled_offer_factor_overrides_event
+    sourceStreamName: update_swapper_scaled_offer_factor_overrides_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: update_swapper_token_events
+    schema: public
+    description: "Postgres sink for subgraph entity: update_swapper_token_event"
+    referenceName: postgres.update_swapper_token_event
+    sourceStreamName: update_swapper_token_event
+    sinkBufferMaxRows: 1
