@@ -1,5 +1,5 @@
 import { BigInt } from '@graphprotocol/graph-ts'
-import { SplitCreated } from '../generated/SplitFactoryV2/SplitFactoryV2'
+import { SplitCreated } from '../generated/PullSplitFactory/SplitFactoryV2'
 import { Split, SplitRecipient } from '../generated/schema'
 import {
   AccountType,
