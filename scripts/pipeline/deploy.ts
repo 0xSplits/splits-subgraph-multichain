@@ -6,6 +6,7 @@ import { getGoldskyAuthToken } from '../utils'
 interface CommandLineArgs {
   version?: string
   env?: string
+  project?: string
 }
 
 const NUM_LABELS = ['first', 'second', 'third']
@@ -29,6 +30,7 @@ const main = () => {
     const [key, value] = arg.split('=')
     if (key === '--version') acc.version = value
     if (key === '--env') acc.env = value
+    if (key === '--project') acc.project = value
     return acc;
   }, {})
   
@@ -36,6 +38,12 @@ const main = () => {
   if (!parsedArgs.version || !parsedArgs.env) {
     console.error('--version and --env arguments are required')
     process.exit(1)
+  }
+
+  if (parsedArgs.project) {
+    if (parsedArgs.project !== 'splits' && parsedArgs.project !== 'publicgoods') {
+      throw new Error('invalid --project, must be splits or publicgoods')
+    }
   }
   
   if (parsedArgs.env !== 'prod' && parsedArgs.env !== 'beta') {
@@ -51,11 +59,13 @@ const main = () => {
   const formattedVersion = parsedArgs.version.replaceAll('.', '-') // Only - allowed in pipeline names
   let pipelineName = `pipeline-${parsedArgs.env}-${formattedVersion}`
   let isPublicGoods = false
-  deployPipelines(pipelineName, parsedArgs.env, isPublicGoods)
+  if (!parsedArgs.project || parsedArgs.project === 'splits')
+    deployPipelines(pipelineName, parsedArgs.env, isPublicGoods)
 
   pipelineName = `pipeline-publicgoods-${parsedArgs.env}-${formattedVersion}`
   isPublicGoods = true
-  deployPipelines(pipelineName, parsedArgs.env, isPublicGoods)
+  if (!parsedArgs.project || parsedArgs.project === 'publicgoods')
+    deployPipelines(pipelineName, parsedArgs.env, isPublicGoods)
 }
 
 
