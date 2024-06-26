@@ -18,6 +18,9 @@ subgraph.yaml
 schema.graphql
 src/mapping.ts
 abis/SplitMain.json
+src/pipelines/pipeline-*.yaml
+
+# deprecated (i.e. old build files, but no longer being created)
 subgraph-prod.yaml
 subgraph-publicgoods-prod.yaml
 subgraph-beta.yaml

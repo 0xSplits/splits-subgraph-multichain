@@ -1,0 +1,485 @@
+sources:
+  - type: subgraphEntity
+    entity:
+      name: account
+    referenceName: account
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: chainlink_feed
+    referenceName: chainlink_feed
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: chainlink_oracle
+    referenceName: chainlink_oracle
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: chainlink_pair_detail
+    referenceName: chainlink_pair_detail
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: control_transfer_event
+    referenceName: control_transfer_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: create_liquid_split_event
+    referenceName: create_liquid_split_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: create_pass_through_wallet_event
+    referenceName: create_pass_through_wallet_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: create_swapper_event
+    referenceName: create_swapper_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: create_vesting_module_event
+    referenceName: create_vesting_module_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: create_vesting_stream_event
+    referenceName: create_vesting_stream_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: create_waterfall_module_event
+    referenceName: create_waterfall_module_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: distribute_distribution_event
+    referenceName: distribute_distribution_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: distribution_event
+    referenceName: distribution_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: from_user_control_transfer_event
+    referenceName: from_user_control_transfer_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: holder
+    referenceName: holder
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: liquid_split
+    referenceName: liquid_split
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: liquid_split_nft_added_event
+    referenceName: liquid_split_nft_added_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: liquid_split_nft_removed_event
+    referenceName: liquid_split_nft_removed_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: liquid_split_nft_transfer_event
+    referenceName: liquid_split_nft_transfer_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: owner_swap_diversifier_funds_event
+    referenceName: owner_swap_diversifier_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: pass_through_funds_balance
+    referenceName: pass_through_funds_balance
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: pass_through_funds_event
+    referenceName: pass_through_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: pass_through_wallet
+    referenceName: pass_through_wallet
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: pass_through_wallet_swap_balance
+    referenceName: pass_through_wallet_swap_balance
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: pass_through_wallet_swap_balance_output
+    referenceName: pass_through_wallet_swap_balance_output
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: receive_distribution_event
+    referenceName: receive_distribution_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: receive_non_waterfall_funds_event
+    referenceName: receive_non_waterfall_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: receive_owner_swapped_diversifier_funds_event
+    referenceName: receive_owner_swapped_diversifier_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: receive_pass_through_funds_event
+    referenceName: receive_pass_through_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: receive_swapped_funds_event
+    referenceName: receive_swapped_funds_event
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+transforms: []
+sinks:
+  - secretName: {{secretName}}
+    type: postgres
+    table: accounts
+    schema: public
+    description: "Postgres sink for subgraph entity: account"
+    referenceName: postgres.account
+    sourceStreamName: account
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: chainlink_feeds
+    schema: public
+    description: "Postgres sink for subgraph entity: chainlink_feed"
+    referenceName: postgres.chainlink_feed
+    sourceStreamName: chainlink_feed
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: chainlink_oracles
+    schema: public
+    description: "Postgres sink for subgraph entity: chainlink_oracle"
+    referenceName: postgres.chainlink_oracle
+    sourceStreamName: chainlink_oracle
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: chainlink_pair_details
+    schema: public
+    description: "Postgres sink for subgraph entity: chainlink_pair_detail"
+    referenceName: postgres.chainlink_pair_detail
+    sourceStreamName: chainlink_pair_detail
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: control_transfer_events
+    schema: public
+    description: "Postgres sink for subgraph entity: control_transfer_event"
+    referenceName: postgres.control_transfer_event
+    sourceStreamName: control_transfer_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: create_liquid_split_events
+    schema: public
+    description: "Postgres sink for subgraph entity: create_liquid_split_event"
+    referenceName: postgres.create_liquid_split_event
+    sourceStreamName: create_liquid_split_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: create_pass_through_wallet_events
+    schema: public
+    description: "Postgres sink for subgraph entity: create_pass_through_wallet_event"
+    referenceName: postgres.create_pass_through_wallet_event
+    sourceStreamName: create_pass_through_wallet_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: create_swapper_events
+    schema: public
+    description: "Postgres sink for subgraph entity: create_swapper_event"
+    referenceName: postgres.create_swapper_event
+    sourceStreamName: create_swapper_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: create_vesting_module_events
+    schema: public
+    description: "Postgres sink for subgraph entity: create_vesting_module_event"
+    referenceName: postgres.create_vesting_module_event
+    sourceStreamName: create_vesting_module_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: create_vesting_stream_events
+    schema: public
+    description: "Postgres sink for subgraph entity: create_vesting_stream_event"
+    referenceName: postgres.create_vesting_stream_event
+    sourceStreamName: create_vesting_stream_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: create_waterfall_module_events
+    schema: public
+    description: "Postgres sink for subgraph entity: create_waterfall_module_event"
+    referenceName: postgres.create_waterfall_module_event
+    sourceStreamName: create_waterfall_module_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: distribute_distribution_events
+    schema: public
+    description: "Postgres sink for subgraph entity: distribute_distribution_event"
+    referenceName: postgres.distribute_distribution_event
+    sourceStreamName: distribute_distribution_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: distribution_events
+    schema: public
+    description: "Postgres sink for subgraph entity: distribution_event"
+    referenceName: postgres.distribution_event
+    sourceStreamName: distribution_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: from_user_control_transfer_events
+    schema: public
+    description: "Postgres sink for subgraph entity: from_user_control_transfer_event"
+    referenceName: postgres.from_user_control_transfer_event
+    sourceStreamName: from_user_control_transfer_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: holders
+    schema: public
+    description: "Postgres sink for subgraph entity: holder"
+    referenceName: postgres.holder
+    sourceStreamName: holder
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: liquid_splits
+    schema: public
+    description: "Postgres sink for subgraph entity: liquid_split"
+    referenceName: postgres.liquid_split
+    sourceStreamName: liquid_split
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: liquid_split_nft_added_events
+    schema: public
+    description: "Postgres sink for subgraph entity: liquid_split_nft_added_event"
+    referenceName: postgres.liquid_split_nft_added_event
+    sourceStreamName: liquid_split_nft_added_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: liquid_split_nft_removed_events
+    schema: public
+    description: "Postgres sink for subgraph entity: liquid_split_nft_removed_event"
+    referenceName: postgres.liquid_split_nft_removed_event
+    sourceStreamName: liquid_split_nft_removed_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: liquid_split_nft_transfer_events
+    schema: public
+    description: "Postgres sink for subgraph entity: liquid_split_nft_transfer_event"
+    referenceName: postgres.liquid_split_nft_transfer_event
+    sourceStreamName: liquid_split_nft_transfer_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: owner_swap_diversifier_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: owner_swap_diversifier_funds_event"
+    referenceName: postgres.owner_swap_diversifier_funds_event
+    sourceStreamName: owner_swap_diversifier_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: pass_through_funds_balances
+    schema: public
+    description: "Postgres sink for subgraph entity: pass_through_funds_balance"
+    referenceName: postgres.pass_through_funds_balance
+    sourceStreamName: pass_through_funds_balance
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: pass_through_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: pass_through_funds_event"
+    referenceName: postgres.pass_through_funds_event
+    sourceStreamName: pass_through_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: pass_through_wallets
+    schema: public
+    description: "Postgres sink for subgraph entity: pass_through_wallet"
+    referenceName: postgres.pass_through_wallet
+    sourceStreamName: pass_through_wallet
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: pass_through_wallet_swap_balances
+    schema: public
+    description: "Postgres sink for subgraph entity: pass_through_wallet_swap_balance"
+    referenceName: postgres.pass_through_wallet_swap_balance
+    sourceStreamName: pass_through_wallet_swap_balance
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: pass_through_wallet_swap_balance_outputs
+    schema: public
+    description: "Postgres sink for subgraph entity:
+      pass_through_wallet_swap_balance_output"
+    referenceName: postgres.pass_through_wallet_swap_balance_output
+    sourceStreamName: pass_through_wallet_swap_balance_output
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_distribution_events
+    schema: public
+    description: "Postgres sink for subgraph entity: receive_distribution_event"
+    referenceName: postgres.receive_distribution_event
+    sourceStreamName: receive_distribution_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_non_waterfall_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: receive_non_waterfall_funds_event"
+    referenceName: postgres.receive_non_waterfall_funds_event
+    sourceStreamName: receive_non_waterfall_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_owner_swapped_diversifier_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity:
+      receive_owner_swapped_diversifier_funds_event"
+    referenceName: postgres.receive_owner_swapped_diversifier_funds_event
+    sourceStreamName: receive_owner_swapped_diversifier_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_pass_through_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: receive_pass_through_funds_event"
+    referenceName: postgres.receive_pass_through_funds_event
+    sourceStreamName: receive_pass_through_funds_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: receive_swapped_funds_events
+    schema: public
+    description: "Postgres sink for subgraph entity: receive_swapped_funds_event"
+    referenceName: postgres.receive_swapped_funds_event
+    sourceStreamName: receive_swapped_funds_event
+    sinkBufferMaxRows: 1
