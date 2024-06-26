@@ -39,33 +39,13 @@ To deploy to all chains use the deployAll script, which just requires a version:
 
 ### DB Setup Instructions
 
-TODO: automate this (with aws cli?)
+To deploy a new Graphql DB, run the setupRds.ts script:
 
-Follow these instructions to setup a new Graphql DB through the AWS Console.
+`pnpm ts-node scripts/db/setupRds.ts --env=beta --version=2.0.7`
 
-- Go to [AWS RDS](https://us-west-2.console.aws.amazon.com/rds/home?region=us-west-2#) and click Create Database
-- Select Standard create and Aurora PostgreSQL. Use default engine version
-- If creating a new production database, select Production template. Otherwise Dev/Test template.
-- Name the cluster
-- Check box to manage credentials in AWS Secrets Manager
-- Use Aurora Standard for the cluster configuration
-- Select Serverless V2 for the instance class. Set minimum capacity to minimum (0.5), and max to 16
-- If creating a new production database, create a replica/reader in a different AZ. Otherwise don't create a replica
-- Don't connect to EC2 instance and use IPV4
-- Select the subgraph vpc, use the default subnet, set public access to Yes, and use the default security group
-- Use the default certificate authority
-- Enable the RDS Data API
-- If you are creating a production database, make sure performance insights and enhanced monitoring are enabled
-- Additional config:
-  - set database name to `splits`
-  - If you are creating a production database, set the failover priority to tier-2
-  - make sure backup retention period is set to 1 day
-  - make sure encryption is enabled
-  - If you are creating a production database, enable log exports.
-  - Set the upgrade window to Saturday, 3 UTC for 1 hour.
-  - Make sure deletion protection is enabled.
-- Click Create
-- IMPORTANT: After creating the DB, once it is live go to its configuration --> follow link to secrets manager --> rotation tab. Disable automatic rotations.
+It will create a new RDS cluster, create a writer instance and a second reader instance, wait for the cluster to become available, and disable rotation on the secret (need to disable rotation so that Goldsky doesn't lose write access)
+
+You need to make sure you have an AWS IAM user with the proper access level, and you have setup credentials locally (using `aws configure`). Talk to Will or Mike to get access.
 
 ### Readonly User for DB
 
