@@ -47,6 +47,8 @@ It will create a new RDS cluster, create a writer instance and a second reader i
 
 You need to make sure you have an AWS IAM user with the proper access level, and you have setup credentials locally (using `aws configure`). Talk to Will or Mike to get access.
 
+It can take a while (20+ minutes) for the cluster to go fully live, so feel free to kick it off and come back to it later. Just don't exit the script prematurely, it needs to disable secret rotation after everything is live.
+
 ### Readonly User for DB
 
 We need to create a new user in the DB with read only access. Once the DB instances are created (can take several minutes) follow these steps:
@@ -63,7 +65,7 @@ Connect to the database using the new user you created. Ensure you can run read 
 
 ### Pipeline Setup Instructions
 
-- Create new secrets with goldsky. First update the `.env` file with the data for the new database (make sure to use the 'writer' endpoint). Then Run the `createSecrets.ts` script:
+- Create new secrets with goldsky. First update the `.env` file with the data for the new database (make sure to use the 'writer' endpoint). You can get the password from secrets manager. Then run the `createSecrets.ts` script:
 
 `pnpm ts-node scripts/pipeline/createSecrets.ts --version=0.0.5 --env=prod`
 

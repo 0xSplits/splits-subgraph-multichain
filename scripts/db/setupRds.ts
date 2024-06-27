@@ -1,5 +1,5 @@
 import { CancelRotateSecretCommand, SecretsManagerClient } from '@aws-sdk/client-secrets-manager'
-import { CreateDBClusterCommand, CreateDBInstanceCommand, RDSClient, waitUntilDBClusterAvailable } from '@aws-sdk/client-rds'
+import { CreateDBClusterCommand, CreateDBInstanceCommand, RDSClient, waitUntilDBClusterAvailable, waitUntilDBInstanceAvailable } from '@aws-sdk/client-rds'
 
 const rdsClient = new RDSClient({
   region: 'us-west-2',
@@ -51,6 +51,22 @@ const waitForClusterAvailable = async (clusterIdentifier: string) => {
     });
   } catch (e) {
     console.log('Error waiting for cluster available')
+    throw e
+  }
+}
+
+const waitForInstanceAvailable = async (instanceIdentifier: string) => {
+  try {
+    await waitUntilDBInstanceAvailable({
+      client: rdsClient,
+      maxWaitTime: 60 * 20, // wait up to 20 minutes
+      maxDelay: 30, // poll every 30 seconds
+      minDelay: 30 // minimum delay between polls
+    }, {
+      DBInstanceIdentifier: instanceIdentifier
+    });
+  } catch (e) {
+    console.log('Error waiting for instance available')
     throw e
   }
 }
@@ -124,6 +140,9 @@ const main = async () => {
     console.log('Polling for cluster availability, this could take several minutes. DO NOT EXIT OUT')
     await waitForClusterAvailable(cluster.DBCluster.DBClusterIdentifier)
     console.log('Cluster is available')
+    console.log('Polling for instance availability, this could take several minutes. DO NOT EXIT OUT')
+    await waitForInstanceAvailable(instance.DBInstance.DBInstanceIdentifier)
+    console.log('Instance is available')
 
     const secretArn = cluster.DBCluster.MasterUserSecret.SecretArn
     const result = await disableSecretRotation(secretArn)
