@@ -27,6 +27,20 @@ pnpm build
 
 ### Deploy
 
+First install the Goldsky CLI, if you haven't already.
+
+```bash
+curl https://goldsky.com | sh
+```
+
+Then login to Goldsky. It will prompt you to enter your API key, which you can get from your `.env` file or from the Goldsky UI (see [Goldsky Auth](#goldsky-auth) for more details).
+
+NOTE: it does not matter which project's API key you use, because the deploy script will handle providing the auth token for the appropriate project.
+
+```bash
+goldsky login
+```
+
 There is a deploy script at scripts/deploy.ts. When calling it you pass it a network and a version number. It will handle both building the subgraph files & deploying to goldsky. Example call:
 
 `pnpm ts-node scripts/subgraph/deploy.ts --network=polygon --version=0.0.3`
