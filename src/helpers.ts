@@ -26,8 +26,10 @@ import {
   ContractAccountEarnings,
   ContractAccountWithdrawals,
   ContractAccountDeposits,
+  AccountEventType,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
+import { JSONEncoder } from 'assemblyscript-json'
 
 export const PERCENTAGE_SCALE = BigInt.fromI64(1e6 as i64)
 export const ZERO = BigInt.fromI32(0)
@@ -246,12 +248,18 @@ export function saveSetSplitEvent(
     txHash,
     logIdx.toString(),
   ])
-  let setEvent = new SetSplitEvent(setSplitEventId)
+  let setEvent = new AccountEventType(setSplitEventId)
   setEvent.timestamp = timestamp
-  setEvent.transaction = txHash
-  setEvent.logIndex = logIdx
   setEvent.account = splitId
-  setEvent.type = type
+  setEvent.eventType = 'SetSplitEvent'
+  setEvent.accountType = 'split'
+
+  let data = new Map<string, string>()
+  data.set('transaction', txHash)
+  data.set('logIndex', logIdx.toString())
+  data.set('type', type)
+  setEvent.data = encodeDataJSON(data)
+
   setEvent.save()
   setSplitEvents.push(setSplitEventId)
 
@@ -841,4 +849,16 @@ export function getBasicContract(
 
   contract.save()
   return contract
+}
+
+export function encodeDataJSON(data: Map<string, string>): string {
+  let encoder = new JSONEncoder()
+  for (let i: i32 = 0; i < data.keys().length; i++) {
+    let key = data.keys()[i]
+    let value = data.get(key)
+    if (value) {
+      encoder.setString(key, value)
+    }
+  }
+  return encoder.toString()
 }

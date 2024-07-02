@@ -350,6 +350,18 @@ interface AccountEvent {
   upstreamAccount: Account
 }
 
+# TODO: rename to AccountEvent after removing the old AccountEvent interface
+type AccountEventType @entity {
+  id: ID!
+  eventType: String!
+  accountType: AccountType!
+  account: Account!
+  timestamp: BigInt!
+  upstreamAccount: Account
+  upstreamEventId: ID
+  data: String!
+}
+
 enum SetSplitType {
   create
   update
