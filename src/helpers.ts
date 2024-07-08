@@ -10,8 +10,6 @@ import {
   FromUserControlTransferEvent,
   ToUserControlTransferEvent,
   ReceiveDistributionEvent,
-  RecipientAddedEvent,
-  RecipientRemovedEvent,
   TokenWithdrawalEvent,
   WithdrawalEvent,
   WaterfallModule,
@@ -26,7 +24,7 @@ import {
   ContractAccountEarnings,
   ContractAccountWithdrawals,
   ContractAccountDeposits,
-  AccountEventType,
+  AccountEventActualType,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
 import { JSONEncoder } from 'assemblyscript-json'
@@ -248,15 +246,15 @@ export function saveSetSplitEvent(
     txHash,
     logIdx.toString(),
   ])
-  let setEvent = new AccountEventType(setSplitEventId)
+  let setEvent = new AccountEventActualType(setSplitEventId)
+  setEvent.eventType = 'setSplitEvent'
+  setEvent.accountType = 'split'
   setEvent.timestamp = timestamp
   setEvent.account = splitId
-  setEvent.eventType = 'SetSplitEvent'
-  setEvent.accountType = 'split'
+  setEvent.logIndex = logIdx
+  setEvent.transaction = txHash
 
   let data = new Map<string, string>()
-  data.set('transaction', txHash)
-  data.set('logIndex', logIdx.toString())
   data.set('type', type)
   setEvent.data = encodeDataJSON(data)
 
@@ -288,14 +286,21 @@ export function saveSplitRecipientAddedEvent(
     accountId,
     idx.toString(),
   ])
-  let recipientAddedEvent = new RecipientAddedEvent(recipientAddedEventId)
+  let recipientAddedEvent = new AccountEventActualType(recipientAddedEventId)
+  recipientAddedEvent.eventType = 'recipientAddedEvent'
+  recipientAddedEvent.accountType = 'split'
   recipientAddedEvent.timestamp = timestamp
   recipientAddedEvent.account = accountId
   recipientAddedEvent.logIndex = logIdx
-  recipientAddedEvent.setSplitEvent = setSplitEventId
-  recipientAddedEvent.ownership = ownership
-  recipientAddedEvent.idx = idx
+  recipientAddedEvent.transaction = txHash
   recipientAddedEvent.upstreamAccount = splitId
+
+  let data = new Map<string, string>()
+  data.set('setSplitEvent', setSplitEventId)
+  data.set('ownership', ownership.toString())
+  data.set('idx', idx.toString())
+  recipientAddedEvent.data = encodeDataJSON(data)
+
   recipientAddedEvent.save()
 }
 
@@ -319,13 +324,22 @@ export function saveSplitRecipientRemovedEvent(
     accountId,
     idx.toString(),
   ])
-  let recipientRemovedEvent = new RecipientRemovedEvent(recipientRemovedEventId)
+  let recipientRemovedEvent = new AccountEventActualType(
+    recipientRemovedEventId,
+  )
+  recipientRemovedEvent.eventType = 'recipientRemovedEvent'
+  recipientRemovedEvent.accountType = 'split'
   recipientRemovedEvent.timestamp = timestamp
   recipientRemovedEvent.account = accountId
   recipientRemovedEvent.logIndex = logIdx
-  recipientRemovedEvent.setSplitEvent = setSplitEventId
-  recipientRemovedEvent.idx = idx
+  recipientRemovedEvent.transaction = txHash
   recipientRemovedEvent.upstreamAccount = splitId
+
+  let data = new Map<string, string>()
+  data.set('setSplitEvent', setSplitEventId)
+  data.set('idx', idx.toString())
+  recipientRemovedEvent.data = encodeDataJSON(data)
+
   recipientRemovedEvent.save()
 }
 
@@ -853,8 +867,9 @@ export function getBasicContract(
 
 export function encodeDataJSON(data: Map<string, string>): string {
   let encoder = new JSONEncoder()
-  for (let i: i32 = 0; i < data.keys().length; i++) {
-    let key = data.keys()[i]
+  let keys = data.keys()
+  for (let i: i32 = 0; i < keys.length; i++) {
+    let key = keys[i]
     let value = data.get(key)
     if (value) {
       encoder.setString(key, value)

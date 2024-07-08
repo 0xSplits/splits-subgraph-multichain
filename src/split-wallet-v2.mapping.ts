@@ -12,9 +12,9 @@ import {
   DistributionPausedEvent,
   Split,
   SplitRecipient,
-  DistributionFeeUpdatedEvent,
   DistributeDistributionEvent,
   ReceiveDistributionEvent,
+  AccountEventActualType,
 } from '../generated/schema'
 import {
   AccountType,
@@ -29,6 +29,7 @@ import {
   createAndUpdateAccount,
   createJointId,
   createTransactionIfMissing,
+  encodeDataJSON,
   getSplit,
   saveControlTransferEvents,
   saveDistributeEvent,
@@ -235,13 +236,19 @@ export function handleSplitUpdated(event: SplitUpdated): void {
       txHash,
       logIdx.toString(),
     ])
-    let distributeFeeEvent = new DistributionFeeUpdatedEvent(distributeFeeId)
-    distributeFeeEvent.account = splitId
+    let distributeFeeEvent = new AccountEventActualType(distributeFeeId)
+    distributeFeeEvent.eventType = 'distributionFeeUpdatedEvent'
+    distributeFeeEvent.accountType = 'split'
     distributeFeeEvent.timestamp = timestamp
+    distributeFeeEvent.account = splitId
     distributeFeeEvent.logIndex = logIdx
-    distributeFeeEvent.distributorFee = distributeFee
     distributeFeeEvent.upstreamAccount = splitId
     distributeFeeEvent.transaction = transaction.id
+
+    let data = new Map<string, string>()
+    data.set('distributorFee', distributeFee.toString())
+    distributeFeeEvent.data = encodeDataJSON(data)
+
     distributeFeeEvent.save()
   }
 

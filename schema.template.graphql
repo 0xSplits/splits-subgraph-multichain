@@ -350,8 +350,15 @@ interface AccountEvent {
   upstreamAccount: Account
 }
 
+enum AccountEventType {
+  setSplitEvent
+  recipientAddedEvent
+  recipientRemovedEvent
+  distributionFeeUpdatedEvent
+}
+
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
-type AccountEventType @entity {
+type AccountEventActualType @entity {
   id: ID!
   eventType: String!
   accountType: AccountType!
@@ -359,6 +366,9 @@ type AccountEventType @entity {
   timestamp: BigInt!
   upstreamAccount: Account
   upstreamEventId: ID
+  logIndex: BigInt!
+  transaction: Transaction
+
   data: String!
 }
 
@@ -372,6 +382,7 @@ enum DistributeDirection {
   pull
 }
 
+#
 type SetSplitEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # sse-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -388,6 +399,7 @@ type SetSplitEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "setSplitEvent")
 }
 
+#
 type RecipientAddedEvent implements AccountEvent @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
@@ -400,6 +412,7 @@ type RecipientAddedEvent implements AccountEvent @entity(immutable: true) {
   idx: BigInt!
 }
 
+#
 type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
@@ -411,6 +424,7 @@ type RecipientRemovedEvent implements AccountEvent @entity(immutable: true) {
   idx: BigInt!
 }
 
+#
 type DistributionFeeUpdatedEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # dfe-${txHash}-${logIdx}
