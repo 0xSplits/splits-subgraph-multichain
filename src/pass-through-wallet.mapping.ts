@@ -11,17 +11,12 @@ import { PassThroughWallet as PassThroughWalletTemplate } from '../generated/tem
 import {
   PassThroughWallet,
   Swapper,
-  CreatePassThroughWalletEvent,
-  UpdatePassThroughAccountEvent,
   PassThroughFundsBalance,
-  PassThroughFundsEvent,
-  ReceivePassThroughFundsEvent,
   Split,
   PassThroughWalletSwapBalance,
   PassThroughWalletSwapBalanceOutput,
-  OwnerSwapDiversifierFundsEvent,
   SwapDiversifierFundsBalance,
-  ReceiveOwnerSwappedDiversifierFundsEvent,
+  AccountEventActualType,
 } from '../generated/schema'
 import {
   createJointId,
@@ -42,6 +37,7 @@ import {
   AccountType,
   addContractWithdrawals,
   addContractEarnings,
+  encodeDataJSON,
 } from './helpers'
 
 const CREATE_PASS_THROUGH_WALLET_EVENT_PREFIX = 'cptwe'
@@ -91,14 +87,20 @@ export function handleCreatePassThroughWallet(
     txHash,
     logIdx.toString(),
   ])
-  let createPassThroughWalletEvent = new CreatePassThroughWalletEvent(
+  let createPassThroughWalletEvent = new AccountEventActualType(
     createPassThroughWalletEventId,
   )
+  createPassThroughWalletEvent.eventType = 'createPassThroughWalletEvent'
+  createPassThroughWalletEvent.accountType = 'passThroughWallet'
   createPassThroughWalletEvent.timestamp = timestamp
   createPassThroughWalletEvent.transaction = txHash
   createPassThroughWalletEvent.logIndex = logIdx
   createPassThroughWalletEvent.account = passThroughWalletId
-  createPassThroughWalletEvent.passThroughAccount = passThroughAccount
+
+  let data = new Map<string, string>()
+  data.set('passThroughAccount', passThroughAccount)
+  createPassThroughWalletEvent.data = encodeDataJSON(data)
+
   createPassThroughWalletEvent.save()
 }
 
@@ -151,15 +153,21 @@ export function handleSetPassThrough(event: SetPassThrough): void {
     txHash,
     logIdx.toString(),
   ])
-  let updatePassThroughAccountEvent = new UpdatePassThroughAccountEvent(
+  let updatePassThroughAccountEvent = new AccountEventActualType(
     updatePassThroughAccountEventId,
   )
+  updatePassThroughAccountEvent.eventType = 'updatePassThroughAccountEvent'
+  updatePassThroughAccountEvent.accountType = 'passThroughWallet'
   updatePassThroughAccountEvent.timestamp = timestamp
   updatePassThroughAccountEvent.transaction = txHash
   updatePassThroughAccountEvent.logIndex = logIdx
   updatePassThroughAccountEvent.account = passThroughWalletId
-  updatePassThroughAccountEvent.oldPassThroughAccount = oldPassThrough
-  updatePassThroughAccountEvent.newPassThroughAccount = newPassThrough
+
+  let data = new Map<string, string>()
+  data.set('oldPassThroughAccount', oldPassThrough)
+  data.set('newPassThroughAccount', newPassThrough)
+  updatePassThroughAccountEvent.data = encodeDataJSON(data)
+
   updatePassThroughAccountEvent.save()
 }
 
@@ -250,11 +258,16 @@ export function handlePassThrough(event: PassThrough): void {
     txHash,
     logIdx.toString(),
   ])
-  let passThroughFundsEvent = new PassThroughFundsEvent(passThroughFundsEventId)
+  let passThroughFundsEvent = new AccountEventActualType(
+    passThroughFundsEventId,
+  )
+  passThroughFundsEvent.eventType = 'passThroughFundsEvent'
+  passThroughFundsEvent.accountType = 'passThroughWallet'
   passThroughFundsEvent.timestamp = timestamp
   passThroughFundsEvent.transaction = txHash
   passThroughFundsEvent.logIndex = logIdx
   passThroughFundsEvent.account = passThroughWalletId
+  passThroughFundsEvent.data = ''
   passThroughFundsEvent.save()
 
   for (let i: i32 = 0; i < tokenIds.length; i++) {
@@ -279,14 +292,18 @@ export function handlePassThrough(event: PassThrough): void {
     txHash,
     logIdx.toString(),
   ])
-  let receivePassThroughFundsEvent = new ReceivePassThroughFundsEvent(
+  let receivePassThroughFundsEvent = new AccountEventActualType(
     receivePassThroughFundsEventId,
   )
+  receivePassThroughFundsEvent.eventType = 'receivePassThroughFundsEvent'
+  receivePassThroughFundsEvent.accountType = 'user'
   receivePassThroughFundsEvent.timestamp = timestamp
+  receivePassThroughFundsEvent.transaction = txHash
   receivePassThroughFundsEvent.logIndex = logIdx
   receivePassThroughFundsEvent.account = passThroughWallet.passThroughAccount
-  receivePassThroughFundsEvent.passThroughFundsEvent = passThroughFundsEventId
   receivePassThroughFundsEvent.upstreamAccount = passThroughWalletId
+  receivePassThroughFundsEvent.upstreamEventId = passThroughFundsEventId
+  receivePassThroughFundsEvent.data = ''
   receivePassThroughFundsEvent.save()
 }
 
@@ -677,17 +694,20 @@ function updateSwapBalance(
     txHash,
     logIdx.toString(),
   ])
-  let ownerSwapDiversifierFundsEvent = OwnerSwapDiversifierFundsEvent.load(
+  let ownerSwapDiversifierFundsEvent = AccountEventActualType.load(
     ownerSwapDiversifierFundsEventId,
   )
   if (!ownerSwapDiversifierFundsEvent) {
-    ownerSwapDiversifierFundsEvent = new OwnerSwapDiversifierFundsEvent(
+    ownerSwapDiversifierFundsEvent = new AccountEventActualType(
       ownerSwapDiversifierFundsEventId,
     )
+    ownerSwapDiversifierFundsEvent.eventType = 'ownerSwapDiversifierFundsEvent'
+    ownerSwapDiversifierFundsEvent.accountType = 'passThroughWallet'
     ownerSwapDiversifierFundsEvent.timestamp = timestamp
     ownerSwapDiversifierFundsEvent.transaction = txHash
     ownerSwapDiversifierFundsEvent.logIndex = logIdx
     ownerSwapDiversifierFundsEvent.account = passThroughWalletId
+    ownerSwapDiversifierFundsEvent.data = ''
     ownerSwapDiversifierFundsEvent.save()
   }
 
@@ -719,22 +739,26 @@ function updateSwapBalance(
     RECEIVE_PREFIX,
     swapDiversifierFundsBalanceId,
   ])
-  let receiveOwnerSwappedDiversifierFundsEvent =
-    ReceiveOwnerSwappedDiversifierFundsEvent.load(
+  let receiveOwnerSwappedDiversifierFundsEvent = AccountEventActualType.load(
+    receiveOwnerSwappedDiversifierFundsEventId,
+  )
+  if (!receiveOwnerSwappedDiversifierFundsEvent) {
+    receiveOwnerSwappedDiversifierFundsEvent = new AccountEventActualType(
       receiveOwnerSwappedDiversifierFundsEventId,
     )
-  if (!receiveOwnerSwappedDiversifierFundsEvent) {
-    receiveOwnerSwappedDiversifierFundsEvent =
-      new ReceiveOwnerSwappedDiversifierFundsEvent(
-        receiveOwnerSwappedDiversifierFundsEventId,
-      )
+    receiveOwnerSwappedDiversifierFundsEvent.eventType =
+      'receiveOwnerSwappedDiversifierFundsEvent'
+    receiveOwnerSwappedDiversifierFundsEvent.accountType = 'user'
     receiveOwnerSwappedDiversifierFundsEvent.timestamp = timestamp
     receiveOwnerSwappedDiversifierFundsEvent.logIndex = logIdx
     receiveOwnerSwappedDiversifierFundsEvent.account = recipient
-    receiveOwnerSwappedDiversifierFundsEvent.swapDiversifierFundsBalance =
-      swapDiversifierFundsBalanceId
     receiveOwnerSwappedDiversifierFundsEvent.upstreamAccount =
       passThroughWalletId
+
+    let data = new Map<string, string>()
+    data.set('swapDiversifierFundsBalance', swapDiversifierFundsBalanceId)
+    receiveOwnerSwappedDiversifierFundsEvent.data = encodeDataJSON(data)
+
     receiveOwnerSwappedDiversifierFundsEvent.save()
   }
 }

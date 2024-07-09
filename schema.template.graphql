@@ -387,6 +387,12 @@ enum AccountEventType {
   updateScaledOfferFactorOverridesEvent
   swapFundsEvent
   receiveSwappedFundsEvent
+  createPassThroughWalletEvent
+  updatePassThroughAccountEvent
+  passThroughFundsEvent
+  receivePassThroughFundsEvent
+  receiveOwnerSwappedDiversifierFundsEvent
+  ownerSwapDiversifierFundsEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -925,6 +931,7 @@ type ReceiveSwappedFundsEvent implements AccountEvent @entity(immutable: true) {
   swapFundsEvent: SwapFundsEvent!
 }
 
+#
 type CreatePassThroughWalletEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # cptwe-${txHash}-${logIdx}
@@ -938,6 +945,7 @@ type CreatePassThroughWalletEvent implements AccountEvent
   passThroughAccount: Account!
 }
 
+#
 type UpdatePassThroughAccountEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # uptae-${txHash}-${logIdx}
@@ -960,6 +968,7 @@ type PassThroughFundsBalance @entity(immutable: true) {
   passThroughFundsEvent: PassThroughFundsEvent!
 }
 
+#
 type PassThroughFundsEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # ptfe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -976,6 +985,7 @@ type PassThroughFundsEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "passThroughFundsEvent")
 }
 
+#
 type ReceivePassThroughFundsEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # r-ptfe-${txHash}-${logIdx}
@@ -987,6 +997,7 @@ type ReceivePassThroughFundsEvent implements AccountEvent
   passThroughFundsEvent: PassThroughFundsEvent!
 }
 
+#
 type ReceiveOwnerSwappedDiversifierFundsEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! #
@@ -1010,6 +1021,7 @@ type SwapDiversifierFundsBalance @entity(immutable: true) {
   ownerSwapDiversifierFundsEvent: OwnerSwapDiversifierFundsEvent!
 }
 
+#
 type OwnerSwapDiversifierFundsEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # osdfe-${inputToken}-${txHash}-${logIdx}
