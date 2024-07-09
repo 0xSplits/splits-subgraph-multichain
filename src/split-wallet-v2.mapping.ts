@@ -9,18 +9,13 @@ import {
   WalletExecCallEvent,
   Call,
   OwnershipTransferredEvent,
-  DistributionPausedEvent,
   Split,
   SplitRecipient,
-  DistributeDistributionEvent,
-  ReceiveDistributionEvent,
   AccountEventActualType,
 } from '../generated/schema'
 import {
   AccountType,
-  DISTRIBUTE_PREFIX,
   DISTRIBUTION_EVENT_PREFIX,
-  RECEIVE_PREFIX,
   ZERO,
   ZERO_ADDRESS,
   addContractEarnings,
@@ -33,6 +28,7 @@ import {
   getSplit,
   saveControlTransferEvents,
   saveDistributeEvent,
+  saveReceiveDistributionEvent,
   saveSetSplitEvent,
   saveSplitRecipientAddedEvent,
   saveSplitRecipientRemovedEvent,
@@ -148,18 +144,27 @@ export function handleSetPaused(event: SetPaused): void {
     logIndex.toString(),
   ])
 
-  let distributionPausedEvent = new DistributionPausedEvent(eventId)
+  let paused = event.params.paused
+  let splitId = event.address.toHexString()
+
+  let distributionPausedEvent = new AccountEventActualType(eventId)
+  distributionPausedEvent.eventType = 'distributionPausedEvent'
+  distributionPausedEvent.accountType = 'split'
   distributionPausedEvent.timestamp = timestamp
-  distributionPausedEvent.account = event.address.toHexString()
+  distributionPausedEvent.account = splitId
   distributionPausedEvent.logIndex = logIndex
-  distributionPausedEvent.paused = event.params.paused
-  distributionPausedEvent.upstreamAccount = event.address.toHexString()
+  distributionPausedEvent.upstreamAccount = splitId
   distributionPausedEvent.transaction = transaction.id
+
+  let data = new Map<string, string>()
+  data.set('paused', paused.toString())
+  distributionPausedEvent.data = encodeDataJSON(data)
+
   distributionPausedEvent.save()
 
   let split = getSplit(distributionPausedEvent.account)
 
-  split.distributionsPaused = distributionPausedEvent.paused
+  split.distributionsPaused = paused
   split.save()
 }
 
@@ -306,22 +311,16 @@ export function handleSplitDistributed(event: SplitDistributed): void {
         timestamp,
       )
 
-      let distributeDistributionEventId = createJointId([
-        DISTRIBUTE_PREFIX,
-        distributionEventId,
+      saveReceiveDistributionEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        splitId,
         distributorAddress,
-      ])
-      let distributeDistributionEvent = new DistributeDistributionEvent(
-        distributeDistributionEventId,
+        tokenId,
+        distributorAmount,
+        distributionEventId,
       )
-      distributeDistributionEvent.timestamp = timestamp
-      distributeDistributionEvent.account = distributorAddress
-      distributeDistributionEvent.logIndex = logIdx
-      distributeDistributionEvent.token = tokenId
-      distributeDistributionEvent.amount = distributorAmount
-      distributeDistributionEvent.distributionEvent = distributionEventId
-      distributeDistributionEvent.upstreamAccount = splitId
-      distributeDistributionEvent.save()
     }
   }
 
@@ -331,22 +330,16 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     let ownership = recipient.ownership
     let recipientAmount = amount.times(ownership).div(totalAllocation)
 
-    let receiveDistributionEventId = createJointId([
-      RECEIVE_PREFIX,
-      distributionEventId,
+    saveReceiveDistributionEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      splitId,
       recipient.account,
-    ])
-    let receiveDistributionEvent = new ReceiveDistributionEvent(
-      receiveDistributionEventId,
+      tokenId,
+      recipientAmount,
+      distributionEventId,
     )
-    receiveDistributionEvent.timestamp = timestamp
-    receiveDistributionEvent.account = recipient.account
-    receiveDistributionEvent.logIndex = logIdx
-    receiveDistributionEvent.token = tokenId
-    receiveDistributionEvent.amount = recipientAmount
-    receiveDistributionEvent.distributionEvent = distributionEventId
-    receiveDistributionEvent.upstreamAccount = splitId
-    receiveDistributionEvent.save()
 
     if (split.distributeDirection == 'push') {
       addContractEarnings(splitId, recipient.id, tokenId, recipientAmount)

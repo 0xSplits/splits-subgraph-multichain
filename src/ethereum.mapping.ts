@@ -21,10 +21,9 @@ import {
   LiquidSplit,
   SplitRecipient,
   Transaction,
-  DistributionEvent,
   SetSplitEvent,
-  WithdrawalEvent,
   TokenWithdrawalEvent,
+  AccountEventActualType,
 } from '../generated/schema'
 import {
   createJointId,
@@ -46,6 +45,7 @@ import {
   updateAccount,
   AccountType,
   getBasicContract,
+  parseDataJSON,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -222,8 +222,12 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     txHash,
     splitId,
     tokenId,
-  ) as DistributionEvent
-  let amount = distributionEvent.amount
+  ) as AccountEventActualType
+  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  if (amount == null) {
+    throw new Error('amount is null')
+  }
+  let amountBigInt = BigInt.fromI64(amount._num)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -232,7 +236,7 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     logIdx,
     splitId,
     tokenId,
-    amount,
+    amountBigInt,
     distributorAddress,
     blockNumber,
   )
@@ -260,8 +264,12 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     txHash,
     splitId,
     tokenId,
-  ) as DistributionEvent
-  let amount = distributionEvent.amount
+  ) as AccountEventActualType
+  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  if (amount == null) {
+    throw new Error('amount is null')
+  }
+  let amountBigInt = BigInt.fromI64(amount._num)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -270,7 +278,7 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     logIdx,
     splitId,
     tokenId,
-    amount,
+    amountBigInt,
     distributorAddress,
     blockNumber,
   )
@@ -280,20 +288,28 @@ function _getDistributionEvent(
   txHash: string,
   splitId: string,
   tokenId: string,
-): DistributionEvent | null {
+): AccountEventActualType | null {
   let accountId = getAccountIdForSplitEvents(splitId)
   // must exist (event handlers fire before call handlers)
   let tx = Transaction.load(txHash) as Transaction
   // must exist (event handlers fire before call handlers)
   let distEvents = tx.distributionEvents as Array<string>
-  let distEvent: DistributionEvent
   for (let i = 0; i < distEvents.length; i++) {
-    let distEvent = DistributionEvent.load(distEvents[i]) as DistributionEvent
+    let distEvent = AccountEventActualType.load(
+      distEvents[i],
+    ) as AccountEventActualType
     // take the earliest event that exists matching the split & token
     // note: if we want to support txns that distribute the same token for the
     // same split twice, will need to add some kind of 'processed' boolean to
     // event
-    if (distEvent.account == accountId && distEvent.token == tokenId) {
+    let data = parseDataJSON(distEvent.data)
+    let token = data.getString('token')
+
+    if (
+      distEvent.account == accountId &&
+      token &&
+      token.toString() == tokenId
+    ) {
       return distEvent
     }
   }
@@ -325,14 +341,14 @@ function _getSetSplitEvent(
 function _getWithdrawEvent(
   txHash: string,
   accountId: string,
-): WithdrawalEvent | null {
+): AccountEventActualType | null {
   let tx = Transaction.load(txHash) as Transaction
   let withdrawEvents = tx.withdrawEvents as Array<string>
 
   for (let i = 0; i < withdrawEvents.length; i++) {
-    let withdrawEvent = WithdrawalEvent.load(
+    let withdrawEvent = AccountEventActualType.load(
       withdrawEvents[i],
-    ) as WithdrawalEvent
+    ) as AccountEventActualType
     if (withdrawEvent.account == accountId) {
       return withdrawEvent
     }
@@ -437,8 +453,12 @@ export function handleUpdateAndDistributeETHCall(
     txHash,
     splitId,
     tokenId,
-  ) as DistributionEvent
-  let amount = distributionEvent.amount
+  ) as AccountEventActualType
+  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  if (amount == null) {
+    throw new Error('amount is null')
+  }
+  let amountBigInt = BigInt.fromI64(amount._num)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -447,7 +467,7 @@ export function handleUpdateAndDistributeETHCall(
     logIdx,
     splitId,
     tokenId,
-    amount,
+    amountBigInt,
     distributorAddress,
     blockNumber,
   )
@@ -489,8 +509,12 @@ export function handleUpdateAndDistributeERC20Call(
     txHash,
     splitId,
     tokenId,
-  ) as DistributionEvent
-  let amount = distributionEvent.amount
+  ) as AccountEventActualType
+  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  if (amount == null) {
+    throw new Error('amount is null')
+  }
+  let amountBigInt = BigInt.fromI64(amount._num)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -499,7 +523,7 @@ export function handleUpdateAndDistributeERC20Call(
     logIdx,
     splitId,
     tokenId,
-    amount,
+    amountBigInt,
     distributorAddress,
     blockNumber,
   )
@@ -548,7 +572,10 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     timestamp,
   )
 
-  let withdrawEvent = _getWithdrawEvent(txHash, accountId) as WithdrawalEvent
+  let withdrawEvent = _getWithdrawEvent(
+    txHash,
+    accountId,
+  ) as AccountEventActualType
 
   if (withdrawEth != ZERO) {
     let tokenWithdrawalEventId = createJointId([

@@ -3,15 +3,10 @@ import {
   Split,
   Token,
   Transaction,
-  SetSplitEvent,
-  DistributionEvent,
-  DistributeDistributionEvent,
   ControlTransferEvent,
   FromUserControlTransferEvent,
   ToUserControlTransferEvent,
-  ReceiveDistributionEvent,
   TokenWithdrawalEvent,
-  WithdrawalEvent,
   WaterfallModule,
   VestingModule,
   LiquidSplit,
@@ -27,7 +22,12 @@ import {
   AccountEventActualType,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
-import { JSONEncoder } from 'assemblyscript-json'
+import {
+  JSONEncoder,
+  JSONDecoder,
+  JSONHandler,
+  JSON,
+} from 'assemblyscript-json'
 
 export const PERCENTAGE_SCALE = BigInt.fromI64(1e6 as i64)
 export const ZERO = BigInt.fromI32(0)
@@ -380,14 +380,21 @@ export function saveDistributeEvent(
     txHash,
     logIdx.toString(),
   ])
-  let distEvent = new DistributionEvent(distEventId)
+  let distEvent = new AccountEventActualType(distEventId)
+  distEvent.eventType = 'distributionEvent'
+  distEvent.accountType = 'split'
   distEvent.timestamp = timestamp
-  distEvent.transaction = txHash
-  distEvent.logIndex = logIdx
   distEvent.account = accountId
-  distEvent.amount = amount
-  distEvent.token = tokenId
-  distEvent.distributor = distributorAddress
+  distEvent.logIndex = logIdx
+  distEvent.transaction = txHash
+  distEvent.upstreamAccount = splitId
+
+  let data = new Map<string, string>()
+  data.set('token', tokenId)
+  data.set('amount', amount.toString())
+  data.set('distributor', distributorAddress)
+  distEvent.data = encodeDataJSON(data)
+
   distEvent.save()
   distEvents.push(distEventId)
 
@@ -453,22 +460,16 @@ export function distributeSplit(
         true,
       )
 
-      let distributeDistributionEventId = createJointId([
-        DISTRIBUTE_PREFIX,
-        distributionEventId,
+      saveDistributeDistributionEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        splitId,
         distributorAddressString,
-      ])
-      let distributeDistributionEvent = new DistributeDistributionEvent(
-        distributeDistributionEventId,
+        tokenId,
+        distributorAmount,
+        distributionEventId,
       )
-      distributeDistributionEvent.timestamp = timestamp
-      distributeDistributionEvent.account = distributorAddressString
-      distributeDistributionEvent.logIndex = logIdx
-      distributeDistributionEvent.token = tokenId
-      distributeDistributionEvent.amount = distributorAmount
-      distributeDistributionEvent.distributionEvent = distributionEventId
-      distributeDistributionEvent.upstreamAccount = splitId
-      distributeDistributionEvent.save()
     }
   }
 
@@ -487,23 +488,89 @@ export function distributeSplit(
       false,
     )
 
-    let receiveDistributionEventId = createJointId([
-      RECEIVE_PREFIX,
-      distributionEventId,
+    saveReceiveDistributionEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      splitId,
       recipient.account,
-    ])
-    let receiveDistributionEvent = new ReceiveDistributionEvent(
-      receiveDistributionEventId,
+      tokenId,
+      recipientAmount,
+      distributionEventId,
     )
-    receiveDistributionEvent.timestamp = timestamp
-    receiveDistributionEvent.account = recipient.account
-    receiveDistributionEvent.logIndex = logIdx
-    receiveDistributionEvent.token = tokenId
-    receiveDistributionEvent.amount = recipientAmount
-    receiveDistributionEvent.distributionEvent = distributionEventId
-    receiveDistributionEvent.upstreamAccount = splitId
-    receiveDistributionEvent.save()
   }
+}
+
+export function saveDistributeDistributionEvent(
+  timestamp: BigInt,
+  txHash: string,
+  logIdx: BigInt,
+  splitId: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+  distributionEventId: string,
+): void {
+  let distributeDistributionEventId = createJointId([
+    DISTRIBUTE_PREFIX,
+    distributionEventId,
+    accountId,
+  ])
+
+  let distributeDistributionEvent = new AccountEventActualType(
+    distributeDistributionEventId,
+  )
+  distributeDistributionEvent.eventType = 'distributeDistributionEvent'
+  distributeDistributionEvent.accountType = 'split'
+  distributeDistributionEvent.timestamp = timestamp
+  distributeDistributionEvent.account = accountId
+  distributeDistributionEvent.logIndex = logIdx
+  distributeDistributionEvent.transaction = txHash
+  distributeDistributionEvent.upstreamAccount = splitId
+
+  let data = new Map<string, string>()
+  data.set('token', tokenId)
+  data.set('amount', amount.toString())
+  data.set('distributionEvent', distributionEventId)
+  distributeDistributionEvent.data = encodeDataJSON(data)
+
+  distributeDistributionEvent.save()
+}
+
+export function saveReceiveDistributionEvent(
+  timestamp: BigInt,
+  txHash: string,
+  logIdx: BigInt,
+  splitId: string,
+  accountId: string,
+  tokenId: string,
+  amount: BigInt,
+  distributionEventId: string,
+): void {
+  let receiveDistributionEventId = createJointId([
+    RECEIVE_PREFIX,
+    txHash,
+    logIdx.toString(),
+    accountId,
+  ])
+  let receiveDistributionEvent = new AccountEventActualType(
+    receiveDistributionEventId,
+  )
+  receiveDistributionEvent.eventType = 'receiveDistributionEvent'
+  receiveDistributionEvent.accountType = 'split'
+  receiveDistributionEvent.timestamp = timestamp
+  receiveDistributionEvent.account = accountId
+  receiveDistributionEvent.logIndex = logIdx
+  receiveDistributionEvent.transaction = txHash
+  receiveDistributionEvent.upstreamAccount = splitId
+
+  let data = new Map<string, string>()
+  data.set('token', tokenId)
+  data.set('amount', amount.toString())
+  data.set('distributionEvent', distributionEventId)
+  receiveDistributionEvent.data = encodeDataJSON(data)
+
+  receiveDistributionEvent.save()
 }
 
 export function saveWithdrawalEvent(
@@ -523,13 +590,18 @@ export function saveWithdrawalEvent(
     logIdx.toString(),
     accountId,
   ])
-  let withdrawalEvent = new WithdrawalEvent(withdrawalEventId)
+
+  let withdrawalEvent = new AccountEventActualType(withdrawalEventId)
+  withdrawalEvent.eventType = 'withdrawalEvent'
+  withdrawalEvent.accountType = 'split' // TODO: could this be any account type?
   withdrawalEvent.timestamp = timestamp
   withdrawalEvent.account = accountId
   withdrawalEvent.logIndex = logIdx
   withdrawalEvent.transaction = txHash
+  withdrawalEvent.data = ''
   withdrawalEvent.save()
-  withdrawEvents.push(withdrawalEventId)
+
+  withdrawEvents.push(withdrawalEventId) // TODO: handle withdrawEvents array
 
   tx.withdrawEvents = withdrawEvents
   tx.save()
@@ -876,4 +948,9 @@ export function encodeDataJSON(data: Map<string, string>): string {
     }
   }
   return encoder.toString()
+}
+
+export function parseDataJSON(data: string): JSON.Obj {
+  let jsonObj: JSON.Obj = <JSON.Obj>JSON.parse(data)
+  return jsonObj
 }

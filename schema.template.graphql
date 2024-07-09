@@ -355,6 +355,11 @@ enum AccountEventType {
   recipientAddedEvent
   recipientRemovedEvent
   distributionFeeUpdatedEvent
+  distributionPausedEvent
+  distributionEvent
+  receiveDistributionEvent
+  distributeDistributionEvent
+  withdrawalEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -437,6 +442,7 @@ type DistributionFeeUpdatedEvent implements AccountEvent
   distributorFee: BigInt!
 }
 
+#
 type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # dpe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -448,6 +454,7 @@ type DistributionPausedEvent implements AccountEvent @entity(immutable: true) {
   paused: Boolean!
 }
 
+#
 type DistributionEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # de-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -466,6 +473,7 @@ type DistributionEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "distributionEvent")
 }
 
+#
 type ReceiveDistributionEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # r-de-${txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
@@ -478,6 +486,7 @@ type ReceiveDistributionEvent implements AccountEvent @entity(immutable: true) {
   distributionEvent: DistributionEvent!
 }
 
+#
 type DistributeDistributionEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # d-de-${txHash}-${logIdx}-${accountId}
@@ -491,6 +500,7 @@ type DistributeDistributionEvent implements AccountEvent
   distributionEvent: DistributionEvent!
 }
 
+#
 type WithdrawalEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # we-${txHash}-${logIdx}-${accountId}
   timestamp: BigInt!
