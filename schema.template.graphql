@@ -373,6 +373,10 @@ enum AccountEventType {
   receiveWaterfallFundsEvent
   recoverNonWaterfallFundsEvent
   receiveNonWaterfallFundsEvent
+  createLiquidSplitEvent
+  nftTransferEvent
+  nftAddedEvent
+  nftRemovedEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -711,6 +715,7 @@ type ReceiveNonWaterfallFundsEvent implements AccountEvent
   recoverNonWaterfallFundsEvent: RecoverNonWaterfallFundsEvent!
 }
 
+#
 type CreateLiquidSplitEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # clse-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -727,6 +732,7 @@ enum NFTTransferType {
   burn
 }
 
+#
 type LiquidSplitNFTTransferEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # nte-${txHash}-${logIdx}
@@ -745,6 +751,7 @@ type LiquidSplitNFTTransferEvent implements AccountEvent
     @derivedFrom(field: "nftTransferEvent")
 }
 
+#
 type LiquidSplitNFTAddedEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # add-nte-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -755,6 +762,7 @@ type LiquidSplitNFTAddedEvent implements AccountEvent @entity(immutable: true) {
   nftTransferEvent: LiquidSplitNFTTransferEvent!
 }
 
+#
 type LiquidSplitNFTRemovedEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # rem-nte-${txHash}-${logIdx}

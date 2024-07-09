@@ -1,7 +1,5 @@
 import { Address, BigInt, store } from '@graphprotocol/graph-ts'
-import {
-  CreateLS1155Clone,
-} from '../generated/LiquidSplitFactory/LiquidSplitFactory'
+import { CreateLS1155Clone } from '../generated/LiquidSplitFactory/LiquidSplitFactory'
 import {
   CreateLiquidSplit,
   TransferSingle,
@@ -18,10 +16,7 @@ import {
   LiquidSplit,
   Holder,
   Split,
-  CreateLiquidSplitEvent,
-  LiquidSplitNFTTransferEvent,
-  LiquidSplitNFTAddedEvent,
-  LiquidSplitNFTRemovedEvent,
+  AccountEventActualType,
 } from '../generated/schema'
 import {
   AccountType,
@@ -29,6 +24,7 @@ import {
   createAccount,
   createJointId,
   createTransactionIfMissing,
+  encodeDataJSON,
   getLiquidSplit,
   PERCENTAGE_SCALE,
   REMOVED_PREFIX,
@@ -104,7 +100,11 @@ export function handleTransferSingle1155(event: TransferSingle): void {
         blockNumber,
         timestamp,
       )
-      let newOwnership = fromHolder.ownership.minus((event.params.amount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
+      let newOwnership = fromHolder.ownership.minus(
+        event.params.amount
+          .times(PERCENTAGE_SCALE)
+          .div(FACTORY_GENERATED_TOTAL_SUPPLY),
+      )
       updateHolderOwnership(fromHolder, newOwnership)
     }
     if (toAddressString != ZERO_ADDRESS) {
@@ -114,7 +114,11 @@ export function handleTransferSingle1155(event: TransferSingle): void {
         blockNumber,
         timestamp,
       )
-      let newOwnership = toHolder.ownership.plus((event.params.amount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
+      let newOwnership = toHolder.ownership.plus(
+        event.params.amount
+          .times(PERCENTAGE_SCALE)
+          .div(FACTORY_GENERATED_TOTAL_SUPPLY),
+      )
       updateHolderOwnership(toHolder, newOwnership)
     }
   } else {
@@ -161,7 +165,9 @@ export function handleTransferBatch1155(event: TransferBatch): void {
         blockNumber,
         timestamp,
       )
-      let newOwnership = fromHolder.ownership.minus((totalAmount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
+      let newOwnership = fromHolder.ownership.minus(
+        totalAmount.times(PERCENTAGE_SCALE).div(FACTORY_GENERATED_TOTAL_SUPPLY),
+      )
       updateHolderOwnership(fromHolder, newOwnership)
     }
     if (toAddressString != ZERO_ADDRESS) {
@@ -171,7 +177,9 @@ export function handleTransferBatch1155(event: TransferBatch): void {
         blockNumber,
         timestamp,
       )
-      let newOwnership = toHolder.ownership.plus((totalAmount.times(PERCENTAGE_SCALE)).div(FACTORY_GENERATED_TOTAL_SUPPLY))
+      let newOwnership = toHolder.ownership.plus(
+        totalAmount.times(PERCENTAGE_SCALE).div(FACTORY_GENERATED_TOTAL_SUPPLY),
+      )
       updateHolderOwnership(toHolder, newOwnership)
     }
   } else {
@@ -234,7 +242,10 @@ export function handleTransferChaos721(event: TransferChaos): void {
       blockNumber,
       timestamp,
     )
-    let ownership = (chaosContract.superchargeBalances(event.params.from) * CHAOS_MULTIPLIER) / CHAOS_TOTAL_SUPPLY
+    let ownership =
+      (chaosContract.superchargeBalances(event.params.from) *
+        CHAOS_MULTIPLIER) /
+      CHAOS_TOTAL_SUPPLY
     updateHolderOwnership(fromHolder, ownership)
   }
 
@@ -246,7 +257,9 @@ export function handleTransferChaos721(event: TransferChaos): void {
       blockNumber,
       timestamp,
     )
-    let ownership = (chaosContract.superchargeBalances(event.params.to) * CHAOS_MULTIPLIER) / CHAOS_TOTAL_SUPPLY
+    let ownership =
+      (chaosContract.superchargeBalances(event.params.to) * CHAOS_MULTIPLIER) /
+      CHAOS_TOTAL_SUPPLY
     updateHolderOwnership(toHolder, ownership)
   }
 
@@ -322,13 +335,16 @@ function handleLiquidSplitCreation(
     txHash,
     logIdx.toString(),
   ])
-  let createLiquidSplitEvent = new CreateLiquidSplitEvent(
+  let createLiquidSplitEvent = new AccountEventActualType(
     createLiquidSplitEventId,
   )
+  createLiquidSplitEvent.eventType = 'createLiquidSplitEvent'
+  createLiquidSplitEvent.accountType = 'liquidSplit'
   createLiquidSplitEvent.timestamp = timestamp
   createLiquidSplitEvent.transaction = txHash
   createLiquidSplitEvent.account = liquidSplitId
   createLiquidSplitEvent.logIndex = logIdx
+  createLiquidSplitEvent.data = ''
   createLiquidSplitEvent.save()
 }
 
@@ -367,13 +383,23 @@ function updateHolderOwnershipNonFactoryLiquidSplit(
   if (fromAddressString == ZERO_ADDRESS || toAddressString == ZERO_ADDRESS) {
     // If it's a mint or burn, need to update all holders ownership
     if (fromAddressString != ZERO_ADDRESS) {
-      let fromHolder = getHolder(fromAddressString, liquidSplitId, blockNumber, timestamp)
+      let fromHolder = getHolder(
+        fromAddressString,
+        liquidSplitId,
+        blockNumber,
+        timestamp,
+      )
       let ownership = liquidSplitContract.scaledPercentBalanceOf(fromAddress)
       updateHolderOwnership(fromHolder, ownership)
     }
-  
+
     if (toAddressString != ZERO_ADDRESS) {
-      let toHolder = getHolder(toAddressString, liquidSplitId, blockNumber, timestamp)
+      let toHolder = getHolder(
+        toAddressString,
+        liquidSplitId,
+        blockNumber,
+        timestamp,
+      )
       let ownership = liquidSplitContract.scaledPercentBalanceOf(toAddress)
       updateHolderOwnership(toHolder, ownership)
     }
@@ -383,18 +409,33 @@ function updateHolderOwnershipNonFactoryLiquidSplit(
     for (let i = 0; i < holders.length; i++) {
       let holder = holders[i]
       // Only update if it's not the from/to address (i.e. we haven't already updated it)
-      if (holder.account != fromAddressString && holder.account != toAddressString) {
-        holder.ownership = liquidSplitContract.scaledPercentBalanceOf(Address.fromString(holder.account))
+      if (
+        holder.account != fromAddressString &&
+        holder.account != toAddressString
+      ) {
+        holder.ownership = liquidSplitContract.scaledPercentBalanceOf(
+          Address.fromString(holder.account),
+        )
         holder.save()
       }
     }
   } else {
     // if it's a transfer, just update the from/to ownership
-    let fromHolder = getHolder(fromAddressString, liquidSplitId, blockNumber, timestamp)
+    let fromHolder = getHolder(
+      fromAddressString,
+      liquidSplitId,
+      blockNumber,
+      timestamp,
+    )
     let fromOwnership = liquidSplitContract.scaledPercentBalanceOf(fromAddress)
     updateHolderOwnership(fromHolder, fromOwnership)
-  
-    let toHolder = getHolder(toAddressString, liquidSplitId, blockNumber, timestamp)
+
+    let toHolder = getHolder(
+      toAddressString,
+      liquidSplitId,
+      blockNumber,
+      timestamp,
+    )
     let toOwnership = liquidSplitContract.scaledPercentBalanceOf(toAddress)
     updateHolderOwnership(toHolder, toOwnership)
   }
@@ -416,36 +457,50 @@ function saveTransferEvents(
     txHash,
     logIdx.toString(),
   ])
-  let nftTransferEvent = new LiquidSplitNFTTransferEvent(nftTransferEventId)
+  let nftTransferEvent = new AccountEventActualType(nftTransferEventId)
+  nftTransferEvent.eventType = 'nftTransferEvent'
+  nftTransferEvent.accountType = 'liquidSplit'
   nftTransferEvent.timestamp = timestamp
   nftTransferEvent.transaction = txHash
   nftTransferEvent.account = liquidSplitId
   nftTransferEvent.logIndex = logIdx
-  nftTransferEvent.transferType = getTransferType(fromAddress, toAddress)
+
+  let data = new Map<string, string>()
+  data.set('transferType', getTransferType(fromAddress, toAddress))
   if (amount) {
-    nftTransferEvent.amount = amount
+    data.set('amount', amount.toString())
   }
+  nftTransferEvent.data = encodeDataJSON(data)
+
   nftTransferEvent.save()
 
   if (toAddress != ZERO_ADDRESS) {
     let nftAddedEventId = createJointId([ADDED_PREFIX, nftTransferEventId])
-    let nftAddedEvent = new LiquidSplitNFTAddedEvent(nftAddedEventId)
+    let nftAddedEvent = new AccountEventActualType(nftAddedEventId)
+    nftAddedEvent.eventType = 'nftAddedEvent'
+    nftAddedEvent.accountType = 'user'
     nftAddedEvent.timestamp = timestamp
+    nftAddedEvent.transaction = txHash
     nftAddedEvent.account = toAddress
     nftAddedEvent.logIndex = logIdx
-    nftAddedEvent.nftTransferEvent = nftTransferEventId
     nftAddedEvent.upstreamAccount = liquidSplitId
+    nftAddedEvent.upstreamEventId = nftTransferEventId
+    nftAddedEvent.data = ''
     nftAddedEvent.save()
   }
 
   if (fromAddress != ZERO_ADDRESS) {
     let nftRemovedEventId = createJointId([REMOVED_PREFIX, nftTransferEventId])
-    let nftRemovedEvent = new LiquidSplitNFTRemovedEvent(nftRemovedEventId)
+    let nftRemovedEvent = new AccountEventActualType(nftRemovedEventId)
+    nftRemovedEvent.eventType = 'nftRemovedEvent'
+    nftRemovedEvent.accountType = 'user'
     nftRemovedEvent.timestamp = timestamp
+    nftRemovedEvent.transaction = txHash
     nftRemovedEvent.account = fromAddress
     nftRemovedEvent.logIndex = logIdx
-    nftRemovedEvent.nftTransferEvent = nftTransferEventId
     nftRemovedEvent.upstreamAccount = liquidSplitId
+    nftRemovedEvent.upstreamEventId = nftTransferEventId
+    nftRemovedEvent.data = ''
     nftRemovedEvent.save()
   }
 }

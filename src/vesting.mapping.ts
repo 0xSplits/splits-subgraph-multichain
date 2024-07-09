@@ -64,6 +64,7 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
   createVestingModuleEvent.transaction = txHash
   createVestingModuleEvent.logIndex = logIdx
   createVestingModuleEvent.account = vestingModuleId
+  createVestingModuleEvent.data = ''
   createVestingModuleEvent.save()
 }
 
