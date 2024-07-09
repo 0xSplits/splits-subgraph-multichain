@@ -111,7 +111,6 @@ export function handleCreateSwapper(event: CreateSwapper): void {
   ])
   let createSwapperEvent = new AccountEventActualType(createSwapperEventId)
   createSwapperEvent.eventType = 'createSwapperEvent'
-  createSwapperEvent.accountType = 'swapper'
   createSwapperEvent.timestamp = timestamp
   createSwapperEvent.transaction = txHash
   createSwapperEvent.logIndex = logIdx
@@ -131,7 +130,6 @@ export function handleCreateSwapper(event: CreateSwapper): void {
     beneficiaryAddedEventId,
   )
   beneficiaryAddedEvent.eventType = 'swapperBeneficiaryAddedEvent'
-  beneficiaryAddedEvent.accountType = 'user'
   beneficiaryAddedEvent.timestamp = timestamp
   beneficiaryAddedEvent.transaction = txHash
   beneficiaryAddedEvent.logIndex = logIdx
@@ -172,7 +170,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
     updateBeneficiaryEventId,
   )
   updateBeneficiaryEvent.eventType = 'updateSwapperBeneficiaryEvent'
-  updateBeneficiaryEvent.accountType = 'swapper'
   updateBeneficiaryEvent.timestamp = timestamp
   updateBeneficiaryEvent.transaction = txHash
   updateBeneficiaryEvent.logIndex = logIdx
@@ -188,7 +185,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
     beneficiaryAddedEventId,
   )
   beneficiaryAddedEvent.eventType = 'swapperBeneficiaryAddedEvent'
-  beneficiaryAddedEvent.accountType = 'user'
   beneficiaryAddedEvent.timestamp = timestamp
   beneficiaryAddedEvent.transaction = txHash
   beneficiaryAddedEvent.logIndex = logIdx
@@ -206,7 +202,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
     beneficiaryRemovedEventId,
   )
   beneficiaryRemovedEvent.eventType = 'swapperBeneficiaryRemovedEvent'
-  beneficiaryRemovedEvent.accountType = 'user'
   beneficiaryRemovedEvent.timestamp = timestamp
   beneficiaryRemovedEvent.transaction = txHash
   beneficiaryRemovedEvent.logIndex = logIdx
@@ -247,7 +242,6 @@ export function handleSetTokenToBeneficiary(
   ])
   let updateTokenEvent = new AccountEventActualType(updateTokenEventId)
   updateTokenEvent.eventType = 'updateSwapperTokenEvent'
-  updateTokenEvent.accountType = 'swapper'
   updateTokenEvent.timestamp = timestamp
   updateTokenEvent.transaction = txHash
   updateTokenEvent.logIndex = logIdx
@@ -289,7 +283,6 @@ export function handleSetOracle(event: SetOracle): void {
   ])
   let updateOracleEvent = new AccountEventActualType(updateOracleEventId)
   updateOracleEvent.eventType = 'updateSwapperOracleEvent'
-  updateOracleEvent.accountType = 'swapper'
   updateOracleEvent.timestamp = timestamp
   updateOracleEvent.transaction = txHash
   updateOracleEvent.logIndex = logIdx
@@ -335,7 +328,6 @@ export function handleSetDefaultScaledOfferFactor(
   )
   updateDefaultScaledOfferFactorEvent.eventType =
     'updateDefaultScaledOfferFactorEvent'
-  updateDefaultScaledOfferFactorEvent.accountType = 'swapper'
   updateDefaultScaledOfferFactorEvent.timestamp = timestamp
   updateDefaultScaledOfferFactorEvent.transaction = txHash
   updateDefaultScaledOfferFactorEvent.logIndex = logIdx
@@ -392,7 +384,6 @@ export function handleSetPairScaledOfferFactors(
   )
   updateScaledOfferFactorOverridesEvent.eventType =
     'updateScaledOfferFactorOverridesEvent'
-  updateScaledOfferFactorOverridesEvent.accountType = 'swapper'
   updateScaledOfferFactorOverridesEvent.timestamp = timestamp
   updateScaledOfferFactorOverridesEvent.transaction = txHash
   updateScaledOfferFactorOverridesEvent.logIndex = logIdx
@@ -779,7 +770,6 @@ function updateSwapBalance(
   if (!swapFundsEvent) {
     swapFundsEvent = new AccountEventActualType(swapFundsEventId)
     swapFundsEvent.eventType = 'swapFundsEvent'
-    swapFundsEvent.accountType = 'swapper'
     swapFundsEvent.timestamp = timestamp
     swapFundsEvent.transaction = txHash
     swapFundsEvent.logIndex = logIdx
@@ -793,6 +783,9 @@ function updateSwapBalance(
   }
 
   let data = parseDataJSON(swapFundsEvent.data)
+  if (!data) {
+    throw new Error('data is null for swapFundsEvent')
+  }
   let inputAmountData = data.getInteger('inputAmount')
   let outputAmountData = data.getInteger('outputAmount')
   if (!inputAmountData) {
@@ -824,7 +817,6 @@ function updateSwapBalance(
     receiveSwappedFundsEventId,
   )
   receiveSwappedFundsEvent.eventType = 'receiveSwappedFundsEvent'
-  receiveSwappedFundsEvent.accountType = 'user'
   receiveSwappedFundsEvent.timestamp = timestamp
   receiveSwappedFundsEvent.transaction = txHash
   receiveSwappedFundsEvent.logIndex = logIdx

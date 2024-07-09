@@ -74,7 +74,6 @@ export function handleWithdrawConfigUpdated(
 
   let withdrawConfigUpdateEvent = new AccountEventActualType(eventID)
   withdrawConfigUpdateEvent.eventType = 'warehouseWithdrawConfigUpdateEvent'
-  withdrawConfigUpdateEvent.accountType = 'user'
   withdrawConfigUpdateEvent.timestamp = event.block.timestamp
   withdrawConfigUpdateEvent.transaction = transaction.id
   withdrawConfigUpdateEvent.account = account.id
@@ -110,7 +109,6 @@ export function handleNonceInvalidation(event: NonceInvalidation): void {
 
   let nonceInvalidationEvent = new AccountEventActualType(eventID)
   nonceInvalidationEvent.eventType = 'warehouseNonceInvalidationEvent'
-  nonceInvalidationEvent.accountType = 'user'
   nonceInvalidationEvent.timestamp = event.block.timestamp
   nonceInvalidationEvent.transaction = transaction.id
   nonceInvalidationEvent.account = account.id
@@ -155,7 +153,6 @@ export function handleOperatorSet(event: OperatorSet): void {
 
   let operatorSetEvent = new AccountEventActualType(eventId)
   operatorSetEvent.eventType = 'warehouseOperatorSetEvent'
-  operatorSetEvent.accountType = 'user'
   operatorSetEvent.timestamp = timestamp
   operatorSetEvent.transaction = transaction.id
   operatorSetEvent.logIndex = logIdx
@@ -200,7 +197,6 @@ export function handleApproval(event: Approval): void {
 
   let approvalSetEvent = new AccountEventActualType(eventId)
   approvalSetEvent.eventType = 'warehouseApprovalEvent'
-  approvalSetEvent.accountType = 'user'
   approvalSetEvent.timestamp = timestamp
   approvalSetEvent.transaction = transaction.id
   approvalSetEvent.logIndex = logIdx
@@ -250,7 +246,6 @@ export function handleTransfer(event: Transfer): void {
 
   let transferEvent = new AccountEventActualType(transferEventId)
   transferEvent.eventType = 'warehouseTransferEvent'
-  transferEvent.accountType = 'user'
   transferEvent.timestamp = timestamp
   transferEvent.transaction = transaction.id
   transferEvent.logIndex = logIdx
@@ -275,7 +270,6 @@ export function handleTransfer(event: Transfer): void {
 
   let sentTransferEvent = new AccountEventActualType(sentTransferEventId)
   sentTransferEvent.eventType = 'warehouseSentTransferEvent'
-  sentTransferEvent.accountType = 'user'
   sentTransferEvent.timestamp = timestamp
   sentTransferEvent.logIndex = logIdx
   sentTransferEvent.account = senderAccount.id
@@ -293,7 +287,6 @@ export function handleTransfer(event: Transfer): void {
     receivedTransferEventId,
   )
   receivedTransferEvent.eventType = 'warehouseReceivedTransferEvent'
-  receivedTransferEvent.accountType = 'user'
   receivedTransferEvent.timestamp = timestamp
   receivedTransferEvent.logIndex = logIdx
   receivedTransferEvent.account = receiverAccount.id
@@ -361,7 +354,6 @@ export function handleWithdraw(event: Withdraw): void {
 
   let withdrawalEvent = new AccountEventActualType(withdrawEventId)
   withdrawalEvent.eventType = 'warehouseWithdrawEvent'
-  withdrawalEvent.accountType = 'user'
   withdrawalEvent.timestamp = timestamp
   withdrawalEvent.transaction = transaction.id
   withdrawalEvent.logIndex = event.logIndex

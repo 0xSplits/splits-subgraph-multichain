@@ -339,7 +339,6 @@ function handleLiquidSplitCreation(
     createLiquidSplitEventId,
   )
   createLiquidSplitEvent.eventType = 'createLiquidSplitEvent'
-  createLiquidSplitEvent.accountType = 'liquidSplit'
   createLiquidSplitEvent.timestamp = timestamp
   createLiquidSplitEvent.transaction = txHash
   createLiquidSplitEvent.account = liquidSplitId
@@ -459,7 +458,6 @@ function saveTransferEvents(
   ])
   let nftTransferEvent = new AccountEventActualType(nftTransferEventId)
   nftTransferEvent.eventType = 'nftTransferEvent'
-  nftTransferEvent.accountType = 'liquidSplit'
   nftTransferEvent.timestamp = timestamp
   nftTransferEvent.transaction = txHash
   nftTransferEvent.account = liquidSplitId
@@ -478,7 +476,6 @@ function saveTransferEvents(
     let nftAddedEventId = createJointId([ADDED_PREFIX, nftTransferEventId])
     let nftAddedEvent = new AccountEventActualType(nftAddedEventId)
     nftAddedEvent.eventType = 'nftAddedEvent'
-    nftAddedEvent.accountType = 'user'
     nftAddedEvent.timestamp = timestamp
     nftAddedEvent.transaction = txHash
     nftAddedEvent.account = toAddress
@@ -493,7 +490,6 @@ function saveTransferEvents(
     let nftRemovedEventId = createJointId([REMOVED_PREFIX, nftTransferEventId])
     let nftRemovedEvent = new AccountEventActualType(nftRemovedEventId)
     nftRemovedEvent.eventType = 'nftRemovedEvent'
-    nftRemovedEvent.accountType = 'user'
     nftRemovedEvent.timestamp = timestamp
     nftRemovedEvent.transaction = txHash
     nftRemovedEvent.account = fromAddress

@@ -223,7 +223,11 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     splitId,
     tokenId,
   ) as AccountEventActualType
-  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  let data = parseDataJSON(distributionEvent.data)
+  if (!data) {
+    throw new Error('data is null for distribution event')
+  }
+  let amount = data.getInteger('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
@@ -265,7 +269,11 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     splitId,
     tokenId,
   ) as AccountEventActualType
-  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  let data = parseDataJSON(distributionEvent.data)
+  if (!data) {
+    throw new Error('data is null for distribution event')
+  }
+  let amount = data.getInteger('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
@@ -303,6 +311,9 @@ function _getDistributionEvent(
     // same split twice, will need to add some kind of 'processed' boolean to
     // event
     let data = parseDataJSON(distEvent.data)
+    if (!data) {
+      throw new Error('data is null for distribution event')
+    }
     let token = data.getString('token')
 
     if (
@@ -454,7 +465,11 @@ export function handleUpdateAndDistributeETHCall(
     splitId,
     tokenId,
   ) as AccountEventActualType
-  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  let data = parseDataJSON(distributionEvent.data)
+  if (!data) {
+    throw new Error('data is null for distribution event')
+  }
+  let amount = data.getInteger('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
@@ -510,7 +525,11 @@ export function handleUpdateAndDistributeERC20Call(
     splitId,
     tokenId,
   ) as AccountEventActualType
-  let amount = parseDataJSON(distributionEvent.data).getInteger('amount')
+  let data = parseDataJSON(distributionEvent.data)
+  if (!data) {
+    throw new Error('data is null for distribution event')
+  }
+  let amount = data.getInteger('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }

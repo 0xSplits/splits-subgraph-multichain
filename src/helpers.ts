@@ -240,7 +240,6 @@ export function saveSetSplitEvent(
   ])
   let setEvent = new AccountEventActualType(setSplitEventId)
   setEvent.eventType = 'setSplitEvent'
-  setEvent.accountType = 'split'
   setEvent.timestamp = timestamp
   setEvent.account = splitId
   setEvent.logIndex = logIdx
@@ -280,7 +279,6 @@ export function saveSplitRecipientAddedEvent(
   ])
   let recipientAddedEvent = new AccountEventActualType(recipientAddedEventId)
   recipientAddedEvent.eventType = 'recipientAddedEvent'
-  recipientAddedEvent.accountType = 'split'
   recipientAddedEvent.timestamp = timestamp
   recipientAddedEvent.account = accountId
   recipientAddedEvent.logIndex = logIdx
@@ -320,7 +318,6 @@ export function saveSplitRecipientRemovedEvent(
     recipientRemovedEventId,
   )
   recipientRemovedEvent.eventType = 'recipientRemovedEvent'
-  recipientRemovedEvent.accountType = 'split'
   recipientRemovedEvent.timestamp = timestamp
   recipientRemovedEvent.account = accountId
   recipientRemovedEvent.logIndex = logIdx
@@ -374,7 +371,6 @@ export function saveDistributeEvent(
   ])
   let distEvent = new AccountEventActualType(distEventId)
   distEvent.eventType = 'distributionEvent'
-  distEvent.accountType = 'split'
   distEvent.timestamp = timestamp
   distEvent.account = accountId
   distEvent.logIndex = logIdx
@@ -513,7 +509,6 @@ export function saveDistributeDistributionEvent(
     distributeDistributionEventId,
   )
   distributeDistributionEvent.eventType = 'distributeDistributionEvent'
-  distributeDistributionEvent.accountType = 'split'
   distributeDistributionEvent.timestamp = timestamp
   distributeDistributionEvent.account = accountId
   distributeDistributionEvent.logIndex = logIdx
@@ -549,7 +544,6 @@ export function saveReceiveDistributionEvent(
     receiveDistributionEventId,
   )
   receiveDistributionEvent.eventType = 'receiveDistributionEvent'
-  receiveDistributionEvent.accountType = 'split'
   receiveDistributionEvent.timestamp = timestamp
   receiveDistributionEvent.account = accountId
   receiveDistributionEvent.logIndex = logIdx
@@ -585,7 +579,6 @@ export function saveWithdrawalEvent(
 
   let withdrawalEvent = new AccountEventActualType(withdrawalEventId)
   withdrawalEvent.eventType = 'withdrawalEvent'
-  withdrawalEvent.accountType = 'split' // TODO: could this be any account type?
   withdrawalEvent.timestamp = timestamp
   withdrawalEvent.account = accountId
   withdrawalEvent.logIndex = logIdx
@@ -593,7 +586,7 @@ export function saveWithdrawalEvent(
   withdrawalEvent.data = ''
   withdrawalEvent.save()
 
-  withdrawEvents.push(withdrawalEventId) // TODO: handle withdrawEvents array
+  withdrawEvents.push(withdrawalEventId)
 
   tx.withdrawEvents = withdrawEvents
   tx.save()
@@ -619,7 +612,6 @@ export function saveControlTransferEvents(
   ])
   let controlTransferEvent = new AccountEventActualType(controlTransferEventId)
   controlTransferEvent.eventType = 'controlTransferEvent'
-  controlTransferEvent.accountType = 'split'
   controlTransferEvent.timestamp = timestamp
   controlTransferEvent.account = splitId
   controlTransferEvent.logIndex = logIdx
@@ -640,7 +632,6 @@ export function saveControlTransferEvents(
     fromUserControlTransferEventId,
   )
   fromUserControlTransferEvent.eventType = 'fromUserControlTransferEvent'
-  fromUserControlTransferEvent.accountType = 'split'
   fromUserControlTransferEvent.timestamp = timestamp
   fromUserControlTransferEvent.account = fromUserId
   fromUserControlTransferEvent.logIndex = logIdx
@@ -660,7 +651,6 @@ export function saveControlTransferEvents(
       toUserControlTransferEventId,
     )
     toUserControlTransferEvent.eventType = 'toUserControlTransferEvent'
-    toUserControlTransferEvent.accountType = 'split'
     toUserControlTransferEvent.timestamp = timestamp
     toUserControlTransferEvent.account = toUserId
     toUserControlTransferEvent.logIndex = logIdx
@@ -956,7 +946,8 @@ export function encodeDataJSON(data: Map<string, string>): string {
   return encoder.toString()
 }
 
-export function parseDataJSON(data: string): JSON.Obj {
+export function parseDataJSON(data: string | null): JSON.Obj | null {
+  if (!data) return null
   let jsonObj: JSON.Obj = <JSON.Obj>JSON.parse(data)
   return jsonObj
 }

@@ -409,7 +409,6 @@ enum AccountEventType {
 type AccountEventActualType @entity {
   id: ID!
   eventType: String!
-  accountType: AccountType!
   account: Account!
   timestamp: BigInt!
   upstreamAccount: Account
@@ -417,7 +416,7 @@ type AccountEventActualType @entity {
   logIndex: BigInt!
   transaction: Transaction
 
-  data: String!
+  data: String
 }
 
 enum SetSplitType {

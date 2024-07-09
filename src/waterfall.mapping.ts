@@ -128,7 +128,6 @@ export function handleCreateWaterfallModule(
     createWaterfallModuleEventId,
   )
   createWaterfallModuleEvent.eventType = 'createWaterfallModuleEvent'
-  createWaterfallModuleEvent.accountType = 'waterfall'
   createWaterfallModuleEvent.timestamp = timestamp
   createWaterfallModuleEvent.transaction = txHash
   createWaterfallModuleEvent.logIndex = logIdx
@@ -204,7 +203,6 @@ export function handleWaterfallFunds(event: WaterfallFunds): void {
   ])
   let waterfallFundsEvent = new AccountEventActualType(waterfallFundsEventId)
   waterfallFundsEvent.eventType = 'waterfallFundsEvent'
-  waterfallFundsEvent.accountType = 'waterfall'
   waterfallFundsEvent.timestamp = timestamp
   waterfallFundsEvent.transaction = txHash
   waterfallFundsEvent.logIndex = logIdx
@@ -249,7 +247,6 @@ export function handleRecoverNonWaterfallFunds(
     recoverNonWaterfallFundsEventId,
   )
   recoverNonWaterfallFundsEvent.eventType = 'recoverNonWaterfallFundsEvent'
-  recoverNonWaterfallFundsEvent.accountType = 'waterfall'
   recoverNonWaterfallFundsEvent.timestamp = timestamp
   recoverNonWaterfallFundsEvent.transaction = txHash
   recoverNonWaterfallFundsEvent.logIndex = logIdx
@@ -272,7 +269,6 @@ export function handleRecoverNonWaterfallFunds(
     receiveNonWaterfallFundsEventId,
   )
   receiveNonWaterfallFundsEvent.eventType = 'receiveNonWaterfallFundsEvent'
-  receiveNonWaterfallFundsEvent.accountType = 'user'
   receiveNonWaterfallFundsEvent.timestamp = timestamp
   receiveNonWaterfallFundsEvent.transaction = txHash
   receiveNonWaterfallFundsEvent.logIndex = logIdx
@@ -364,7 +360,6 @@ function saveWaterfallRecipientAddedEvent(
   ])
   let recipientAddedEvent = new AccountEventActualType(recipientAddedEventId)
   recipientAddedEvent.eventType = 'waterfallRecipientAddedEvent'
-  recipientAddedEvent.accountType = 'user'
   recipientAddedEvent.timestamp = timestamp
   recipientAddedEvent.transaction = txHash
   recipientAddedEvent.logIndex = logIdx
@@ -403,7 +398,6 @@ function saveWaterfallRecipientReceivedFunds(
     receiveWaterfallFundsEventId,
   )
   receiveWaterfallFundsEvent.eventType = 'receiveWaterfallFundsEvent'
-  receiveWaterfallFundsEvent.accountType = 'user'
   receiveWaterfallFundsEvent.timestamp = timestamp
   receiveWaterfallFundsEvent.transaction = txHash
   receiveWaterfallFundsEvent.logIndex = logIdx

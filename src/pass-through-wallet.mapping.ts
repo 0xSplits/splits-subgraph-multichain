@@ -91,7 +91,6 @@ export function handleCreatePassThroughWallet(
     createPassThroughWalletEventId,
   )
   createPassThroughWalletEvent.eventType = 'createPassThroughWalletEvent'
-  createPassThroughWalletEvent.accountType = 'passThroughWallet'
   createPassThroughWalletEvent.timestamp = timestamp
   createPassThroughWalletEvent.transaction = txHash
   createPassThroughWalletEvent.logIndex = logIdx
@@ -157,7 +156,6 @@ export function handleSetPassThrough(event: SetPassThrough): void {
     updatePassThroughAccountEventId,
   )
   updatePassThroughAccountEvent.eventType = 'updatePassThroughAccountEvent'
-  updatePassThroughAccountEvent.accountType = 'passThroughWallet'
   updatePassThroughAccountEvent.timestamp = timestamp
   updatePassThroughAccountEvent.transaction = txHash
   updatePassThroughAccountEvent.logIndex = logIdx
@@ -262,7 +260,6 @@ export function handlePassThrough(event: PassThrough): void {
     passThroughFundsEventId,
   )
   passThroughFundsEvent.eventType = 'passThroughFundsEvent'
-  passThroughFundsEvent.accountType = 'passThroughWallet'
   passThroughFundsEvent.timestamp = timestamp
   passThroughFundsEvent.transaction = txHash
   passThroughFundsEvent.logIndex = logIdx
@@ -296,7 +293,6 @@ export function handlePassThrough(event: PassThrough): void {
     receivePassThroughFundsEventId,
   )
   receivePassThroughFundsEvent.eventType = 'receivePassThroughFundsEvent'
-  receivePassThroughFundsEvent.accountType = 'user'
   receivePassThroughFundsEvent.timestamp = timestamp
   receivePassThroughFundsEvent.transaction = txHash
   receivePassThroughFundsEvent.logIndex = logIdx
@@ -702,7 +698,6 @@ function updateSwapBalance(
       ownerSwapDiversifierFundsEventId,
     )
     ownerSwapDiversifierFundsEvent.eventType = 'ownerSwapDiversifierFundsEvent'
-    ownerSwapDiversifierFundsEvent.accountType = 'passThroughWallet'
     ownerSwapDiversifierFundsEvent.timestamp = timestamp
     ownerSwapDiversifierFundsEvent.transaction = txHash
     ownerSwapDiversifierFundsEvent.logIndex = logIdx
@@ -748,7 +743,6 @@ function updateSwapBalance(
     )
     receiveOwnerSwappedDiversifierFundsEvent.eventType =
       'receiveOwnerSwappedDiversifierFundsEvent'
-    receiveOwnerSwappedDiversifierFundsEvent.accountType = 'user'
     receiveOwnerSwappedDiversifierFundsEvent.timestamp = timestamp
     receiveOwnerSwappedDiversifierFundsEvent.logIndex = logIdx
     receiveOwnerSwappedDiversifierFundsEvent.account = recipient

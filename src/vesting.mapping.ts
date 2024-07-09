@@ -59,7 +59,6 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
     createVestingModuleEventId,
   )
   createVestingModuleEvent.eventType = 'createVestingModuleEvent'
-  createVestingModuleEvent.accountType = 'vesting'
   createVestingModuleEvent.timestamp = timestamp
   createVestingModuleEvent.transaction = txHash
   createVestingModuleEvent.logIndex = logIdx
@@ -108,7 +107,6 @@ export function handleCreateVestingStream(event: CreateVestingStream): void {
     createVestingStreamEventId,
   )
   createVestingStreamEvent.eventType = 'createVestingStreamEvent'
-  createVestingStreamEvent.accountType = 'vesting'
   createVestingStreamEvent.timestamp = timestamp
   createVestingStreamEvent.transaction = txHash
   createVestingStreamEvent.logIndex = logIdx
@@ -157,7 +155,6 @@ export function handleReleaseFromVestingStream(
     releaseVestingFundsEventId,
   )
   releaseVestingFundsEvent.eventType = 'releaseVestingFundsEvent'
-  releaseVestingFundsEvent.accountType = 'vesting'
   releaseVestingFundsEvent.timestamp = timestamp
   releaseVestingFundsEvent.transaction = txHash
   releaseVestingFundsEvent.logIndex = logIdx
@@ -180,7 +177,6 @@ export function handleReleaseFromVestingStream(
     receiveVestedFundsEventId,
   )
   receiveVestedFundsEvent.eventType = 'receiveVestedFundsEvent'
-  receiveVestedFundsEvent.accountType = 'user'
   receiveVestedFundsEvent.timestamp = timestamp
   receiveVestedFundsEvent.transaction = txHash
   receiveVestedFundsEvent.logIndex = logIdx

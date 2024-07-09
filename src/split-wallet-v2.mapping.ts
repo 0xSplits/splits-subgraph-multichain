@@ -56,7 +56,6 @@ export function handleExecCalls(event: ExecCalls): void {
 
   let execEvent = new AccountEventActualType(eventId)
   execEvent.eventType = 'walletExecCallEvent'
-  execEvent.accountType = 'split'
   execEvent.timestamp = timestamp
   execEvent.account = event.address.toHexString()
   execEvent.logIndex = logIndex
@@ -101,7 +100,6 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
 
   let ownershipTransferredEvent = new AccountEventActualType(eventId)
   ownershipTransferredEvent.eventType = 'ownershipTransferredEvent'
-  ownershipTransferredEvent.accountType = 'split'
   ownershipTransferredEvent.timestamp = timestamp
   ownershipTransferredEvent.account = event.address.toHexString()
   ownershipTransferredEvent.logIndex = logIndex
@@ -154,7 +152,6 @@ export function handleSetPaused(event: SetPaused): void {
 
   let distributionPausedEvent = new AccountEventActualType(eventId)
   distributionPausedEvent.eventType = 'distributionPausedEvent'
-  distributionPausedEvent.accountType = 'split'
   distributionPausedEvent.timestamp = timestamp
   distributionPausedEvent.account = splitId
   distributionPausedEvent.logIndex = logIndex
@@ -248,7 +245,6 @@ export function handleSplitUpdated(event: SplitUpdated): void {
     ])
     let distributeFeeEvent = new AccountEventActualType(distributeFeeId)
     distributeFeeEvent.eventType = 'distributionFeeUpdatedEvent'
-    distributeFeeEvent.accountType = 'split'
     distributeFeeEvent.timestamp = timestamp
     distributeFeeEvent.account = splitId
     distributeFeeEvent.logIndex = logIdx
