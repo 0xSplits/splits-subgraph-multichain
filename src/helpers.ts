@@ -3,9 +3,6 @@ import {
   Split,
   Token,
   Transaction,
-  ControlTransferEvent,
-  FromUserControlTransferEvent,
-  ToUserControlTransferEvent,
   TokenWithdrawalEvent,
   WaterfallModule,
   VestingModule,
@@ -22,12 +19,7 @@ import {
   AccountEventActualType,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
-import {
-  JSONEncoder,
-  JSONDecoder,
-  JSONHandler,
-  JSON,
-} from 'assemblyscript-json'
+import { JSONEncoder, JSON } from 'assemblyscript-json'
 
 export const PERCENTAGE_SCALE = BigInt.fromI64(1e6 as i64)
 export const ZERO = BigInt.fromI32(0)
@@ -294,9 +286,9 @@ export function saveSplitRecipientAddedEvent(
   recipientAddedEvent.logIndex = logIdx
   recipientAddedEvent.transaction = txHash
   recipientAddedEvent.upstreamAccount = splitId
+  recipientAddedEvent.upstreamEventId = setSplitEventId
 
   let data = new Map<string, string>()
-  data.set('setSplitEvent', setSplitEventId)
   data.set('ownership', ownership.toString())
   data.set('idx', idx.toString())
   recipientAddedEvent.data = encodeDataJSON(data)
@@ -334,9 +326,9 @@ export function saveSplitRecipientRemovedEvent(
   recipientRemovedEvent.logIndex = logIdx
   recipientRemovedEvent.transaction = txHash
   recipientRemovedEvent.upstreamAccount = splitId
+  recipientRemovedEvent.upstreamEventId = setSplitEventId
 
   let data = new Map<string, string>()
-  data.set('setSplitEvent', setSplitEventId)
   data.set('idx', idx.toString())
   recipientRemovedEvent.data = encodeDataJSON(data)
 
@@ -527,11 +519,11 @@ export function saveDistributeDistributionEvent(
   distributeDistributionEvent.logIndex = logIdx
   distributeDistributionEvent.transaction = txHash
   distributeDistributionEvent.upstreamAccount = splitId
+  distributeDistributionEvent.upstreamEventId = distributionEventId
 
   let data = new Map<string, string>()
   data.set('token', tokenId)
   data.set('amount', amount.toString())
-  data.set('distributionEvent', distributionEventId)
   distributeDistributionEvent.data = encodeDataJSON(data)
 
   distributeDistributionEvent.save()
@@ -563,11 +555,11 @@ export function saveReceiveDistributionEvent(
   receiveDistributionEvent.logIndex = logIdx
   receiveDistributionEvent.transaction = txHash
   receiveDistributionEvent.upstreamAccount = splitId
+  receiveDistributionEvent.upstreamEventId = distributionEventId
 
   let data = new Map<string, string>()
   data.set('token', tokenId)
   data.set('amount', amount.toString())
-  data.set('distributionEvent', distributionEventId)
   receiveDistributionEvent.data = encodeDataJSON(data)
 
   receiveDistributionEvent.save()
@@ -625,12 +617,18 @@ export function saveControlTransferEvents(
     txHash,
     logIdx.toString(),
   ])
-  let controlTransferEvent = new ControlTransferEvent(controlTransferEventId)
+  let controlTransferEvent = new AccountEventActualType(controlTransferEventId)
+  controlTransferEvent.eventType = 'controlTransferEvent'
+  controlTransferEvent.accountType = 'split'
   controlTransferEvent.timestamp = timestamp
   controlTransferEvent.account = splitId
   controlTransferEvent.logIndex = logIdx
-  controlTransferEvent.type = type
   controlTransferEvent.transaction = txHash
+
+  let data = new Map<string, string>()
+  data.set('type', type)
+  controlTransferEvent.data = encodeDataJSON(data)
+
   controlTransferEvent.save()
 
   let fromUserControlTransferEventId = createJointId([
@@ -638,14 +636,17 @@ export function saveControlTransferEvents(
     controlTransferEventId,
     fromUserId,
   ])
-  let fromUserControlTransferEvent = new FromUserControlTransferEvent(
+  let fromUserControlTransferEvent = new AccountEventActualType(
     fromUserControlTransferEventId,
   )
+  fromUserControlTransferEvent.eventType = 'fromUserControlTransferEvent'
+  fromUserControlTransferEvent.accountType = 'split'
   fromUserControlTransferEvent.timestamp = timestamp
   fromUserControlTransferEvent.account = fromUserId
   fromUserControlTransferEvent.logIndex = logIdx
-  fromUserControlTransferEvent.controlTransferEvent = controlTransferEventId
+  fromUserControlTransferEvent.transaction = txHash
   fromUserControlTransferEvent.upstreamAccount = splitId
+  fromUserControlTransferEvent.upstreamEventId = controlTransferEventId
   fromUserControlTransferEvent.save()
 
   if (toUserId != Address.zero().toHexString()) {
@@ -654,14 +655,17 @@ export function saveControlTransferEvents(
       controlTransferEventId,
       toUserId,
     ])
-    let toUserControlTransferEvent = new ToUserControlTransferEvent(
+    let toUserControlTransferEvent = new AccountEventActualType(
       toUserControlTransferEventId,
     )
+    toUserControlTransferEvent.eventType = 'toUserControlTransferEvent'
+    toUserControlTransferEvent.accountType = 'split'
     toUserControlTransferEvent.timestamp = timestamp
     toUserControlTransferEvent.account = toUserId
     toUserControlTransferEvent.logIndex = logIdx
-    toUserControlTransferEvent.controlTransferEvent = controlTransferEventId
+    toUserControlTransferEvent.transaction = txHash
     toUserControlTransferEvent.upstreamAccount = splitId
+    toUserControlTransferEvent.upstreamEventId = controlTransferEventId
     toUserControlTransferEvent.save()
   }
 }

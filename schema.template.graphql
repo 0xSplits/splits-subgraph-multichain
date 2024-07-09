@@ -360,6 +360,13 @@ enum AccountEventType {
   receiveDistributionEvent
   distributeDistributionEvent
   withdrawalEvent
+  controlTransferEvent
+  fromUserControlTransferEvent
+  toUserControlTransferEvent
+  createVestingModuleEvent
+  createVestingStreamEvent
+  releaseVestingFundsEvent
+  receiveVestedFundsEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -526,6 +533,7 @@ enum ControlTransferType {
   transfer
 }
 
+#
 type ControlTransferEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # ct-{txHash}-${logIdx}
   timestamp: BigInt!
@@ -541,6 +549,7 @@ type ControlTransferEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "controlTransferEvent")
 }
 
+#
 type FromUserControlTransferEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # fu-ct-{txHash}-${logIdx}-${accountId}
@@ -552,6 +561,7 @@ type FromUserControlTransferEvent implements AccountEvent
   controlTransferEvent: ControlTransferEvent!
 }
 
+#
 type ToUserControlTransferEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # tu-ct-{txHash}-${logIdx}-${accountId}
@@ -563,6 +573,7 @@ type ToUserControlTransferEvent implements AccountEvent
   controlTransferEvent: ControlTransferEvent!
 }
 
+#
 type CreateVestingModuleEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # cvme-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -573,6 +584,7 @@ type CreateVestingModuleEvent implements AccountEvent @entity(immutable: true) {
   transaction: Transaction!
 }
 
+#
 type CreateVestingStreamEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # cvse-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -585,6 +597,7 @@ type CreateVestingStreamEvent implements AccountEvent @entity(immutable: true) {
   amount: BigInt!
 }
 
+#
 type ReleaseVestingFundsEvent implements AccountEvent @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
@@ -597,6 +610,7 @@ type ReleaseVestingFundsEvent implements AccountEvent @entity(immutable: true) {
   amount: BigInt!
 }
 
+#
 type ReceiveVestedFundsEvent implements AccountEvent @entity(immutable: true) {
   id: ID!
   timestamp: BigInt!
