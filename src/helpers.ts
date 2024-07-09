@@ -583,7 +583,6 @@ export function saveWithdrawalEvent(
   withdrawalEvent.account = accountId
   withdrawalEvent.logIndex = logIdx
   withdrawalEvent.transaction = txHash
-  withdrawalEvent.data = ''
   withdrawalEvent.save()
 
   withdrawEvents.push(withdrawalEventId)
@@ -638,7 +637,6 @@ export function saveControlTransferEvents(
   fromUserControlTransferEvent.transaction = txHash
   fromUserControlTransferEvent.upstreamAccount = splitId
   fromUserControlTransferEvent.upstreamEventId = controlTransferEventId
-  fromUserControlTransferEvent.data = ''
   fromUserControlTransferEvent.save()
 
   if (toUserId != Address.zero().toHexString()) {
@@ -657,7 +655,6 @@ export function saveControlTransferEvents(
     toUserControlTransferEvent.transaction = txHash
     toUserControlTransferEvent.upstreamAccount = splitId
     toUserControlTransferEvent.upstreamEventId = controlTransferEventId
-    toUserControlTransferEvent.data = ''
     toUserControlTransferEvent.save()
   }
 }

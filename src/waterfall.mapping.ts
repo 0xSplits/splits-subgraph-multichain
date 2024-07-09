@@ -132,7 +132,6 @@ export function handleCreateWaterfallModule(
   createWaterfallModuleEvent.transaction = txHash
   createWaterfallModuleEvent.logIndex = logIdx
   createWaterfallModuleEvent.account = waterfallModuleId
-  createWaterfallModuleEvent.data = ''
   createWaterfallModuleEvent.save()
 }
 
@@ -276,7 +275,6 @@ export function handleRecoverNonWaterfallFunds(
   receiveNonWaterfallFundsEvent.upstreamAccount = waterfallModuleId
   receiveNonWaterfallFundsEvent.upstreamEventId =
     recoverNonWaterfallFundsEventId
-  receiveNonWaterfallFundsEvent.data = ''
   receiveNonWaterfallFundsEvent.save()
 
   // It's a direct transfer, so treat it as a "withdrawal" for the user
@@ -366,7 +364,6 @@ function saveWaterfallRecipientAddedEvent(
   recipientAddedEvent.account = accountId
   recipientAddedEvent.upstreamAccount = waterfallModuleId
   recipientAddedEvent.upstreamEventId = createWaterfallModuleEventId
-  recipientAddedEvent.data = ''
   recipientAddedEvent.save()
 }
 

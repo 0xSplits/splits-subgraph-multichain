@@ -136,7 +136,6 @@ export function handleCreateSwapper(event: CreateSwapper): void {
   beneficiaryAddedEvent.account = beneficiary
   beneficiaryAddedEvent.upstreamAccount = swapperId
   beneficiaryAddedEvent.upstreamEventId = createSwapperEventId
-  beneficiaryAddedEvent.data = ''
   beneficiaryAddedEvent.save()
 }
 
@@ -174,7 +173,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   updateBeneficiaryEvent.transaction = txHash
   updateBeneficiaryEvent.logIndex = logIdx
   updateBeneficiaryEvent.account = swapperId
-  updateBeneficiaryEvent.data = ''
   updateBeneficiaryEvent.save()
 
   let beneficiaryAddedEventId = createJointId([
@@ -191,7 +189,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   beneficiaryAddedEvent.account = newBeneficiary
   beneficiaryAddedEvent.upstreamAccount = swapperId
   beneficiaryAddedEvent.upstreamEventId = updateBeneficiaryEventId
-  beneficiaryAddedEvent.data = ''
   beneficiaryAddedEvent.save()
 
   let beneficiaryRemovedEventId = createJointId([
@@ -208,7 +205,6 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
   beneficiaryRemovedEvent.account = oldBeneficiary
   beneficiaryRemovedEvent.upstreamAccount = swapperId
   beneficiaryRemovedEvent.upstreamEventId = updateBeneficiaryEventId
-  beneficiaryRemovedEvent.data = ''
   beneficiaryRemovedEvent.save()
 }
 
@@ -388,7 +384,6 @@ export function handleSetPairScaledOfferFactors(
   updateScaledOfferFactorOverridesEvent.transaction = txHash
   updateScaledOfferFactorOverridesEvent.logIndex = logIdx
   updateScaledOfferFactorOverridesEvent.account = swapperId
-  updateScaledOfferFactorOverridesEvent.data = ''
   updateScaledOfferFactorOverridesEvent.save()
 }
 
@@ -823,7 +818,6 @@ function updateSwapBalance(
   receiveSwappedFundsEvent.account = beneficiary
   receiveSwappedFundsEvent.upstreamAccount = swapperId
   receiveSwappedFundsEvent.upstreamEventId = swapFundsEventId
-  receiveSwappedFundsEvent.data = ''
   receiveSwappedFundsEvent.save()
 }
 

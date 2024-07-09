@@ -63,7 +63,6 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
   createVestingModuleEvent.transaction = txHash
   createVestingModuleEvent.logIndex = logIdx
   createVestingModuleEvent.account = vestingModuleId
-  createVestingModuleEvent.data = ''
   createVestingModuleEvent.save()
 }
 
@@ -183,6 +182,5 @@ export function handleReleaseFromVestingStream(
   receiveVestedFundsEvent.account = vestingModule.beneficiary
   receiveVestedFundsEvent.upstreamAccount = vestingModuleId
   receiveVestedFundsEvent.upstreamEventId = releaseVestingFundsEventId
-  receiveVestedFundsEvent.data = ''
   receiveVestedFundsEvent.save()
 }

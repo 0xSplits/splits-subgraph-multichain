@@ -274,7 +274,6 @@ export function handleTransfer(event: Transfer): void {
   sentTransferEvent.logIndex = logIdx
   sentTransferEvent.account = senderAccount.id
   sentTransferEvent.upstreamEventId = transferEventId
-  sentTransferEvent.data = ''
 
   // save transfer event for receiver
   let receivedTransferEventId = createJointId([
@@ -291,7 +290,6 @@ export function handleTransfer(event: Transfer): void {
   receivedTransferEvent.logIndex = logIdx
   receivedTransferEvent.account = receiverAccount.id
   receivedTransferEvent.upstreamEventId = transferEventId
-  receivedTransferEvent.data = ''
   receivedTransferEvent.save()
 
   // update contract balances

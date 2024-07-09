@@ -343,7 +343,6 @@ function handleLiquidSplitCreation(
   createLiquidSplitEvent.transaction = txHash
   createLiquidSplitEvent.account = liquidSplitId
   createLiquidSplitEvent.logIndex = logIdx
-  createLiquidSplitEvent.data = ''
   createLiquidSplitEvent.save()
 }
 
@@ -482,7 +481,6 @@ function saveTransferEvents(
     nftAddedEvent.logIndex = logIdx
     nftAddedEvent.upstreamAccount = liquidSplitId
     nftAddedEvent.upstreamEventId = nftTransferEventId
-    nftAddedEvent.data = ''
     nftAddedEvent.save()
   }
 
@@ -496,7 +494,6 @@ function saveTransferEvents(
     nftRemovedEvent.logIndex = logIdx
     nftRemovedEvent.upstreamAccount = liquidSplitId
     nftRemovedEvent.upstreamEventId = nftTransferEventId
-    nftRemovedEvent.data = ''
     nftRemovedEvent.save()
   }
 }

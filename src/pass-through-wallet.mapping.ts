@@ -264,7 +264,6 @@ export function handlePassThrough(event: PassThrough): void {
   passThroughFundsEvent.transaction = txHash
   passThroughFundsEvent.logIndex = logIdx
   passThroughFundsEvent.account = passThroughWalletId
-  passThroughFundsEvent.data = ''
   passThroughFundsEvent.save()
 
   for (let i: i32 = 0; i < tokenIds.length; i++) {
@@ -299,7 +298,6 @@ export function handlePassThrough(event: PassThrough): void {
   receivePassThroughFundsEvent.account = passThroughWallet.passThroughAccount
   receivePassThroughFundsEvent.upstreamAccount = passThroughWalletId
   receivePassThroughFundsEvent.upstreamEventId = passThroughFundsEventId
-  receivePassThroughFundsEvent.data = ''
   receivePassThroughFundsEvent.save()
 }
 
@@ -702,7 +700,6 @@ function updateSwapBalance(
     ownerSwapDiversifierFundsEvent.transaction = txHash
     ownerSwapDiversifierFundsEvent.logIndex = logIdx
     ownerSwapDiversifierFundsEvent.account = passThroughWalletId
-    ownerSwapDiversifierFundsEvent.data = ''
     ownerSwapDiversifierFundsEvent.save()
   }
 

@@ -61,7 +61,6 @@ export function handleExecCalls(event: ExecCalls): void {
   execEvent.logIndex = logIndex
   execEvent.upstreamAccount = event.address.toHexString()
   execEvent.transaction = transaction.id
-  execEvent.data = ''
 
   let calls = event.params.calls
 
