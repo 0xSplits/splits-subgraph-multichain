@@ -960,3 +960,19 @@ export function parseDataJSON(data: string): JSON.Obj {
   let jsonObj: JSON.Obj = <JSON.Obj>JSON.parse(data)
   return jsonObj
 }
+
+// TODO: remove if not used
+export function parseDataJSONMap(data: string): Map<string, string> {
+  let jsonObj: JSON.Obj = <JSON.Obj>JSON.parse(data)
+  let keys = jsonObj.keys
+  let map = new Map<string, string>()
+  for (let i: i32 = 0; i < keys.length; i++) {
+    let key = keys[i]
+    let value = jsonObj.getString(key)
+    if (value) {
+      map.set(key, value.toString())
+    }
+  }
+
+  return map
+}

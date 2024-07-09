@@ -377,6 +377,16 @@ enum AccountEventType {
   nftTransferEvent
   nftAddedEvent
   nftRemovedEvent
+  createSwapperEvent
+  updateSwapperBeneficiaryEvent
+  swapperBeneficiaryAddedEvent
+  swapperBeneficiaryRemovedEvent
+  updateSwapperTokenEvent
+  updateSwapperOracleEvent
+  updateDefaultScaledOfferFactorEvent
+  updateScaledOfferFactorOverridesEvent
+  swapFundsEvent
+  receiveSwappedFundsEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -774,6 +784,7 @@ type LiquidSplitNFTRemovedEvent implements AccountEvent
   nftTransferEvent: LiquidSplitNFTTransferEvent!
 }
 
+#
 type CreateSwapperEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # cswe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -788,6 +799,7 @@ type CreateSwapperEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "createSwapperEvent")
 }
 
+#
 type UpdateSwapperBeneficiaryEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # usbe-${txHash}-${logIdx}
@@ -804,6 +816,7 @@ type UpdateSwapperBeneficiaryEvent implements AccountEvent
     @derivedFrom(field: "updateSwapperEvent")
 }
 
+#
 type SwapperBeneficiaryAddedEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID!
@@ -816,6 +829,7 @@ type SwapperBeneficiaryAddedEvent implements AccountEvent
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent
 }
 
+#
 type SwapperBeneficiaryRemovedEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID!
@@ -827,6 +841,7 @@ type SwapperBeneficiaryRemovedEvent implements AccountEvent
   updateSwapperEvent: UpdateSwapperBeneficiaryEvent!
 }
 
+#
 type UpdateSwapperTokenEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # uste-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -840,6 +855,7 @@ type UpdateSwapperTokenEvent implements AccountEvent @entity(immutable: true) {
   newToken: Token!
 }
 
+#
 type UpdateSwapperOracleEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # usoe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -853,6 +869,7 @@ type UpdateSwapperOracleEvent implements AccountEvent @entity(immutable: true) {
   newOracle: Oracle!
 }
 
+#
 type UpdateSwapperDefaultScaledOfferFactorEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # usdsofe-${txHash}-${logIdx}
@@ -867,6 +884,7 @@ type UpdateSwapperDefaultScaledOfferFactorEvent implements AccountEvent
   newScaledOfferFactor: BigInt!
 }
 
+#
 type UpdateSwapperScaledOfferFactorOverridesEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # ussofoe-${txHash}-${logIdx}
@@ -878,6 +896,7 @@ type UpdateSwapperScaledOfferFactorOverridesEvent implements AccountEvent
   transaction: Transaction!
 }
 
+#
 type SwapFundsEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # sfe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -895,6 +914,7 @@ type SwapFundsEvent implements AccountEvent @entity(immutable: true) {
   recipient: ReceiveSwappedFundsEvent @derivedFrom(field: "swapFundsEvent")
 }
 
+#
 type ReceiveSwappedFundsEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # r-sfe-${txHash}-${logIdx}
   timestamp: BigInt!
