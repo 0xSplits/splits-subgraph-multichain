@@ -393,6 +393,16 @@ enum AccountEventType {
   receivePassThroughFundsEvent
   receiveOwnerSwappedDiversifierFundsEvent
   ownerSwapDiversifierFundsEvent
+  warehouseReceivedTransferEvent
+  warehouseSentTransferEvent
+  warehouseTransferEvent
+  warehouseWithdrawEvent
+  warehouseApprovalEvent
+  warehouseNonceInvalidationEvent
+  warehouseOperatorSetEvent
+  warehouseWithdrawConfigUpdateEvent
+  walletExecCallEvent
+  ownershipTransferredEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -1044,6 +1054,7 @@ type WarehouseWithdrawConfig @entity {
   paused: Boolean!
 }
 
+#
 type WarehouseReceivedTransferEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # wrte-${txHash}-${logIdx}
@@ -1054,6 +1065,7 @@ type WarehouseReceivedTransferEvent implements AccountEvent
   upstreamAccount: Account
 }
 
+#
 type WarehouseSentTransferEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # wste-${txHash}-${logIdx}
@@ -1064,6 +1076,7 @@ type WarehouseSentTransferEvent implements AccountEvent
   upstreamAccount: Account
 }
 
+#
 type WarehouseTransferEvent @entity(immutable: true) {
   id: ID! # wte-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -1077,6 +1090,7 @@ type WarehouseTransferEvent @entity(immutable: true) {
   amount: BigInt!
 }
 
+#
 type WarehouseWithdrawEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # wwe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -1092,6 +1106,7 @@ type WarehouseWithdrawEvent implements AccountEvent @entity(immutable: true) {
   reward: BigInt!
 }
 
+#
 type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # wae-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -1106,6 +1121,7 @@ type WarehouseApprovalEvent implements AccountEvent @entity(immutable: true) {
   owner: Account!
 }
 
+#
 type WarehouseNonceInvalidationEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # wnie-${txHash}-${logIdx}
@@ -1118,6 +1134,7 @@ type WarehouseNonceInvalidationEvent implements AccountEvent
   nonce: BigInt!
 }
 
+#
 type WarehouseOperatorSetEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # wose-${txHash}-${logIdx}
@@ -1132,6 +1149,7 @@ type WarehouseOperatorSetEvent implements AccountEvent
   approved: Boolean!
 }
 
+#
 type WarehouseWithdrawConfigUpdatedEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # wwce-${txHash}-${logIdx}
@@ -1154,6 +1172,7 @@ type Call @entity(immutable: true) {
   event: WalletExecCallEvent
 }
 
+#
 type WalletExecCallEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # wece-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -1165,6 +1184,7 @@ type WalletExecCallEvent implements AccountEvent @entity(immutable: true) {
   calls: [Call!] @derivedFrom(field: "event")
 }
 
+#
 type OwnershipTransferredEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # ote-{txHash}-${logIdx}

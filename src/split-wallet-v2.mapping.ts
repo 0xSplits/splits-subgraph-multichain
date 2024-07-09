@@ -6,9 +6,7 @@ import {
   SplitUpdated,
 } from '../generated/templates/SplitWalletV2/PullSplit'
 import {
-  WalletExecCallEvent,
   Call,
-  OwnershipTransferredEvent,
   Split,
   SplitRecipient,
   AccountEventActualType,
@@ -56,13 +54,15 @@ export function handleExecCalls(event: ExecCalls): void {
     logIndex.toString(),
   ])
 
-  let execEvent = new WalletExecCallEvent(eventId)
-
+  let execEvent = new AccountEventActualType(eventId)
+  execEvent.eventType = 'walletExecCallEvent'
+  execEvent.accountType = 'split'
   execEvent.timestamp = timestamp
   execEvent.account = event.address.toHexString()
   execEvent.logIndex = logIndex
   execEvent.upstreamAccount = event.address.toHexString()
   execEvent.transaction = transaction.id
+  execEvent.data = ''
 
   let calls = event.params.calls
 
@@ -99,17 +99,22 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
     logIndex.toString(),
   ])
 
-  let ownershipTransferredEvent = new OwnershipTransferredEvent(eventId)
+  let ownershipTransferredEvent = new AccountEventActualType(eventId)
+  ownershipTransferredEvent.eventType = 'ownershipTransferredEvent'
+  ownershipTransferredEvent.accountType = 'split'
   ownershipTransferredEvent.timestamp = timestamp
   ownershipTransferredEvent.account = event.address.toHexString()
   ownershipTransferredEvent.logIndex = logIndex
-  ownershipTransferredEvent.oldOwner = event.params.oldOwner.toHexString()
-  ownershipTransferredEvent.newOwner = event.params.newOwner.toHexString()
   ownershipTransferredEvent.upstreamAccount = event.address.toHexString()
   ownershipTransferredEvent.transaction = transaction.id
 
+  let data = new Map<string, string>()
+  data.set('oldOwner', event.params.oldOwner.toHexString())
+  data.set('newOwner', event.params.newOwner.toHexString())
+  ownershipTransferredEvent.data = encodeDataJSON(data)
+
   createAndUpdateAccount(
-    ownershipTransferredEvent.newOwner,
+    event.params.newOwner.toHexString(),
     event.block.number.toI32(),
     timestamp,
   )
@@ -122,12 +127,12 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
     logIndex,
     event.address.toHexString(),
     'transfer',
-    ownershipTransferredEvent.oldOwner,
-    ownershipTransferredEvent.newOwner,
+    event.params.oldOwner.toHexString(),
+    event.params.newOwner.toHexString(),
   )
 
   let split = getSplit(event.address.toHexString())
-  split.controller = ownershipTransferredEvent.newOwner
+  split.controller = event.params.newOwner.toHexString()
   split.save()
 }
 
