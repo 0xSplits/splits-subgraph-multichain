@@ -367,6 +367,12 @@ enum AccountEventType {
   createVestingStreamEvent
   releaseVestingFundsEvent
   receiveVestedFundsEvent
+  createWaterfallModuleEvent
+  waterfallRecipientAddedEvent
+  waterfallFundsEvent
+  receiveWaterfallFundsEvent
+  recoverNonWaterfallFundsEvent
+  receiveNonWaterfallFundsEvent
 }
 
 # TODO: rename to AccountEvent after removing the old AccountEvent interface
@@ -621,6 +627,7 @@ type ReceiveVestedFundsEvent implements AccountEvent @entity(immutable: true) {
   releaseVestingFundsEvent: ReleaseVestingFundsEvent!
 }
 
+#
 type CreateWaterfallModuleEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # cwme-${txHash}-${logIdx}
@@ -635,6 +642,7 @@ type CreateWaterfallModuleEvent implements AccountEvent
     @derivedFrom(field: "createWaterfallEvent")
 }
 
+#
 type WaterfallRecipientAddedEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID!
@@ -646,6 +654,7 @@ type WaterfallRecipientAddedEvent implements AccountEvent
   createWaterfallEvent: CreateWaterfallModuleEvent!
 }
 
+#
 type WaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
   id: ID! # wfe-${txHash}-${logIdx}
   timestamp: BigInt!
@@ -660,6 +669,7 @@ type WaterfallFundsEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "waterfallFundsEvent")
 }
 
+#
 type ReceiveWaterfallFundsEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # r-wfe-${txHash}-${logIdx}-${accountId}
@@ -672,6 +682,7 @@ type ReceiveWaterfallFundsEvent implements AccountEvent
   waterfallFundsEvent: WaterfallFundsEvent!
 }
 
+#
 type RecoverNonWaterfallFundsEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # rnwfe-${txHash}-${logIdx}
@@ -688,6 +699,7 @@ type RecoverNonWaterfallFundsEvent implements AccountEvent
     @derivedFrom(field: "recoverNonWaterfallFundsEvent")
 }
 
+#
 type ReceiveNonWaterfallFundsEvent implements AccountEvent
   @entity(immutable: true) {
   id: ID! # r-rnwfe-${txHash}-${logIdx}-${accountId}
