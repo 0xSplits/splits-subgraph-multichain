@@ -663,16 +663,29 @@ export function handleTokenWithdrawalEvent(
   withdrawalEventId: string,
   tokenId: string,
   amount: BigInt,
+  timestamp: BigInt,
+  txHash: string,
+  logIdx: BigInt,
+  accountId: string,
 ): void {
   let tokenWithdrawalEventId = createJointId([
     TOKEN_PREFIX,
     withdrawalEventId,
     tokenId,
   ])
-  let tokenWithdrawalEvent = new TokenWithdrawalEvent(tokenWithdrawalEventId)
-  tokenWithdrawalEvent.token = tokenId
-  tokenWithdrawalEvent.amount = amount
-  tokenWithdrawalEvent.withdrawalEvent = withdrawalEventId
+  let tokenWithdrawalEvent = new AccountEventActualType(tokenWithdrawalEventId)
+  tokenWithdrawalEvent.eventType = 'tokenWithdrawalEvent'
+  tokenWithdrawalEvent.timestamp = timestamp
+  tokenWithdrawalEvent.transaction = txHash
+  tokenWithdrawalEvent.logIndex = logIdx
+  tokenWithdrawalEvent.account = accountId
+  tokenWithdrawalEvent.upstreamEventId = withdrawalEventId
+
+  let data = new Map<string, string>()
+  data.set('token', tokenId)
+  data.set('amount', amount.toString())
+  tokenWithdrawalEvent.data = encodeDataJSON(data)
+
   tokenWithdrawalEvent.save()
 }
 

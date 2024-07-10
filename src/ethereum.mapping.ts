@@ -565,7 +565,15 @@ export function handleWithdrawal(event: Withdrawal): void {
   )
 
   if (ethAmount) {
-    handleTokenWithdrawalEvent(withdrawalEventId, ZERO_ADDRESS, ethAmount)
+    handleTokenWithdrawalEvent(
+      withdrawalEventId,
+      ZERO_ADDRESS,
+      ethAmount,
+      timestamp,
+      txHash,
+      logIdx,
+      accountId,
+    )
   }
 
   for (let i: i32 = 0; i < tokens.length; i++) {
@@ -573,6 +581,10 @@ export function handleWithdrawal(event: Withdrawal): void {
       withdrawalEventId,
       tokens[i].toHexString(),
       tokenAmounts[i],
+      timestamp,
+      txHash,
+      logIdx,
+      accountId,
     )
   }
 }

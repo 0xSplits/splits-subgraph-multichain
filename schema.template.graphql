@@ -555,6 +555,7 @@ type WithdrawalEvent implements AccountEvent @entity(immutable: true) {
     @derivedFrom(field: "withdrawalEvent")
 }
 
+#
 type TokenWithdrawalEvent @entity(immutable: true) {
   id: ID! # t-we-${txHash}-${logIdx}-${accountId}-${tokenId}
   token: Token!
