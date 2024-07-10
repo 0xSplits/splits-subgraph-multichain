@@ -224,7 +224,7 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     tokenId,
   ) as AccountEventActualType
   let data = parseDataJSON(distributionEvent.data)
-  if (!data) {
+  if (data == null) {
     throw new Error('data is null for distribution event')
   }
   let amount = data.getInteger('amount')
@@ -270,7 +270,7 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     tokenId,
   ) as AccountEventActualType
   let data = parseDataJSON(distributionEvent.data)
-  if (!data) {
+  if (data == null) {
     throw new Error('data is null for distribution event')
   }
   let amount = data.getInteger('amount')
@@ -311,7 +311,7 @@ function _getDistributionEvent(
     // same split twice, will need to add some kind of 'processed' boolean to
     // event
     let data = parseDataJSON(distEvent.data)
-    if (!data) {
+    if (data == null) {
       throw new Error('data is null for distribution event')
     }
     let token = data.getString('token')
@@ -466,7 +466,7 @@ export function handleUpdateAndDistributeETHCall(
     tokenId,
   ) as AccountEventActualType
   let data = parseDataJSON(distributionEvent.data)
-  if (!data) {
+  if (data == null) {
     throw new Error('data is null for distribution event')
   }
   let amount = data.getInteger('amount')
@@ -526,7 +526,7 @@ export function handleUpdateAndDistributeERC20Call(
     tokenId,
   ) as AccountEventActualType
   let data = parseDataJSON(distributionEvent.data)
-  if (!data) {
+  if (data == null) {
     throw new Error('data is null for distribution event')
   }
   let amount = data.getInteger('amount')

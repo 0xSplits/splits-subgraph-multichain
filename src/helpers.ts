@@ -933,6 +933,7 @@ export function getBasicContract(
 export function encodeDataJSON(data: Map<string, string>): string {
   let encoder = new JSONEncoder()
   let keys = data.keys()
+  encoder.pushObject(null)
   for (let i: i32 = 0; i < keys.length; i++) {
     let key = keys[i]
     let value = data.get(key)
@@ -940,13 +941,18 @@ export function encodeDataJSON(data: Map<string, string>): string {
       encoder.setString(key, value)
     }
   }
+  encoder.popObject()
   return encoder.toString()
 }
 
 export function parseDataJSON(data: string | null): JSON.Obj | null {
   if (!data) return null
-  let jsonObj: JSON.Obj = <JSON.Obj>JSON.parse(data)
-  return jsonObj
+  let jsonObj = JSON.parse(data)
+  if (jsonObj.isObj) {
+    return jsonObj as JSON.Obj
+  } else {
+    throw new Error('data is not a JSON object')
+  }
 }
 
 // TODO: remove if not used

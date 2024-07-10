@@ -782,16 +782,18 @@ function updateSwapBalance(
   if (!data) {
     throw new Error('data is null for swapFundsEvent')
   }
-  let inputAmountData = data.getInteger('inputAmount')
-  let outputAmountData = data.getInteger('outputAmount')
-  if (!inputAmountData) {
+  let inputAmountData = data.getString('inputAmount')
+  let outputAmountData = data.getString('outputAmount')
+  if (inputAmountData == null) {
     throw new Error('inputAmount not found in swapFundsEvent data')
   }
-  if (!outputAmountData) {
+  if (outputAmountData == null) {
     throw new Error('outputAmount not found in swapFundsEvent data')
   }
-  let newinputAmount = BigInt.fromI64(inputAmountData._num).plus(inputAmount)
-  let newOutputAmount = BigInt.fromI64(inputAmountData._num).plus(outputAmount)
+  let newinputAmount = BigInt.fromString(inputAmountData._str).plus(inputAmount)
+  let newOutputAmount = BigInt.fromString(outputAmountData._str).plus(
+    outputAmount,
+  )
 
   let dataMap = new Map<string, string>()
   dataMap.set('inputToken', inputTokenId)
