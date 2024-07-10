@@ -775,6 +775,7 @@ function updateSwapBalance(
     data.set('outputToken', outputTokenId)
     data.set('inputAmount', ZERO.toString())
     data.set('outputAmount', ZERO.toString())
+    swapFundsEvent.data = encodeDataJSON(data)
   }
 
   let data = parseDataJSON(swapFundsEvent.data)
