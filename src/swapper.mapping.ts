@@ -19,7 +19,7 @@ import {
   UnknownOracle,
   UniswapV3TWAPOracle,
   ChainlinkOracle,
-  AccountEventActualType,
+  AccountEvent,
 } from '../generated/schema'
 import {
   createJointId,
@@ -109,7 +109,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
     txHash,
     logIdx.toString(),
   ])
-  let createSwapperEvent = new AccountEventActualType(createSwapperEventId)
+  let createSwapperEvent = new AccountEvent(createSwapperEventId)
   createSwapperEvent.eventType = 'createSwapperEvent'
   createSwapperEvent.timestamp = timestamp
   createSwapperEvent.transaction = txHash
@@ -126,9 +126,7 @@ export function handleCreateSwapper(event: CreateSwapper): void {
     ADDED_PREFIX,
     createSwapperEventId,
   ])
-  let beneficiaryAddedEvent = new AccountEventActualType(
-    beneficiaryAddedEventId,
-  )
+  let beneficiaryAddedEvent = new AccountEvent(beneficiaryAddedEventId)
   beneficiaryAddedEvent.eventType = 'swapperBeneficiaryAddedEvent'
   beneficiaryAddedEvent.timestamp = timestamp
   beneficiaryAddedEvent.transaction = txHash
@@ -165,9 +163,7 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
     txHash,
     logIdx.toString(),
   ])
-  let updateBeneficiaryEvent = new AccountEventActualType(
-    updateBeneficiaryEventId,
-  )
+  let updateBeneficiaryEvent = new AccountEvent(updateBeneficiaryEventId)
   updateBeneficiaryEvent.eventType = 'updateSwapperBeneficiaryEvent'
   updateBeneficiaryEvent.timestamp = timestamp
   updateBeneficiaryEvent.transaction = txHash
@@ -179,9 +175,7 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
     ADDED_PREFIX,
     updateBeneficiaryEventId,
   ])
-  let beneficiaryAddedEvent = new AccountEventActualType(
-    beneficiaryAddedEventId,
-  )
+  let beneficiaryAddedEvent = new AccountEvent(beneficiaryAddedEventId)
   beneficiaryAddedEvent.eventType = 'swapperBeneficiaryAddedEvent'
   beneficiaryAddedEvent.timestamp = timestamp
   beneficiaryAddedEvent.transaction = txHash
@@ -195,9 +189,7 @@ export function handleSetBeneficiary(event: SetBeneficiary): void {
     REMOVED_PREFIX,
     updateBeneficiaryEventId,
   ])
-  let beneficiaryRemovedEvent = new AccountEventActualType(
-    beneficiaryRemovedEventId,
-  )
+  let beneficiaryRemovedEvent = new AccountEvent(beneficiaryRemovedEventId)
   beneficiaryRemovedEvent.eventType = 'swapperBeneficiaryRemovedEvent'
   beneficiaryRemovedEvent.timestamp = timestamp
   beneficiaryRemovedEvent.transaction = txHash
@@ -236,7 +228,7 @@ export function handleSetTokenToBeneficiary(
     txHash,
     logIdx.toString(),
   ])
-  let updateTokenEvent = new AccountEventActualType(updateTokenEventId)
+  let updateTokenEvent = new AccountEvent(updateTokenEventId)
   updateTokenEvent.eventType = 'updateSwapperTokenEvent'
   updateTokenEvent.timestamp = timestamp
   updateTokenEvent.transaction = txHash
@@ -277,7 +269,7 @@ export function handleSetOracle(event: SetOracle): void {
     txHash,
     logIdx.toString(),
   ])
-  let updateOracleEvent = new AccountEventActualType(updateOracleEventId)
+  let updateOracleEvent = new AccountEvent(updateOracleEventId)
   updateOracleEvent.eventType = 'updateSwapperOracleEvent'
   updateOracleEvent.timestamp = timestamp
   updateOracleEvent.transaction = txHash
@@ -319,7 +311,7 @@ export function handleSetDefaultScaledOfferFactor(
     txHash,
     logIdx.toString(),
   ])
-  let updateDefaultScaledOfferFactorEvent = new AccountEventActualType(
+  let updateDefaultScaledOfferFactorEvent = new AccountEvent(
     updateDefaultScaledOfferFactorEventId,
   )
   updateDefaultScaledOfferFactorEvent.eventType =
@@ -375,7 +367,7 @@ export function handleSetPairScaledOfferFactors(
     txHash,
     logIdx.toString(),
   ])
-  let updateScaledOfferFactorOverridesEvent = new AccountEventActualType(
+  let updateScaledOfferFactorOverridesEvent = new AccountEvent(
     updateScaledOfferFactorOverridesEventId,
   )
   updateScaledOfferFactorOverridesEvent.eventType =
@@ -761,9 +753,9 @@ function updateSwapBalance(
     txHash,
     logIdx.toString(),
   ])
-  let swapFundsEvent = AccountEventActualType.load(swapFundsEventId)
+  let swapFundsEvent = AccountEvent.load(swapFundsEventId)
   if (!swapFundsEvent) {
-    swapFundsEvent = new AccountEventActualType(swapFundsEventId)
+    swapFundsEvent = new AccountEvent(swapFundsEventId)
     swapFundsEvent.eventType = 'swapFundsEvent'
     swapFundsEvent.timestamp = timestamp
     swapFundsEvent.transaction = txHash
@@ -811,9 +803,7 @@ function updateSwapBalance(
     txHash,
     logIdx.toString(),
   ])
-  let receiveSwappedFundsEvent = new AccountEventActualType(
-    receiveSwappedFundsEventId,
-  )
+  let receiveSwappedFundsEvent = new AccountEvent(receiveSwappedFundsEventId)
   receiveSwappedFundsEvent.eventType = 'receiveSwappedFundsEvent'
   receiveSwappedFundsEvent.timestamp = timestamp
   receiveSwappedFundsEvent.transaction = txHash

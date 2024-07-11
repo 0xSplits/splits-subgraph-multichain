@@ -16,7 +16,7 @@ import {
   PassThroughWalletSwapBalance,
   PassThroughWalletSwapBalanceOutput,
   SwapDiversifierFundsBalance,
-  AccountEventActualType,
+  AccountEvent,
 } from '../generated/schema'
 import {
   createJointId,
@@ -87,7 +87,7 @@ export function handleCreatePassThroughWallet(
     txHash,
     logIdx.toString(),
   ])
-  let createPassThroughWalletEvent = new AccountEventActualType(
+  let createPassThroughWalletEvent = new AccountEvent(
     createPassThroughWalletEventId,
   )
   createPassThroughWalletEvent.eventType = 'createPassThroughWalletEvent'
@@ -152,7 +152,7 @@ export function handleSetPassThrough(event: SetPassThrough): void {
     txHash,
     logIdx.toString(),
   ])
-  let updatePassThroughAccountEvent = new AccountEventActualType(
+  let updatePassThroughAccountEvent = new AccountEvent(
     updatePassThroughAccountEventId,
   )
   updatePassThroughAccountEvent.eventType = 'updatePassThroughAccountEvent'
@@ -256,9 +256,7 @@ export function handlePassThrough(event: PassThrough): void {
     txHash,
     logIdx.toString(),
   ])
-  let passThroughFundsEvent = new AccountEventActualType(
-    passThroughFundsEventId,
-  )
+  let passThroughFundsEvent = new AccountEvent(passThroughFundsEventId)
   passThroughFundsEvent.eventType = 'passThroughFundsEvent'
   passThroughFundsEvent.timestamp = timestamp
   passThroughFundsEvent.transaction = txHash
@@ -288,7 +286,7 @@ export function handlePassThrough(event: PassThrough): void {
     txHash,
     logIdx.toString(),
   ])
-  let receivePassThroughFundsEvent = new AccountEventActualType(
+  let receivePassThroughFundsEvent = new AccountEvent(
     receivePassThroughFundsEventId,
   )
   receivePassThroughFundsEvent.eventType = 'receivePassThroughFundsEvent'
@@ -688,11 +686,11 @@ function updateSwapBalance(
     txHash,
     logIdx.toString(),
   ])
-  let ownerSwapDiversifierFundsEvent = AccountEventActualType.load(
+  let ownerSwapDiversifierFundsEvent = AccountEvent.load(
     ownerSwapDiversifierFundsEventId,
   )
   if (!ownerSwapDiversifierFundsEvent) {
-    ownerSwapDiversifierFundsEvent = new AccountEventActualType(
+    ownerSwapDiversifierFundsEvent = new AccountEvent(
       ownerSwapDiversifierFundsEventId,
     )
     ownerSwapDiversifierFundsEvent.eventType = 'ownerSwapDiversifierFundsEvent'
@@ -731,11 +729,11 @@ function updateSwapBalance(
     RECEIVE_PREFIX,
     swapDiversifierFundsBalanceId,
   ])
-  let receiveOwnerSwappedDiversifierFundsEvent = AccountEventActualType.load(
+  let receiveOwnerSwappedDiversifierFundsEvent = AccountEvent.load(
     receiveOwnerSwappedDiversifierFundsEventId,
   )
   if (!receiveOwnerSwappedDiversifierFundsEvent) {
-    receiveOwnerSwappedDiversifierFundsEvent = new AccountEventActualType(
+    receiveOwnerSwappedDiversifierFundsEvent = new AccountEvent(
       receiveOwnerSwappedDiversifierFundsEventId,
     )
     receiveOwnerSwappedDiversifierFundsEvent.eventType =

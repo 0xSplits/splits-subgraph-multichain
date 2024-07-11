@@ -21,8 +21,7 @@ import {
   LiquidSplit,
   SplitRecipient,
   Transaction,
-  SetSplitEvent,
-  AccountEventActualType,
+  AccountEvent,
 } from '../generated/schema'
 import {
   createJointId,
@@ -128,7 +127,7 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
 
   let txHash = call.transaction.hash.toHexString()
 
-  let setSplitEvent = _getSetSplitEvent(txHash, splitId) as SetSplitEvent
+  let setSplitEvent = _getSetSplitEvent(txHash, splitId) as AccountEvent
   let logIdx = setSplitEvent.logIndex
 
   for (let i: i32 = 0; i < accounts.length; i++) {
@@ -221,7 +220,7 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     txHash,
     splitId,
     tokenId,
-  ) as AccountEventActualType
+  ) as AccountEvent
   let data = parseDataJSON(distributionEvent.data)
   if (data == null) {
     throw new Error('data is null for distribution event')
@@ -267,7 +266,7 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     txHash,
     splitId,
     tokenId,
-  ) as AccountEventActualType
+  ) as AccountEvent
   let data = parseDataJSON(distributionEvent.data)
   if (data == null) {
     throw new Error('data is null for distribution event')
@@ -295,16 +294,14 @@ function _getDistributionEvent(
   txHash: string,
   splitId: string,
   tokenId: string,
-): AccountEventActualType | null {
+): AccountEvent | null {
   let accountId = getAccountIdForSplitEvents(splitId)
   // must exist (event handlers fire before call handlers)
   let tx = Transaction.load(txHash) as Transaction
   // must exist (event handlers fire before call handlers)
   let distEvents = tx.distributionEvents as Array<string>
   for (let i = 0; i < distEvents.length; i++) {
-    let distEvent = AccountEventActualType.load(
-      distEvents[i],
-    ) as AccountEventActualType
+    let distEvent = AccountEvent.load(distEvents[i]) as AccountEvent
     // take the earliest event that exists matching the split & token
     // note: if we want to support txns that distribute the same token for the
     // same split twice, will need to add some kind of 'processed' boolean to
@@ -329,14 +326,14 @@ function _getDistributionEvent(
 function _getSetSplitEvent(
   txHash: string,
   splitId: string,
-): SetSplitEvent | null {
+): AccountEvent | null {
   // must exist (event handlers fire before call handlers)
   let tx = Transaction.load(txHash) as Transaction
   // must exist (event handlers fire before call handlers)
   let setSplitEvents = tx.setSplitEvents as Array<string>
 
   for (let i = 0; i < setSplitEvents.length; i++) {
-    let setEvent = SetSplitEvent.load(setSplitEvents[i]) as SetSplitEvent
+    let setEvent = AccountEvent.load(setSplitEvents[i]) as AccountEvent
     // take the earliest event that exists matching the split
     // note: if we want to support txns that set the same split twice,
     // will need to add some kind of 'processed' boolean to
@@ -351,14 +348,12 @@ function _getSetSplitEvent(
 function _getWithdrawEvent(
   txHash: string,
   accountId: string,
-): AccountEventActualType | null {
+): AccountEvent | null {
   let tx = Transaction.load(txHash) as Transaction
   let withdrawEvents = tx.withdrawEvents as Array<string>
 
   for (let i = 0; i < withdrawEvents.length; i++) {
-    let withdrawEvent = AccountEventActualType.load(
-      withdrawEvents[i],
-    ) as AccountEventActualType
+    let withdrawEvent = AccountEvent.load(withdrawEvents[i]) as AccountEvent
     if (withdrawEvent.account == accountId) {
       return withdrawEvent
     }
@@ -463,7 +458,7 @@ export function handleUpdateAndDistributeETHCall(
     txHash,
     splitId,
     tokenId,
-  ) as AccountEventActualType
+  ) as AccountEvent
   let data = parseDataJSON(distributionEvent.data)
   if (data == null) {
     throw new Error('data is null for distribution event')
@@ -523,7 +518,7 @@ export function handleUpdateAndDistributeERC20Call(
     txHash,
     splitId,
     tokenId,
-  ) as AccountEventActualType
+  ) as AccountEvent
   let data = parseDataJSON(distributionEvent.data)
   if (data == null) {
     throw new Error('data is null for distribution event')
@@ -602,10 +597,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     timestamp,
   )
 
-  let withdrawEvent = _getWithdrawEvent(
-    txHash,
-    accountId,
-  ) as AccountEventActualType
+  let withdrawEvent = _getWithdrawEvent(txHash, accountId) as AccountEvent
 
   if (withdrawEth != ZERO) {
     let tokenWithdrawalEventId = createJointId([
@@ -613,9 +605,9 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       withdrawEvent.id,
       ZERO_ADDRESS,
     ])
-    let tokenWithdrawalEvent = AccountEventActualType.load(
+    let tokenWithdrawalEvent = AccountEvent.load(
       tokenWithdrawalEventId,
-    ) as AccountEventActualType
+    ) as AccountEvent
 
     let data = parseDataJSON(tokenWithdrawalEvent.data)
     if (data == null) {
@@ -643,9 +635,9 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       withdrawEvent.id,
       tokenId,
     ])
-    let tokenWithdrawalEvent = AccountEventActualType.load(
+    let tokenWithdrawalEvent = AccountEvent.load(
       tokenWithdrawalEventId,
-    ) as AccountEventActualType
+    ) as AccountEvent
 
     let data = parseDataJSON(tokenWithdrawalEvent.data)
     if (data == null) {
@@ -685,7 +677,7 @@ function _updateSplit(
   let oldRecipients = split.recipients.load()
   let oldRecipientIds = oldRecipients.map<string>((recipient) => recipient.id)
 
-  let setSplitEvent = _getSetSplitEvent(txHash, splitId) as SetSplitEvent
+  let setSplitEvent = _getSetSplitEvent(txHash, splitId) as AccountEvent
   let logIdx = setSplitEvent.logIndex
 
   let eventsAccountId = getAccountIdForSplitEvents(splitId)

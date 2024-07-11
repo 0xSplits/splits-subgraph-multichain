@@ -5,11 +5,7 @@ import {
   ReleaseFromVestingStream,
 } from '../generated/templates/VestingModule/VestingModule'
 import { VestingModule as VestingModuleTemplate } from '../generated/templates'
-import {
-  VestingModule,
-  VestingStream,
-  AccountEventActualType,
-} from '../generated/schema'
+import { VestingModule, VestingStream, AccountEvent } from '../generated/schema'
 import {
   createJointId,
   createTransactionIfMissing,
@@ -55,9 +51,7 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
     txHash,
     logIdx.toString(),
   ])
-  let createVestingModuleEvent = new AccountEventActualType(
-    createVestingModuleEventId,
-  )
+  let createVestingModuleEvent = new AccountEvent(createVestingModuleEventId)
   createVestingModuleEvent.eventType = 'createVestingModuleEvent'
   createVestingModuleEvent.timestamp = timestamp
   createVestingModuleEvent.transaction = txHash
@@ -102,9 +96,7 @@ export function handleCreateVestingStream(event: CreateVestingStream): void {
     logIdx.toString(),
   ])
 
-  let createVestingStreamEvent = new AccountEventActualType(
-    createVestingStreamEventId,
-  )
+  let createVestingStreamEvent = new AccountEvent(createVestingStreamEventId)
   createVestingStreamEvent.eventType = 'createVestingStreamEvent'
   createVestingStreamEvent.timestamp = timestamp
   createVestingStreamEvent.transaction = txHash
@@ -150,9 +142,7 @@ export function handleReleaseFromVestingStream(
     txHash,
     logIdx.toString(),
   ])
-  let releaseVestingFundsEvent = new AccountEventActualType(
-    releaseVestingFundsEventId,
-  )
+  let releaseVestingFundsEvent = new AccountEvent(releaseVestingFundsEventId)
   releaseVestingFundsEvent.eventType = 'releaseVestingFundsEvent'
   releaseVestingFundsEvent.timestamp = timestamp
   releaseVestingFundsEvent.transaction = txHash
@@ -172,9 +162,7 @@ export function handleReleaseFromVestingStream(
     vestingModule.beneficiary,
   ])
 
-  let receiveVestedFundsEvent = new AccountEventActualType(
-    receiveVestedFundsEventId,
-  )
+  let receiveVestedFundsEvent = new AccountEvent(receiveVestedFundsEventId)
   receiveVestedFundsEvent.eventType = 'receiveVestedFundsEvent'
   receiveVestedFundsEvent.timestamp = timestamp
   receiveVestedFundsEvent.transaction = txHash

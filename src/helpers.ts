@@ -15,7 +15,7 @@ import {
   ContractAccountEarnings,
   ContractAccountWithdrawals,
   ContractAccountDeposits,
-  AccountEventActualType,
+  AccountEvent,
 } from '../generated/schema'
 import { ERC20 } from '../generated/SplitMain/ERC20'
 import { JSONEncoder, JSON } from 'assemblyscript-json'
@@ -237,7 +237,7 @@ export function saveSetSplitEvent(
     txHash,
     logIdx.toString(),
   ])
-  let setEvent = new AccountEventActualType(setSplitEventId)
+  let setEvent = new AccountEvent(setSplitEventId)
   setEvent.eventType = 'setSplitEvent'
   setEvent.timestamp = timestamp
   setEvent.account = splitId
@@ -276,7 +276,7 @@ export function saveSplitRecipientAddedEvent(
     accountId,
     idx.toString(),
   ])
-  let recipientAddedEvent = new AccountEventActualType(recipientAddedEventId)
+  let recipientAddedEvent = new AccountEvent(recipientAddedEventId)
   recipientAddedEvent.eventType = 'recipientAddedEvent'
   recipientAddedEvent.timestamp = timestamp
   recipientAddedEvent.account = accountId
@@ -313,9 +313,7 @@ export function saveSplitRecipientRemovedEvent(
     accountId,
     idx.toString(),
   ])
-  let recipientRemovedEvent = new AccountEventActualType(
-    recipientRemovedEventId,
-  )
+  let recipientRemovedEvent = new AccountEvent(recipientRemovedEventId)
   recipientRemovedEvent.eventType = 'recipientRemovedEvent'
   recipientRemovedEvent.timestamp = timestamp
   recipientRemovedEvent.account = accountId
@@ -368,7 +366,7 @@ export function saveDistributeEvent(
     txHash,
     logIdx.toString(),
   ])
-  let distEvent = new AccountEventActualType(distEventId)
+  let distEvent = new AccountEvent(distEventId)
   distEvent.eventType = 'distributionEvent'
   distEvent.timestamp = timestamp
   distEvent.account = accountId
@@ -504,7 +502,7 @@ export function saveDistributeDistributionEvent(
     accountId,
   ])
 
-  let distributeDistributionEvent = new AccountEventActualType(
+  let distributeDistributionEvent = new AccountEvent(
     distributeDistributionEventId,
   )
   distributeDistributionEvent.eventType = 'distributeDistributionEvent'
@@ -539,9 +537,7 @@ export function saveReceiveDistributionEvent(
     logIdx.toString(),
     accountId,
   ])
-  let receiveDistributionEvent = new AccountEventActualType(
-    receiveDistributionEventId,
-  )
+  let receiveDistributionEvent = new AccountEvent(receiveDistributionEventId)
   receiveDistributionEvent.eventType = 'receiveDistributionEvent'
   receiveDistributionEvent.timestamp = timestamp
   receiveDistributionEvent.account = accountId
@@ -576,7 +572,7 @@ export function saveWithdrawalEvent(
     accountId,
   ])
 
-  let withdrawalEvent = new AccountEventActualType(withdrawalEventId)
+  let withdrawalEvent = new AccountEvent(withdrawalEventId)
   withdrawalEvent.eventType = 'withdrawalEvent'
   withdrawalEvent.timestamp = timestamp
   withdrawalEvent.account = accountId
@@ -608,7 +604,7 @@ export function saveControlTransferEvents(
     txHash,
     logIdx.toString(),
   ])
-  let controlTransferEvent = new AccountEventActualType(controlTransferEventId)
+  let controlTransferEvent = new AccountEvent(controlTransferEventId)
   controlTransferEvent.eventType = 'controlTransferEvent'
   controlTransferEvent.timestamp = timestamp
   controlTransferEvent.account = splitId
@@ -626,7 +622,7 @@ export function saveControlTransferEvents(
     controlTransferEventId,
     fromUserId,
   ])
-  let fromUserControlTransferEvent = new AccountEventActualType(
+  let fromUserControlTransferEvent = new AccountEvent(
     fromUserControlTransferEventId,
   )
   fromUserControlTransferEvent.eventType = 'fromUserControlTransferEvent'
@@ -644,7 +640,7 @@ export function saveControlTransferEvents(
       controlTransferEventId,
       toUserId,
     ])
-    let toUserControlTransferEvent = new AccountEventActualType(
+    let toUserControlTransferEvent = new AccountEvent(
       toUserControlTransferEventId,
     )
     toUserControlTransferEvent.eventType = 'toUserControlTransferEvent'
@@ -672,7 +668,7 @@ export function handleTokenWithdrawalEvent(
     withdrawalEventId,
     tokenId,
   ])
-  let tokenWithdrawalEvent = new AccountEventActualType(tokenWithdrawalEventId)
+  let tokenWithdrawalEvent = new AccountEvent(tokenWithdrawalEventId)
   tokenWithdrawalEvent.eventType = 'tokenWithdrawalEvent'
   tokenWithdrawalEvent.timestamp = timestamp
   tokenWithdrawalEvent.transaction = txHash

@@ -7,10 +7,7 @@ import {
   Transfer,
   Withdraw,
 } from '../generated/SplitsWarehouse/SplitsWarehouse'
-import {
-  WarehouseWithdrawConfig,
-  AccountEventActualType,
-} from '../generated/schema'
+import { WarehouseWithdrawConfig, AccountEvent } from '../generated/schema'
 import {
   MathOP,
   ZERO_ADDRESS,
@@ -72,7 +69,7 @@ export function handleWithdrawConfigUpdated(
     event.logIndex.toString(),
   ])
 
-  let withdrawConfigUpdateEvent = new AccountEventActualType(eventID)
+  let withdrawConfigUpdateEvent = new AccountEvent(eventID)
   withdrawConfigUpdateEvent.eventType = 'warehouseWithdrawConfigUpdateEvent'
   withdrawConfigUpdateEvent.timestamp = event.block.timestamp
   withdrawConfigUpdateEvent.transaction = transaction.id
@@ -107,7 +104,7 @@ export function handleNonceInvalidation(event: NonceInvalidation): void {
     logIdx.toString(),
   ])
 
-  let nonceInvalidationEvent = new AccountEventActualType(eventID)
+  let nonceInvalidationEvent = new AccountEvent(eventID)
   nonceInvalidationEvent.eventType = 'warehouseNonceInvalidationEvent'
   nonceInvalidationEvent.timestamp = event.block.timestamp
   nonceInvalidationEvent.transaction = transaction.id
@@ -151,7 +148,7 @@ export function handleOperatorSet(event: OperatorSet): void {
     event.logIndex.toString(),
   ])
 
-  let operatorSetEvent = new AccountEventActualType(eventId)
+  let operatorSetEvent = new AccountEvent(eventId)
   operatorSetEvent.eventType = 'warehouseOperatorSetEvent'
   operatorSetEvent.timestamp = timestamp
   operatorSetEvent.transaction = transaction.id
@@ -195,7 +192,7 @@ export function handleApproval(event: Approval): void {
     event.logIndex.toString(),
   ])
 
-  let approvalSetEvent = new AccountEventActualType(eventId)
+  let approvalSetEvent = new AccountEvent(eventId)
   approvalSetEvent.eventType = 'warehouseApprovalEvent'
   approvalSetEvent.timestamp = timestamp
   approvalSetEvent.transaction = transaction.id
@@ -244,7 +241,7 @@ export function handleTransfer(event: Transfer): void {
 
   saveToken(token)
 
-  let transferEvent = new AccountEventActualType(transferEventId)
+  let transferEvent = new AccountEvent(transferEventId)
   transferEvent.eventType = 'warehouseTransferEvent'
   transferEvent.timestamp = timestamp
   transferEvent.transaction = transaction.id
@@ -268,7 +265,7 @@ export function handleTransfer(event: Transfer): void {
     logIdx.toString(),
   ])
 
-  let sentTransferEvent = new AccountEventActualType(sentTransferEventId)
+  let sentTransferEvent = new AccountEvent(sentTransferEventId)
   sentTransferEvent.eventType = 'warehouseSentTransferEvent'
   sentTransferEvent.timestamp = timestamp
   sentTransferEvent.logIndex = logIdx
@@ -282,9 +279,7 @@ export function handleTransfer(event: Transfer): void {
     logIdx.toString(),
   ])
 
-  let receivedTransferEvent = new AccountEventActualType(
-    receivedTransferEventId,
-  )
+  let receivedTransferEvent = new AccountEvent(receivedTransferEventId)
   receivedTransferEvent.eventType = 'warehouseReceivedTransferEvent'
   receivedTransferEvent.timestamp = timestamp
   receivedTransferEvent.logIndex = logIdx
@@ -350,7 +345,7 @@ export function handleWithdraw(event: Withdraw): void {
 
   saveToken(event.params.token.toHexString())
 
-  let withdrawalEvent = new AccountEventActualType(withdrawEventId)
+  let withdrawalEvent = new AccountEvent(withdrawEventId)
   withdrawalEvent.eventType = 'warehouseWithdrawEvent'
   withdrawalEvent.timestamp = timestamp
   withdrawalEvent.transaction = transaction.id

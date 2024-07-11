@@ -12,12 +12,7 @@ import {
   Transfer as TransferChaos,
 } from '../generated/Chaos/ChaosSplit'
 import { LiquidSplit as LiquidSplitTemplate } from '../generated/templates'
-import {
-  LiquidSplit,
-  Holder,
-  Split,
-  AccountEventActualType,
-} from '../generated/schema'
+import { LiquidSplit, Holder, Split, AccountEvent } from '../generated/schema'
 import {
   AccountType,
   ADDED_PREFIX,
@@ -335,9 +330,7 @@ function handleLiquidSplitCreation(
     txHash,
     logIdx.toString(),
   ])
-  let createLiquidSplitEvent = new AccountEventActualType(
-    createLiquidSplitEventId,
-  )
+  let createLiquidSplitEvent = new AccountEvent(createLiquidSplitEventId)
   createLiquidSplitEvent.eventType = 'createLiquidSplitEvent'
   createLiquidSplitEvent.timestamp = timestamp
   createLiquidSplitEvent.transaction = txHash
@@ -455,7 +448,7 @@ function saveTransferEvents(
     txHash,
     logIdx.toString(),
   ])
-  let nftTransferEvent = new AccountEventActualType(nftTransferEventId)
+  let nftTransferEvent = new AccountEvent(nftTransferEventId)
   nftTransferEvent.eventType = 'nftTransferEvent'
   nftTransferEvent.timestamp = timestamp
   nftTransferEvent.transaction = txHash
@@ -473,7 +466,7 @@ function saveTransferEvents(
 
   if (toAddress != ZERO_ADDRESS) {
     let nftAddedEventId = createJointId([ADDED_PREFIX, nftTransferEventId])
-    let nftAddedEvent = new AccountEventActualType(nftAddedEventId)
+    let nftAddedEvent = new AccountEvent(nftAddedEventId)
     nftAddedEvent.eventType = 'nftAddedEvent'
     nftAddedEvent.timestamp = timestamp
     nftAddedEvent.transaction = txHash
@@ -486,7 +479,7 @@ function saveTransferEvents(
 
   if (fromAddress != ZERO_ADDRESS) {
     let nftRemovedEventId = createJointId([REMOVED_PREFIX, nftTransferEventId])
-    let nftRemovedEvent = new AccountEventActualType(nftRemovedEventId)
+    let nftRemovedEvent = new AccountEvent(nftRemovedEventId)
     nftRemovedEvent.eventType = 'nftRemovedEvent'
     nftRemovedEvent.timestamp = timestamp
     nftRemovedEvent.transaction = txHash

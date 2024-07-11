@@ -5,12 +5,7 @@ import {
   SplitDistributed,
   SplitUpdated,
 } from '../generated/templates/SplitWalletV2/PullSplit'
-import {
-  Call,
-  Split,
-  SplitRecipient,
-  AccountEventActualType,
-} from '../generated/schema'
+import { Call, Split, SplitRecipient, AccountEvent } from '../generated/schema'
 import {
   AccountType,
   DISTRIBUTION_EVENT_PREFIX,
@@ -54,7 +49,7 @@ export function handleExecCalls(event: ExecCalls): void {
     logIndex.toString(),
   ])
 
-  let execEvent = new AccountEventActualType(eventId)
+  let execEvent = new AccountEvent(eventId)
   execEvent.eventType = 'walletExecCallEvent'
   execEvent.timestamp = timestamp
   execEvent.account = event.address.toHexString()
@@ -97,7 +92,7 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
     logIndex.toString(),
   ])
 
-  let ownershipTransferredEvent = new AccountEventActualType(eventId)
+  let ownershipTransferredEvent = new AccountEvent(eventId)
   ownershipTransferredEvent.eventType = 'ownershipTransferredEvent'
   ownershipTransferredEvent.timestamp = timestamp
   ownershipTransferredEvent.account = event.address.toHexString()
@@ -149,7 +144,7 @@ export function handleSetPaused(event: SetPaused): void {
   let paused = event.params.paused
   let splitId = event.address.toHexString()
 
-  let distributionPausedEvent = new AccountEventActualType(eventId)
+  let distributionPausedEvent = new AccountEvent(eventId)
   distributionPausedEvent.eventType = 'distributionPausedEvent'
   distributionPausedEvent.timestamp = timestamp
   distributionPausedEvent.account = splitId
@@ -242,7 +237,7 @@ export function handleSplitUpdated(event: SplitUpdated): void {
       txHash,
       logIdx.toString(),
     ])
-    let distributeFeeEvent = new AccountEventActualType(distributeFeeId)
+    let distributeFeeEvent = new AccountEvent(distributeFeeId)
     distributeFeeEvent.eventType = 'distributionFeeUpdatedEvent'
     distributeFeeEvent.timestamp = timestamp
     distributeFeeEvent.account = splitId

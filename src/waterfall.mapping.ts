@@ -8,7 +8,7 @@ import { WaterfallModule as WaterfallModuleTemplate } from '../generated/templat
 import {
   WaterfallModule,
   WaterfallTranche,
-  AccountEventActualType,
+  AccountEvent,
 } from '../generated/schema'
 import {
   ADDED_PREFIX,
@@ -124,7 +124,7 @@ export function handleCreateWaterfallModule(
     txHash,
     logIdx.toString(),
   ])
-  let createWaterfallModuleEvent = new AccountEventActualType(
+  let createWaterfallModuleEvent = new AccountEvent(
     createWaterfallModuleEventId,
   )
   createWaterfallModuleEvent.eventType = 'createWaterfallModuleEvent'
@@ -200,7 +200,7 @@ export function handleWaterfallFunds(event: WaterfallFunds): void {
     txHash,
     logIdx.toString(),
   ])
-  let waterfallFundsEvent = new AccountEventActualType(waterfallFundsEventId)
+  let waterfallFundsEvent = new AccountEvent(waterfallFundsEventId)
   waterfallFundsEvent.eventType = 'waterfallFundsEvent'
   waterfallFundsEvent.timestamp = timestamp
   waterfallFundsEvent.transaction = txHash
@@ -242,7 +242,7 @@ export function handleRecoverNonWaterfallFunds(
     txHash,
     logIdx.toString(),
   ])
-  let recoverNonWaterfallFundsEvent = new AccountEventActualType(
+  let recoverNonWaterfallFundsEvent = new AccountEvent(
     recoverNonWaterfallFundsEventId,
   )
   recoverNonWaterfallFundsEvent.eventType = 'recoverNonWaterfallFundsEvent'
@@ -264,7 +264,7 @@ export function handleRecoverNonWaterfallFunds(
     recoverNonWaterfallFundsEventId,
     accountId,
   ])
-  let receiveNonWaterfallFundsEvent = new AccountEventActualType(
+  let receiveNonWaterfallFundsEvent = new AccountEvent(
     receiveNonWaterfallFundsEventId,
   )
   receiveNonWaterfallFundsEvent.eventType = 'receiveNonWaterfallFundsEvent'
@@ -356,7 +356,7 @@ function saveWaterfallRecipientAddedEvent(
     createWaterfallModuleEventId,
     accountId,
   ])
-  let recipientAddedEvent = new AccountEventActualType(recipientAddedEventId)
+  let recipientAddedEvent = new AccountEvent(recipientAddedEventId)
   recipientAddedEvent.eventType = 'waterfallRecipientAddedEvent'
   recipientAddedEvent.timestamp = timestamp
   recipientAddedEvent.transaction = txHash
@@ -391,7 +391,7 @@ function saveWaterfallRecipientReceivedFunds(
     waterfallFundsEventId,
     accountId,
   ])
-  let receiveWaterfallFundsEvent = new AccountEventActualType(
+  let receiveWaterfallFundsEvent = new AccountEvent(
     receiveWaterfallFundsEventId,
   )
   receiveWaterfallFundsEvent.eventType = 'receiveWaterfallFundsEvent'
