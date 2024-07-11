@@ -22,7 +22,6 @@ import {
   SplitRecipient,
   Transaction,
   SetSplitEvent,
-  TokenWithdrawalEvent,
   AccountEventActualType,
 } from '../generated/schema'
 import {
@@ -614,15 +613,24 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       withdrawEvent.id,
       ZERO_ADDRESS,
     ])
-    let tokenWithdrawalEvent = TokenWithdrawalEvent.load(
+    let tokenWithdrawalEvent = AccountEventActualType.load(
       tokenWithdrawalEventId,
-    ) as TokenWithdrawalEvent
+    ) as AccountEventActualType
+
+    let data = parseDataJSON(tokenWithdrawalEvent.data)
+    if (data == null) {
+      throw new Error('data is null for tokenWithdrawalEvent')
+    }
+    let amount = data.getInteger('amount')
+    if (amount == null) {
+      throw new Error('amount is null')
+    }
 
     handleTokenWithdrawal(
       splitMain.id,
       accountId,
       ZERO_ADDRESS,
-      tokenWithdrawalEvent.amount,
+      BigInt.fromI64(amount._num),
       blockNumber,
       timestamp,
     )
@@ -635,15 +643,24 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       withdrawEvent.id,
       tokenId,
     ])
-    let tokenWithdrawalEvent = TokenWithdrawalEvent.load(
+    let tokenWithdrawalEvent = AccountEventActualType.load(
       tokenWithdrawalEventId,
-    ) as TokenWithdrawalEvent
+    ) as AccountEventActualType
+
+    let data = parseDataJSON(tokenWithdrawalEvent.data)
+    if (data == null) {
+      throw new Error('data is null for tokenWithdrawalEvent')
+    }
+    let amount = data.getInteger('amount')
+    if (amount == null) {
+      throw new Error('amount is null')
+    }
 
     handleTokenWithdrawal(
       splitMain.id,
       accountId,
       tokenId,
-      tokenWithdrawalEvent.amount,
+      BigInt.fromI64(amount._num),
       blockNumber,
       timestamp,
     )

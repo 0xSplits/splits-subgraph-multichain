@@ -3,7 +3,6 @@ import {
   Split,
   Token,
   Transaction,
-  TokenWithdrawalEvent,
   WaterfallModule,
   VestingModule,
   LiquidSplit,
