@@ -1,0 +1,1 @@
+CREATE INDEX "account_events_chain_account_event_type" ON "account_events"("_gs_chain", "account", "event_type");
