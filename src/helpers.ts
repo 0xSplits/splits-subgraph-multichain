@@ -533,8 +533,7 @@ export function saveReceiveDistributionEvent(
 ): void {
   let receiveDistributionEventId = createJointId([
     RECEIVE_PREFIX,
-    txHash,
-    logIdx.toString(),
+    distributionEventId,
     accountId,
   ])
   let receiveDistributionEvent = new AccountEvent(receiveDistributionEventId)
