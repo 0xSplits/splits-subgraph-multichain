@@ -395,7 +395,7 @@ enum AccountEventType {
 
 type AccountEvent @entity {
   id: ID!
-  eventType: String!
+  eventType: AccountEventType!
   account: Account!
   timestamp: BigInt!
   upstreamAccount: Account
