@@ -348,6 +348,7 @@ enum AccountEventType {
   receiveDistributionEvent
   distributeDistributionEvent
   withdrawalEvent
+  tokenWithdrawalEvent
   controlTransferEvent
   fromUserControlTransferEvent
   toUserControlTransferEvent
