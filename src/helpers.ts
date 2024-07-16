@@ -937,10 +937,11 @@ export function getBasicContract(
   return contract
 }
 
+// Turns a Map<string, string> into a JSON string
 export function encodeDataJSON(data: Map<string, string>): string {
   let encoder = new JSONEncoder()
   let keys = data.keys()
-  encoder.pushObject(null)
+  encoder.pushObject(null) // opening curly brace
   for (let i: i32 = 0; i < keys.length; i++) {
     let key = keys[i]
     let value = data.get(key)
@@ -948,7 +949,7 @@ export function encodeDataJSON(data: Map<string, string>): string {
       encoder.setString(key, value)
     }
   }
-  encoder.popObject()
+  encoder.popObject() // closing curly brace
   return encoder.toString()
 }
 
@@ -960,22 +961,6 @@ export function parseDataJSON(data: string | null): JSON.Obj | null {
   } else {
     throw new Error('data is not a JSON object')
   }
-}
-
-// TODO: remove if not used
-export function parseDataJSONMap(data: string): Map<string, string> {
-  let jsonObj: JSON.Obj = <JSON.Obj>JSON.parse(data)
-  let keys = jsonObj.keys
-  let map = new Map<string, string>()
-  for (let i: i32 = 0; i < keys.length; i++) {
-    let key = keys[i]
-    let value = jsonObj.getString(key)
-    if (value) {
-      map.set(key, value.toString())
-    }
-  }
-
-  return map
 }
 
 export function getBigIntFromAccountEventData(
