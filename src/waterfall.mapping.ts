@@ -233,6 +233,7 @@ export function handleRecoverNonWaterfallFunds(
   saveToken(tokenId)
 
   let amount = event.params.amount
+  let accountId = event.params.recipient.toHexString()
 
   updateDistributionAmount(waterfallModuleId, tokenId, amount)
 
@@ -242,6 +243,12 @@ export function handleRecoverNonWaterfallFunds(
     txHash,
     logIdx.toString(),
   ])
+  let receiveNonWaterfallFundsEventId = createJointId([
+    RECEIVE_PREFIX,
+    recoverNonWaterfallFundsEventId,
+    accountId,
+  ])
+
   let recoverNonWaterfallFundsEvent = new AccountEvent(
     recoverNonWaterfallFundsEventId,
   )
@@ -250,6 +257,9 @@ export function handleRecoverNonWaterfallFunds(
   recoverNonWaterfallFundsEvent.transaction = txHash
   recoverNonWaterfallFundsEvent.logIndex = logIdx
   recoverNonWaterfallFundsEvent.account = waterfallModuleId
+  recoverNonWaterfallFundsEvent.upstreamAccount = accountId
+  recoverNonWaterfallFundsEvent.upstreamEventId =
+    receiveNonWaterfallFundsEventId
 
   let data = new Map<string, string>()
   data.set('amount', amount.toString())
@@ -258,12 +268,6 @@ export function handleRecoverNonWaterfallFunds(
 
   recoverNonWaterfallFundsEvent.save()
 
-  let accountId = event.params.recipient.toHexString()
-  let receiveNonWaterfallFundsEventId = createJointId([
-    RECEIVE_PREFIX,
-    recoverNonWaterfallFundsEventId,
-    accountId,
-  ])
   let receiveNonWaterfallFundsEvent = new AccountEvent(
     receiveNonWaterfallFundsEventId,
   )
