@@ -149,7 +149,6 @@ export function handleSetPaused(event: SetPaused): void {
   distributionPausedEvent.timestamp = timestamp
   distributionPausedEvent.account = splitId
   distributionPausedEvent.logIndex = logIndex
-  distributionPausedEvent.upstreamAccount = splitId
   distributionPausedEvent.transaction = transaction.id
 
   let data = new Map<string, string>()
