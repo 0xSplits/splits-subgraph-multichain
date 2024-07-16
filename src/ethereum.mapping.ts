@@ -225,11 +225,11 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
   if (data == null) {
     throw new Error('data is null for distribution event')
   }
-  let amount = data.getInteger('amount')
+  let amount = data.getString('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
-  let amountBigInt = BigInt.fromI64(amount._num)
+  let amountBigInt = BigInt.fromString(amount._str)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -271,11 +271,11 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
   if (data == null) {
     throw new Error('data is null for distribution event')
   }
-  let amount = data.getInteger('amount')
+  let amount = data.getString('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
-  let amountBigInt = BigInt.fromI64(amount._num)
+  let amountBigInt = BigInt.fromString(amount._str)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -463,11 +463,11 @@ export function handleUpdateAndDistributeETHCall(
   if (data == null) {
     throw new Error('data is null for distribution event')
   }
-  let amount = data.getInteger('amount')
+  let amount = data.getString('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
-  let amountBigInt = BigInt.fromI64(amount._num)
+  let amountBigInt = BigInt.fromString(amount._str)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -523,11 +523,11 @@ export function handleUpdateAndDistributeERC20Call(
   if (data == null) {
     throw new Error('data is null for distribution event')
   }
-  let amount = data.getInteger('amount')
+  let amount = data.getString('amount')
   if (amount == null) {
     throw new Error('amount is null')
   }
-  let amountBigInt = BigInt.fromI64(amount._num)
+  let amountBigInt = BigInt.fromString(amount._str)
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -613,7 +613,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     if (data == null) {
       throw new Error('data is null for tokenWithdrawalEvent')
     }
-    let amount = data.getInteger('amount')
+    let amount = data.getString('amount')
     if (amount == null) {
       throw new Error('amount is null')
     }
@@ -622,7 +622,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       splitMain.id,
       accountId,
       ZERO_ADDRESS,
-      BigInt.fromI64(amount._num),
+      BigInt.fromString(amount._str),
       blockNumber,
       timestamp,
     )
@@ -643,7 +643,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     if (data == null) {
       throw new Error('data is null for tokenWithdrawalEvent')
     }
-    let amount = data.getInteger('amount')
+    let amount = data.getString('amount')
     if (amount == null) {
       throw new Error('amount is null')
     }
@@ -652,7 +652,7 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       splitMain.id,
       accountId,
       tokenId,
-      BigInt.fromI64(amount._num),
+      BigInt.fromString(amount._str),
       blockNumber,
       timestamp,
     )
