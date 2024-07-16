@@ -365,7 +365,7 @@ export function handleWithdraw(event: Withdraw): void {
   addContractWithdrawals(
     warehouse.id,
     owner,
-    event.params.token.toString(),
+    event.params.token.toHexString(),
     event.params.amount,
   )
 }
