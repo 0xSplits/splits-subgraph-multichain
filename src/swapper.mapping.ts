@@ -42,7 +42,7 @@ import {
   addContractEarnings,
   addContractWithdrawals,
   encodeDataJSON,
-  parseDataJSON,
+  getBigIntFromAccountEventData,
 } from './helpers'
 
 const CREATE_SWAPPER_EVENT_PREFIX = 'cswe'
@@ -770,27 +770,21 @@ function updateSwapBalance(
     swapFundsEvent.data = encodeDataJSON(data)
   }
 
-  let data = parseDataJSON(swapFundsEvent.data)
-  if (!data) {
-    throw new Error('data is null for swapFundsEvent')
-  }
-  let inputAmountData = data.getString('inputAmount')
-  let outputAmountData = data.getString('outputAmount')
-  if (inputAmountData == null) {
-    throw new Error('inputAmount not found in swapFundsEvent data')
-  }
-  if (outputAmountData == null) {
-    throw new Error('outputAmount not found in swapFundsEvent data')
-  }
-  let newinputAmount = BigInt.fromString(inputAmountData._str).plus(inputAmount)
-  let newOutputAmount = BigInt.fromString(outputAmountData._str).plus(
-    outputAmount,
+  let inputAmountData = getBigIntFromAccountEventData(
+    swapFundsEvent,
+    'inputAmount',
   )
+  let outputAmountData = getBigIntFromAccountEventData(
+    swapFundsEvent,
+    'outputAmount',
+  )
+  let newInputAmount = inputAmountData.plus(inputAmount)
+  let newOutputAmount = outputAmountData.plus(outputAmount)
 
   let dataMap = new Map<string, string>()
   dataMap.set('inputToken', inputTokenId)
   dataMap.set('outputToken', outputTokenId)
-  dataMap.set('inputAmount', newinputAmount.toString())
+  dataMap.set('inputAmount', newInputAmount.toString())
   dataMap.set('outputAmount', newOutputAmount.toString())
 
   swapFundsEvent.data = encodeDataJSON(dataMap)

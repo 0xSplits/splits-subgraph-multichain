@@ -977,3 +977,18 @@ export function parseDataJSONMap(data: string): Map<string, string> {
 
   return map
 }
+
+export function getBigIntFromAccountEventData(
+  event: AccountEvent,
+  field: string,
+): BigInt {
+  let data = parseDataJSON(event.data)
+  if (data == null) {
+    throw new Error('data is null for account event')
+  }
+  let amount = data.getString(field)
+  if (amount == null) {
+    throw new Error(`${field} is null for account event`)
+  }
+  return BigInt.fromString(amount._str)
+}

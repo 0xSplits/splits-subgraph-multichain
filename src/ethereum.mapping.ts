@@ -44,6 +44,7 @@ import {
   AccountType,
   getBasicContract,
   parseDataJSON,
+  getBigIntFromAccountEventData,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -221,15 +222,7 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     splitId,
     tokenId,
   ) as AccountEvent
-  let data = parseDataJSON(distributionEvent.data)
-  if (data == null) {
-    throw new Error('data is null for distribution event')
-  }
-  let amount = data.getString('amount')
-  if (amount == null) {
-    throw new Error('amount is null')
-  }
-  let amountBigInt = BigInt.fromString(amount._str)
+  let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -238,7 +231,7 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     logIdx,
     splitId,
     tokenId,
-    amountBigInt,
+    amount,
     distributorAddress,
     blockNumber,
   )
@@ -267,15 +260,7 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     splitId,
     tokenId,
   ) as AccountEvent
-  let data = parseDataJSON(distributionEvent.data)
-  if (data == null) {
-    throw new Error('data is null for distribution event')
-  }
-  let amount = data.getString('amount')
-  if (amount == null) {
-    throw new Error('amount is null')
-  }
-  let amountBigInt = BigInt.fromString(amount._str)
+  let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -284,7 +269,7 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     logIdx,
     splitId,
     tokenId,
-    amountBigInt,
+    amount,
     distributorAddress,
     blockNumber,
   )
@@ -459,15 +444,7 @@ export function handleUpdateAndDistributeETHCall(
     splitId,
     tokenId,
   ) as AccountEvent
-  let data = parseDataJSON(distributionEvent.data)
-  if (data == null) {
-    throw new Error('data is null for distribution event')
-  }
-  let amount = data.getString('amount')
-  if (amount == null) {
-    throw new Error('amount is null')
-  }
-  let amountBigInt = BigInt.fromString(amount._str)
+  let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -476,7 +453,7 @@ export function handleUpdateAndDistributeETHCall(
     logIdx,
     splitId,
     tokenId,
-    amountBigInt,
+    amount,
     distributorAddress,
     blockNumber,
   )
@@ -519,15 +496,7 @@ export function handleUpdateAndDistributeERC20Call(
     splitId,
     tokenId,
   ) as AccountEvent
-  let data = parseDataJSON(distributionEvent.data)
-  if (data == null) {
-    throw new Error('data is null for distribution event')
-  }
-  let amount = data.getString('amount')
-  if (amount == null) {
-    throw new Error('amount is null')
-  }
-  let amountBigInt = BigInt.fromString(amount._str)
+  let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
     splitMain.id,
@@ -536,7 +505,7 @@ export function handleUpdateAndDistributeERC20Call(
     logIdx,
     splitId,
     tokenId,
-    amountBigInt,
+    amount,
     distributorAddress,
     blockNumber,
   )
@@ -608,21 +577,12 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     let tokenWithdrawalEvent = AccountEvent.load(
       tokenWithdrawalEventId,
     ) as AccountEvent
-
-    let data = parseDataJSON(tokenWithdrawalEvent.data)
-    if (data == null) {
-      throw new Error('data is null for tokenWithdrawalEvent')
-    }
-    let amount = data.getString('amount')
-    if (amount == null) {
-      throw new Error('amount is null')
-    }
-
+    let amount = getBigIntFromAccountEventData(tokenWithdrawalEvent, 'amount')
     handleTokenWithdrawal(
       splitMain.id,
       accountId,
       ZERO_ADDRESS,
-      BigInt.fromString(amount._str),
+      amount,
       blockNumber,
       timestamp,
     )
@@ -639,20 +599,12 @@ export function handleWithdrawCall(call: WithdrawCall): void {
       tokenWithdrawalEventId,
     ) as AccountEvent
 
-    let data = parseDataJSON(tokenWithdrawalEvent.data)
-    if (data == null) {
-      throw new Error('data is null for tokenWithdrawalEvent')
-    }
-    let amount = data.getString('amount')
-    if (amount == null) {
-      throw new Error('amount is null')
-    }
-
+    let amount = getBigIntFromAccountEventData(tokenWithdrawalEvent, 'amount')
     handleTokenWithdrawal(
       splitMain.id,
       accountId,
       tokenId,
-      BigInt.fromString(amount._str),
+      amount,
       blockNumber,
       timestamp,
     )
