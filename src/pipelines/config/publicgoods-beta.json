@@ -1,9 +1,9 @@
 {
   "deployments": [
     {
-      "id": "QmYPi9LbFxs6yRVGRWjAosNHN4CECKPkibMtXNFd89QLWY",
-      "_comment": "splits-sepolia/2.0.0"
+      "id": "QmTPYYmoyYKb3zBaTwyioXBKrMaDHUnFFZHRHxhQL4JFdp",
+      "_comment": "splits-sepolia/2.1.0"
     }
   ],
-  "secretName": "SPLITS_SUBGRAPH_V2"
+  "secretName": "SPLITS_SUBGRAPH_BETA_2_1_0"
 }
