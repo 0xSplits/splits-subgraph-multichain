@@ -5,22 +5,10 @@ import {
   SplitDistributed,
   SplitUpdated,
 } from '../generated/templates/SplitWalletV2/PullSplit'
-import {
-  WalletExecCallEvent,
-  Call,
-  OwnershipTransferredEvent,
-  DistributionPausedEvent,
-  Split,
-  SplitRecipient,
-  DistributionFeeUpdatedEvent,
-  DistributeDistributionEvent,
-  ReceiveDistributionEvent,
-} from '../generated/schema'
+import { Call, Split, SplitRecipient, AccountEvent } from '../generated/schema'
 import {
   AccountType,
-  DISTRIBUTE_PREFIX,
   DISTRIBUTION_EVENT_PREFIX,
-  RECEIVE_PREFIX,
   ZERO,
   ZERO_ADDRESS,
   addContractEarnings,
@@ -29,9 +17,11 @@ import {
   createAndUpdateAccount,
   createJointId,
   createTransactionIfMissing,
+  encodeDataJSON,
   getSplit,
   saveControlTransferEvents,
   saveDistributeEvent,
+  saveReceiveDistributionEvent,
   saveSetSplitEvent,
   saveSplitRecipientAddedEvent,
   saveSplitRecipientRemovedEvent,
@@ -59,8 +49,8 @@ export function handleExecCalls(event: ExecCalls): void {
     logIndex.toString(),
   ])
 
-  let execEvent = new WalletExecCallEvent(eventId)
-
+  let execEvent = new AccountEvent(eventId)
+  execEvent.eventType = 'walletExecCallEvent'
   execEvent.timestamp = timestamp
   execEvent.account = event.address.toHexString()
   execEvent.logIndex = logIndex
@@ -102,17 +92,21 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
     logIndex.toString(),
   ])
 
-  let ownershipTransferredEvent = new OwnershipTransferredEvent(eventId)
+  let ownershipTransferredEvent = new AccountEvent(eventId)
+  ownershipTransferredEvent.eventType = 'ownershipTransferredEvent'
   ownershipTransferredEvent.timestamp = timestamp
   ownershipTransferredEvent.account = event.address.toHexString()
   ownershipTransferredEvent.logIndex = logIndex
-  ownershipTransferredEvent.oldOwner = event.params.oldOwner.toHexString()
-  ownershipTransferredEvent.newOwner = event.params.newOwner.toHexString()
   ownershipTransferredEvent.upstreamAccount = event.address.toHexString()
   ownershipTransferredEvent.transaction = transaction.id
 
+  let data = new Map<string, string>()
+  data.set('oldOwner', event.params.oldOwner.toHexString())
+  data.set('newOwner', event.params.newOwner.toHexString())
+  ownershipTransferredEvent.data = encodeDataJSON(data)
+
   createAndUpdateAccount(
-    ownershipTransferredEvent.newOwner,
+    event.params.newOwner.toHexString(),
     event.block.number.toI32(),
     timestamp,
   )
@@ -125,12 +119,12 @@ export function handleOwnershipTransferred(event: OwnershipTransferred): void {
     logIndex,
     event.address.toHexString(),
     'transfer',
-    ownershipTransferredEvent.oldOwner,
-    ownershipTransferredEvent.newOwner,
+    event.params.oldOwner.toHexString(),
+    event.params.newOwner.toHexString(),
   )
 
   let split = getSplit(event.address.toHexString())
-  split.controller = ownershipTransferredEvent.newOwner
+  split.controller = event.params.newOwner.toHexString()
   split.save()
 }
 
@@ -147,18 +141,25 @@ export function handleSetPaused(event: SetPaused): void {
     logIndex.toString(),
   ])
 
-  let distributionPausedEvent = new DistributionPausedEvent(eventId)
+  let paused = event.params.paused
+  let splitId = event.address.toHexString()
+
+  let distributionPausedEvent = new AccountEvent(eventId)
+  distributionPausedEvent.eventType = 'distributionPausedEvent'
   distributionPausedEvent.timestamp = timestamp
-  distributionPausedEvent.account = event.address.toHexString()
+  distributionPausedEvent.account = splitId
   distributionPausedEvent.logIndex = logIndex
-  distributionPausedEvent.paused = event.params.paused
-  distributionPausedEvent.upstreamAccount = event.address.toHexString()
   distributionPausedEvent.transaction = transaction.id
+
+  let data = new Map<string, string>()
+  data.set('paused', paused.toString())
+  distributionPausedEvent.data = encodeDataJSON(data)
+
   distributionPausedEvent.save()
 
   let split = getSplit(distributionPausedEvent.account)
 
-  split.distributionsPaused = distributionPausedEvent.paused
+  split.distributionsPaused = paused
   split.save()
 }
 
@@ -235,13 +236,18 @@ export function handleSplitUpdated(event: SplitUpdated): void {
       txHash,
       logIdx.toString(),
     ])
-    let distributeFeeEvent = new DistributionFeeUpdatedEvent(distributeFeeId)
-    distributeFeeEvent.account = splitId
+    let distributeFeeEvent = new AccountEvent(distributeFeeId)
+    distributeFeeEvent.eventType = 'distributionFeeUpdatedEvent'
     distributeFeeEvent.timestamp = timestamp
+    distributeFeeEvent.account = splitId
     distributeFeeEvent.logIndex = logIdx
-    distributeFeeEvent.distributorFee = distributeFee
     distributeFeeEvent.upstreamAccount = splitId
     distributeFeeEvent.transaction = transaction.id
+
+    let data = new Map<string, string>()
+    data.set('distributorFee', distributeFee.toString())
+    distributeFeeEvent.data = encodeDataJSON(data)
+
     distributeFeeEvent.save()
   }
 
@@ -299,22 +305,16 @@ export function handleSplitDistributed(event: SplitDistributed): void {
         timestamp,
       )
 
-      let distributeDistributionEventId = createJointId([
-        DISTRIBUTE_PREFIX,
-        distributionEventId,
+      saveReceiveDistributionEvent(
+        timestamp,
+        txHash,
+        logIdx,
+        splitId,
         distributorAddress,
-      ])
-      let distributeDistributionEvent = new DistributeDistributionEvent(
-        distributeDistributionEventId,
+        tokenId,
+        distributorAmount,
+        distributionEventId,
       )
-      distributeDistributionEvent.timestamp = timestamp
-      distributeDistributionEvent.account = distributorAddress
-      distributeDistributionEvent.logIndex = logIdx
-      distributeDistributionEvent.token = tokenId
-      distributeDistributionEvent.amount = distributorAmount
-      distributeDistributionEvent.distributionEvent = distributionEventId
-      distributeDistributionEvent.upstreamAccount = splitId
-      distributeDistributionEvent.save()
     }
   }
 
@@ -324,22 +324,16 @@ export function handleSplitDistributed(event: SplitDistributed): void {
     let ownership = recipient.ownership
     let recipientAmount = amount.times(ownership).div(totalAllocation)
 
-    let receiveDistributionEventId = createJointId([
-      RECEIVE_PREFIX,
-      distributionEventId,
+    saveReceiveDistributionEvent(
+      timestamp,
+      txHash,
+      logIdx,
+      splitId,
       recipient.account,
-    ])
-    let receiveDistributionEvent = new ReceiveDistributionEvent(
-      receiveDistributionEventId,
+      tokenId,
+      recipientAmount,
+      distributionEventId,
     )
-    receiveDistributionEvent.timestamp = timestamp
-    receiveDistributionEvent.account = recipient.account
-    receiveDistributionEvent.logIndex = logIdx
-    receiveDistributionEvent.token = tokenId
-    receiveDistributionEvent.amount = recipientAmount
-    receiveDistributionEvent.distributionEvent = distributionEventId
-    receiveDistributionEvent.upstreamAccount = splitId
-    receiveDistributionEvent.save()
 
     if (split.distributeDirection == 'push') {
       addContractEarnings(splitId, recipient.id, tokenId, recipientAmount)

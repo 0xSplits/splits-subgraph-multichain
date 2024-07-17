@@ -8,12 +8,7 @@ import { WaterfallModule as WaterfallModuleTemplate } from '../generated/templat
 import {
   WaterfallModule,
   WaterfallTranche,
-  CreateWaterfallModuleEvent,
-  WaterfallRecipientAddedEvent,
-  WaterfallFundsEvent,
-  ReceiveWaterfallFundsEvent,
-  RecoverNonWaterfallFundsEvent,
-  ReceiveNonWaterfallFundsEvent,
+  AccountEvent,
 } from '../generated/schema'
 import {
   ADDED_PREFIX,
@@ -28,6 +23,7 @@ import {
   AccountType,
   addContractEarnings,
   addContractWithdrawals,
+  encodeDataJSON,
 } from './helpers'
 
 export const ZERO = BigInt.fromI32(0)
@@ -128,9 +124,10 @@ export function handleCreateWaterfallModule(
     txHash,
     logIdx.toString(),
   ])
-  let createWaterfallModuleEvent = new CreateWaterfallModuleEvent(
+  let createWaterfallModuleEvent = new AccountEvent(
     createWaterfallModuleEventId,
   )
+  createWaterfallModuleEvent.eventType = 'createWaterfallModuleEvent'
   createWaterfallModuleEvent.timestamp = timestamp
   createWaterfallModuleEvent.transaction = txHash
   createWaterfallModuleEvent.logIndex = logIdx
@@ -203,12 +200,17 @@ export function handleWaterfallFunds(event: WaterfallFunds): void {
     txHash,
     logIdx.toString(),
   ])
-  let waterfallFundsEvent = new WaterfallFundsEvent(waterfallFundsEventId)
+  let waterfallFundsEvent = new AccountEvent(waterfallFundsEventId)
+  waterfallFundsEvent.eventType = 'waterfallFundsEvent'
   waterfallFundsEvent.timestamp = timestamp
   waterfallFundsEvent.transaction = txHash
-  waterfallFundsEvent.account = waterfallModuleId
   waterfallFundsEvent.logIndex = logIdx
-  waterfallFundsEvent.amount = totalPayout
+  waterfallFundsEvent.account = waterfallModuleId
+
+  let data = new Map<string, string>()
+  data.set('amount', totalPayout.toString())
+  waterfallFundsEvent.data = encodeDataJSON(data)
+
   waterfallFundsEvent.save()
 }
 
@@ -231,6 +233,7 @@ export function handleRecoverNonWaterfallFunds(
   saveToken(tokenId)
 
   let amount = event.params.amount
+  let accountId = event.params.recipient.toHexString()
 
   updateDistributionAmount(waterfallModuleId, tokenId, amount)
 
@@ -240,32 +243,42 @@ export function handleRecoverNonWaterfallFunds(
     txHash,
     logIdx.toString(),
   ])
-  let recoverNonWaterfallFundsEvent = new RecoverNonWaterfallFundsEvent(
-    recoverNonWaterfallFundsEventId,
-  )
-  recoverNonWaterfallFundsEvent.timestamp = timestamp
-  recoverNonWaterfallFundsEvent.transaction = txHash
-  recoverNonWaterfallFundsEvent.account = waterfallModuleId
-  recoverNonWaterfallFundsEvent.logIndex = logIdx
-  recoverNonWaterfallFundsEvent.amount = amount
-  recoverNonWaterfallFundsEvent.nonWaterfallToken = tokenId
-  recoverNonWaterfallFundsEvent.save()
-
-  let accountId = event.params.recipient.toHexString()
   let receiveNonWaterfallFundsEventId = createJointId([
     RECEIVE_PREFIX,
     recoverNonWaterfallFundsEventId,
     accountId,
   ])
-  let receiveNonWaterfallFundsEvent = new ReceiveNonWaterfallFundsEvent(
+
+  let recoverNonWaterfallFundsEvent = new AccountEvent(
+    recoverNonWaterfallFundsEventId,
+  )
+  recoverNonWaterfallFundsEvent.eventType = 'recoverNonWaterfallFundsEvent'
+  recoverNonWaterfallFundsEvent.timestamp = timestamp
+  recoverNonWaterfallFundsEvent.transaction = txHash
+  recoverNonWaterfallFundsEvent.logIndex = logIdx
+  recoverNonWaterfallFundsEvent.account = waterfallModuleId
+  recoverNonWaterfallFundsEvent.upstreamAccount = accountId
+  recoverNonWaterfallFundsEvent.upstreamEventId =
+    receiveNonWaterfallFundsEventId
+
+  let data = new Map<string, string>()
+  data.set('amount', amount.toString())
+  data.set('nonWaterfallToken', tokenId)
+  recoverNonWaterfallFundsEvent.data = encodeDataJSON(data)
+
+  recoverNonWaterfallFundsEvent.save()
+
+  let receiveNonWaterfallFundsEvent = new AccountEvent(
     receiveNonWaterfallFundsEventId,
   )
+  receiveNonWaterfallFundsEvent.eventType = 'receiveNonWaterfallFundsEvent'
   receiveNonWaterfallFundsEvent.timestamp = timestamp
-  receiveNonWaterfallFundsEvent.account = accountId
+  receiveNonWaterfallFundsEvent.transaction = txHash
   receiveNonWaterfallFundsEvent.logIndex = logIdx
-  receiveNonWaterfallFundsEvent.recoverNonWaterfallFundsEvent =
-    recoverNonWaterfallFundsEventId
+  receiveNonWaterfallFundsEvent.account = accountId
   receiveNonWaterfallFundsEvent.upstreamAccount = waterfallModuleId
+  receiveNonWaterfallFundsEvent.upstreamEventId =
+    recoverNonWaterfallFundsEventId
   receiveNonWaterfallFundsEvent.save()
 
   // It's a direct transfer, so treat it as a "withdrawal" for the user
@@ -347,14 +360,14 @@ function saveWaterfallRecipientAddedEvent(
     createWaterfallModuleEventId,
     accountId,
   ])
-  let recipientAddedEvent = new WaterfallRecipientAddedEvent(
-    recipientAddedEventId,
-  )
+  let recipientAddedEvent = new AccountEvent(recipientAddedEventId)
+  recipientAddedEvent.eventType = 'waterfallRecipientAddedEvent'
   recipientAddedEvent.timestamp = timestamp
-  recipientAddedEvent.account = accountId
+  recipientAddedEvent.transaction = txHash
   recipientAddedEvent.logIndex = logIdx
-  recipientAddedEvent.createWaterfallEvent = createWaterfallModuleEventId
+  recipientAddedEvent.account = accountId
   recipientAddedEvent.upstreamAccount = waterfallModuleId
+  recipientAddedEvent.upstreamEventId = createWaterfallModuleEventId
   recipientAddedEvent.save()
 }
 
@@ -382,14 +395,21 @@ function saveWaterfallRecipientReceivedFunds(
     waterfallFundsEventId,
     accountId,
   ])
-  let receiveWaterfallFundsEvent = new ReceiveWaterfallFundsEvent(
+  let receiveWaterfallFundsEvent = new AccountEvent(
     receiveWaterfallFundsEventId,
   )
+  receiveWaterfallFundsEvent.eventType = 'receiveWaterfallFundsEvent'
   receiveWaterfallFundsEvent.timestamp = timestamp
-  receiveWaterfallFundsEvent.account = accountId
+  receiveWaterfallFundsEvent.transaction = txHash
   receiveWaterfallFundsEvent.logIndex = logIdx
-  receiveWaterfallFundsEvent.amount = amount
-  receiveWaterfallFundsEvent.waterfallFundsEvent = waterfallFundsEventId
+  receiveWaterfallFundsEvent.account = accountId
   receiveWaterfallFundsEvent.upstreamAccount = waterfallModuleId
+  receiveWaterfallFundsEvent.upstreamEventId = waterfallFundsEventId
+
+  let data = new Map<string, string>()
+  data.set('token', tokenId)
+  data.set('amount', amount.toString())
+  receiveWaterfallFundsEvent.data = encodeDataJSON(data)
+
   receiveWaterfallFundsEvent.save()
 }

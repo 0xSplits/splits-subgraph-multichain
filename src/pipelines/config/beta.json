@@ -1,9 +1,9 @@
 {
   "deployments": [
     {
-      "id": "QmeFQebC57vx1zHEQyrVf7mN9BUUpxkYLht9qJbbQKvxky",
-      "_comment": "splits-base/2.0.0"
+      "id": "QmYG5zD4fTcFAUMxiPgQ1wffUzKcCy4pd3oyMArvc7AS5N",
+      "_comment": "splits-mainnet/2.1.0"
     }
   ],
-  "secretName": "SPLITS_SUBGRAPH_V2"
+  "secretName": "SPLITS_SUBGRAPH_BETA_2_1_0"
 }

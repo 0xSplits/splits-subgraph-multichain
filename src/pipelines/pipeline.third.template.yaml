@@ -17,14 +17,6 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
-      name: waterfall_funds_event
-    referenceName: waterfall_funds_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
       name: waterfall_module
     referenceName: waterfall_module
     deployments:
@@ -33,24 +25,8 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
-      name: waterfall_recipient_added_event
-    referenceName: waterfall_recipient_added_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
       name: waterfall_tranche
     referenceName: waterfall_tranche
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: withdrawal_event
-    referenceName: withdrawal_event
     deployments:
       {{#deployments}}
       - id: {{id}}
@@ -97,88 +73,8 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
-      name: distribution_fee_updated_event
-    referenceName: distribution_fee_updated_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: distribution_paused_event
-    referenceName: distribution_paused_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
       name: warehouse_withdraw_config
     referenceName: warehouse_withdraw_config
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_received_transfer_event
-    referenceName: warehouse_received_transfer_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_sent_transfer_event
-    referenceName: warehouse_sent_transfer_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_transfer_event
-    referenceName: warehouse_transfer_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_withdraw_event
-    referenceName: warehouse_withdraw_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_approval_event
-    referenceName: warehouse_approval_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_nonce_invalidation_event
-    referenceName: warehouse_nonce_invalidation_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_operator_set_event
-    referenceName: warehouse_operator_set_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: warehouse_withdraw_config_updated_event
-    referenceName: warehouse_withdraw_config_updated_event
     deployments:
       {{#deployments}}
       - id: {{id}}
@@ -193,16 +89,8 @@ sources:
       {{/deployments}}
   - type: subgraphEntity
     entity:
-      name: wallet_exec_call_event
-    referenceName: wallet_exec_call_event
-    deployments:
-      {{#deployments}}
-      - id: {{id}}
-      {{/deployments}}
-  - type: subgraphEntity
-    entity:
-      name: ownership_transferred_event
-    referenceName: ownership_transferred_event
+      name: account_event
+    referenceName: account_event
     deployments:
       {{#deployments}}
       - id: {{id}}
@@ -227,14 +115,6 @@ sinks:
     sinkBufferMaxRows: 1
   - secretName: {{secretName}}
     type: postgres
-    table: waterfall_funds_events
-    schema: public
-    description: "Postgres sink for subgraph entity: waterfall_funds_event"
-    referenceName: postgres.waterfall_funds_event
-    sourceStreamName: waterfall_funds_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
     table: waterfall_modules
     schema: public
     description: "Postgres sink for subgraph entity: waterfall_module"
@@ -243,27 +123,11 @@ sinks:
     sinkBufferMaxRows: 1
   - secretName: {{secretName}}
     type: postgres
-    table: waterfall_recipient_added_events
-    schema: public
-    description: "Postgres sink for subgraph entity: waterfall_recipient_added_event"
-    referenceName: postgres.waterfall_recipient_added_event
-    sourceStreamName: waterfall_recipient_added_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
     table: waterfall_tranches
     schema: public
     description: "Postgres sink for subgraph entity: waterfall_tranche"
     referenceName: postgres.waterfall_tranche
     sourceStreamName: waterfall_tranche
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: withdrawal_events
-    schema: public
-    description: "Postgres sink for subgraph entity: withdrawal_event"
-    referenceName: postgres.withdrawal_event
-    sourceStreamName: withdrawal_event
     sinkBufferMaxRows: 1
   - secretName: {{secretName}}
     type: postgres
@@ -307,92 +171,11 @@ sinks:
     sinkBufferMaxRows: 1
   - secretName: {{secretName}}
     type: postgres
-    table: distribution_fee_updated_events
-    schema: public
-    description: "Postgres sink for subgraph entity: distribution_fee_updated_event"
-    referenceName: postgres.distribution_fee_updated_event
-    sourceStreamName: distribution_fee_updated_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: distribution_paused_events
-    schema: public
-    description: "Postgres sink for subgraph entity: distribution_paused_event"
-    referenceName: postgres.distribution_paused_event
-    sourceStreamName: distribution_paused_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
     table: warehouse_withdraw_configs
     schema: public
     description: "Postgres sink for subgraph entity: warehouse_withdraw_config"
     referenceName: postgres.warehouse_withdraw_config
     sourceStreamName: warehouse_withdraw_config
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_received_transfer_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_received_transfer_event"
-    referenceName: postgres.warehouse_received_transfer_event
-    sourceStreamName: warehouse_received_transfer_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_sent_transfer_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_sent_transfer_event"
-    referenceName: postgres.warehouse_sent_transfer_event
-    sourceStreamName: warehouse_sent_transfer_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_transfer_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_transfer_event"
-    referenceName: postgres.warehouse_transfer_event
-    sourceStreamName: warehouse_transfer_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_withdraw_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_withdraw_event"
-    referenceName: postgres.warehouse_withdraw_event
-    sourceStreamName: warehouse_withdraw_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_approval_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_approval_event"
-    referenceName: postgres.warehouse_approval_event
-    sourceStreamName: warehouse_approval_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_nonce_invalidation_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_nonce_invalidation_event"
-    referenceName: postgres.warehouse_nonce_invalidation_event
-    sourceStreamName: warehouse_nonce_invalidation_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_operator_set_events
-    schema: public
-    description: "Postgres sink for subgraph entity: warehouse_operator_set_event"
-    referenceName: postgres.warehouse_operator_set_event
-    sourceStreamName: warehouse_operator_set_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: warehouse_withdraw_config_updated_events
-    schema: public
-    description: "Postgres sink for subgraph entity:
-      warehouse_withdraw_config_updated_event"
-    referenceName: postgres.warehouse_withdraw_config_updated_event
-    sourceStreamName: warehouse_withdraw_config_updated_event
     sinkBufferMaxRows: 1
   - secretName: {{secretName}}
     type: postgres
@@ -404,17 +187,9 @@ sinks:
     sinkBufferMaxRows: 1
   - secretName: {{secretName}}
     type: postgres
-    table: wallet_exec_call_events
+    table: account_events
     schema: public
-    description: "Postgres sink for subgraph entity: wallet_exec_call_event"
-    referenceName: postgres.wallet_exec_call_event
-    sourceStreamName: wallet_exec_call_event
-    sinkBufferMaxRows: 1
-  - secretName: {{secretName}}
-    type: postgres
-    table: ownership_transferred_events
-    schema: public
-    description: "Postgres sink for subgraph entity: ownership_transferred_event"
-    referenceName: postgres.ownership_transferred_event
-    sourceStreamName: ownership_transferred_event
+    description: "Postgres sink for subgraph entity: account_event"
+    referenceName: postgres.account_event
+    sourceStreamName: account_event
     sinkBufferMaxRows: 1

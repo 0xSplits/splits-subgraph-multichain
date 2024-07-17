@@ -7,17 +7,7 @@ import {
   Transfer,
   Withdraw,
 } from '../generated/SplitsWarehouse/SplitsWarehouse'
-import {
-  WarehouseWithdrawConfig,
-  WarehouseWithdrawConfigUpdatedEvent,
-  WarehouseNonceInvalidationEvent,
-  WarehouseOperatorSetEvent,
-  WarehouseApprovalEvent,
-  WarehouseTransferEvent,
-  WarehouseWithdrawEvent,
-  WarehouseSentTransferEvent,
-  WarehouseReceivedTransferEvent,
-} from '../generated/schema'
+import { WarehouseWithdrawConfig, AccountEvent } from '../generated/schema'
 import {
   MathOP,
   ZERO_ADDRESS,
@@ -27,6 +17,7 @@ import {
   createAndUpdateAccount,
   createJointId,
   createTransactionIfMissing,
+  encodeDataJSON,
   getBasicContract,
   saveToken,
   updateContractTokenBalance,
@@ -78,16 +69,17 @@ export function handleWithdrawConfigUpdated(
     event.logIndex.toString(),
   ])
 
-  let withdrawConfigUpdateEvent = new WarehouseWithdrawConfigUpdatedEvent(
-    eventID,
-  )
-
+  let withdrawConfigUpdateEvent = new AccountEvent(eventID)
+  withdrawConfigUpdateEvent.eventType = 'warehouseWithdrawConfigUpdateEvent'
   withdrawConfigUpdateEvent.timestamp = event.block.timestamp
+  withdrawConfigUpdateEvent.transaction = transaction.id
   withdrawConfigUpdateEvent.account = account.id
   withdrawConfigUpdateEvent.logIndex = event.logIndex
-  withdrawConfigUpdateEvent.incentive = config.incentive
-  withdrawConfigUpdateEvent.paused = config.paused
-  withdrawConfigUpdateEvent.transaction = transaction.id
+
+  let data = new Map<string, string>()
+  data.set('incentive', config.incentive.toString())
+  data.set('paused', config.paused.toString())
+  withdrawConfigUpdateEvent.data = encodeDataJSON(data)
 
   withdrawConfigUpdateEvent.save()
 }
@@ -112,12 +104,16 @@ export function handleNonceInvalidation(event: NonceInvalidation): void {
     logIdx.toString(),
   ])
 
-  let nonceInvalidationEvent = new WarehouseNonceInvalidationEvent(eventID)
+  let nonceInvalidationEvent = new AccountEvent(eventID)
+  nonceInvalidationEvent.eventType = 'warehouseNonceInvalidationEvent'
   nonceInvalidationEvent.timestamp = event.block.timestamp
+  nonceInvalidationEvent.transaction = transaction.id
   nonceInvalidationEvent.account = account.id
   nonceInvalidationEvent.logIndex = logIdx
-  nonceInvalidationEvent.nonce = nonce
-  nonceInvalidationEvent.transaction = transaction.id
+
+  let data = new Map<string, string>()
+  data.set('nonce', nonce.toString())
+  nonceInvalidationEvent.data = encodeDataJSON(data)
 
   nonceInvalidationEvent.save()
 }
@@ -152,16 +148,17 @@ export function handleOperatorSet(event: OperatorSet): void {
     event.logIndex.toString(),
   ])
 
-  let operatorSetEvent = new WarehouseOperatorSetEvent(eventId)
-
+  let operatorSetEvent = new AccountEvent(eventId)
+  operatorSetEvent.eventType = 'warehouseOperatorSetEvent'
   operatorSetEvent.timestamp = timestamp
+  operatorSetEvent.transaction = transaction.id
   operatorSetEvent.logIndex = logIdx
   operatorSetEvent.account = ownerAccount.id
 
-  operatorSetEvent.owner = ownerAccount.id
-  operatorSetEvent.operator = operatorAccount.id
-  operatorSetEvent.approved = approved
-  operatorSetEvent.transaction = transaction.id
+  let data = new Map<string, string>()
+  data.set('owner', ownerAccount.id)
+  data.set('operator', operatorAccount.id)
+  data.set('approved', approved.toString())
 
   operatorSetEvent.save()
 }
@@ -195,16 +192,18 @@ export function handleApproval(event: Approval): void {
     event.logIndex.toString(),
   ])
 
-  let approvalSetEvent = new WarehouseApprovalEvent(eventId)
-
+  let approvalSetEvent = new AccountEvent(eventId)
+  approvalSetEvent.eventType = 'warehouseApprovalEvent'
   approvalSetEvent.timestamp = timestamp
+  approvalSetEvent.transaction = transaction.id
   approvalSetEvent.logIndex = logIdx
   approvalSetEvent.account = ownerAccount.id
 
-  approvalSetEvent.owner = ownerAccount.id
-  approvalSetEvent.spender = spenderAccount.id
-  approvalSetEvent.amount = amount
-  approvalSetEvent.transaction = transaction.id
+  let data = new Map<string, string>()
+  data.set('owner', ownerAccount.id)
+  data.set('spender', spenderAccount.id)
+  data.set('amount', amount.toString())
+  approvalSetEvent.data = encodeDataJSON(data)
 
   approvalSetEvent.save()
 }
@@ -242,16 +241,20 @@ export function handleTransfer(event: Transfer): void {
 
   saveToken(token)
 
-  let transferEvent = new WarehouseTransferEvent(transferEventId)
-
+  let transferEvent = new AccountEvent(transferEventId)
+  transferEvent.eventType = 'warehouseTransferEvent'
   transferEvent.timestamp = timestamp
-  transferEvent.logIndex = event.logIndex
-  transferEvent.caller = callerAccount.id
-  transferEvent.sender = senderAccount.id
-  transferEvent.receiver = receiverAccount.id
-  transferEvent.token = token
-  transferEvent.amount = event.params.amount
   transferEvent.transaction = transaction.id
+  transferEvent.logIndex = logIdx
+  transferEvent.account = senderAccount.id
+
+  let data = new Map<string, string>()
+  data.set('caller', callerAccount.id)
+  data.set('sender', senderAccount.id)
+  data.set('receiver', receiverAccount.id)
+  data.set('token', token)
+  data.set('amount', event.params.amount.toString())
+  transferEvent.data = encodeDataJSON(data)
 
   transferEvent.save()
 
@@ -262,12 +265,12 @@ export function handleTransfer(event: Transfer): void {
     logIdx.toString(),
   ])
 
-  let sentTransferEvent = new WarehouseSentTransferEvent(sentTransferEventId)
+  let sentTransferEvent = new AccountEvent(sentTransferEventId)
+  sentTransferEvent.eventType = 'warehouseSentTransferEvent'
   sentTransferEvent.timestamp = timestamp
   sentTransferEvent.logIndex = logIdx
   sentTransferEvent.account = senderAccount.id
-  sentTransferEvent.warehouseTransferEvent = transferEventId
-  sentTransferEvent.save()
+  sentTransferEvent.upstreamEventId = transferEventId
 
   // save transfer event for receiver
   let receivedTransferEventId = createJointId([
@@ -276,13 +279,12 @@ export function handleTransfer(event: Transfer): void {
     logIdx.toString(),
   ])
 
-  let receivedTransferEvent = new WarehouseReceivedTransferEvent(
-    receivedTransferEventId,
-  )
+  let receivedTransferEvent = new AccountEvent(receivedTransferEventId)
+  receivedTransferEvent.eventType = 'warehouseReceivedTransferEvent'
   receivedTransferEvent.timestamp = timestamp
   receivedTransferEvent.logIndex = logIdx
   receivedTransferEvent.account = receiverAccount.id
-  receivedTransferEvent.warehouseTransferEvent = transferEventId
+  receivedTransferEvent.upstreamEventId = transferEventId
   receivedTransferEvent.save()
 
   // update contract balances
@@ -304,11 +306,11 @@ export function handleTransfer(event: Transfer): void {
 
   if (sender != ZERO_ADDRESS) {
     // transfer flow
-    addContractEarnings(sender, receiver, token, transferEvent.amount)
+    addContractEarnings(sender, receiver, token, event.params.amount)
   } else if (caller != receiver) {
     // batch deposit and deposit flow
-    addContractEarnings(caller, receiver, token, transferEvent.amount)
-    addContractDeposits(warehouse.id, receiver, token, transferEvent.amount)
+    addContractEarnings(caller, receiver, token, event.params.amount)
+    addContractDeposits(warehouse.id, receiver, token, event.params.amount)
   }
 }
 
@@ -343,26 +345,28 @@ export function handleWithdraw(event: Withdraw): void {
 
   saveToken(event.params.token.toHexString())
 
-  let withdrawalEvent = new WarehouseWithdrawEvent(withdrawEventId)
-
+  let withdrawalEvent = new AccountEvent(withdrawEventId)
+  withdrawalEvent.eventType = 'warehouseWithdrawEvent'
   withdrawalEvent.timestamp = timestamp
+  withdrawalEvent.transaction = transaction.id
   withdrawalEvent.logIndex = event.logIndex
   withdrawalEvent.account = ownerAccount.id
 
-  withdrawalEvent.withdrawer = withdrawerAccount.id
-  withdrawalEvent.owner = ownerAccount.id
-  withdrawalEvent.token = event.params.token.toHexString()
-  withdrawalEvent.amount = event.params.amount
-  withdrawalEvent.reward = event.params.reward
-  withdrawalEvent.transaction = transaction.id
+  let data = new Map<string, string>()
+  data.set('withdrawer', withdrawerAccount.id)
+  data.set('owner', ownerAccount.id)
+  data.set('token', event.params.token.toHexString())
+  data.set('amount', event.params.amount.toString())
+  data.set('reward', event.params.reward.toString())
+  withdrawalEvent.data = encodeDataJSON(data)
 
   withdrawalEvent.save()
 
   addContractWithdrawals(
     warehouse.id,
     owner,
-    withdrawalEvent.token,
-    withdrawalEvent.amount,
+    event.params.token.toHexString(),
+    event.params.amount,
   )
 }
 

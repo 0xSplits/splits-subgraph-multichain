@@ -102,8 +102,6 @@ There is a migration script at scripts/migrations.ts. Before calling it you need
 
 `pnpm ts-node scripts/migrations.ts`
 
-TODO: look into optimizing event queries
-
 ### Old Subgraph/Pipeline Cleanup
 
 Once we are fully switched over to a new subgraph and pipeline, we can delete the old one. This is important so we don't continue to pay for Subgraphs and Pipelines that are no longer in use. Pipelines have to be manually deleted in the goldsky UI. You should delete both pipelines (one in Splits project and one in Splits publicgood project). Be very careful deleting pipelines, be absolutely certain we are not actively using it anymore in production.

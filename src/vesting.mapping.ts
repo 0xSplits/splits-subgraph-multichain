@@ -5,16 +5,18 @@ import {
   ReleaseFromVestingStream,
 } from '../generated/templates/VestingModule/VestingModule'
 import { VestingModule as VestingModuleTemplate } from '../generated/templates'
+import { VestingModule, VestingStream, AccountEvent } from '../generated/schema'
 import {
-  VestingModule,
-  VestingStream,
-  CreateVestingModuleEvent,
-  CreateVestingStreamEvent,
-  ReleaseVestingFundsEvent,
-  ReceiveVestedFundsEvent,
-  Account,
-} from '../generated/schema'
-import { createJointId, createTransactionIfMissing, getVestingModule, saveToken, RECEIVE_PREFIX, createAccount, updateAccount, AccountType } from "./helpers"
+  createJointId,
+  createTransactionIfMissing,
+  getVestingModule,
+  saveToken,
+  RECEIVE_PREFIX,
+  createAccount,
+  updateAccount,
+  AccountType,
+  encodeDataJSON,
+} from './helpers'
 
 export const ZERO = BigInt.fromI32(0)
 
@@ -49,9 +51,8 @@ export function handleCreateVestingModule(event: CreateVestingModule): void {
     txHash,
     logIdx.toString(),
   ])
-  let createVestingModuleEvent = new CreateVestingModuleEvent(
-    createVestingModuleEventId,
-  )
+  let createVestingModuleEvent = new AccountEvent(createVestingModuleEventId)
+  createVestingModuleEvent.eventType = 'createVestingModuleEvent'
   createVestingModuleEvent.timestamp = timestamp
   createVestingModuleEvent.transaction = txHash
   createVestingModuleEvent.logIndex = logIdx
@@ -72,7 +73,7 @@ export function handleCreateVestingStream(event: CreateVestingStream): void {
   let startTime = event.block.timestamp
   let totalAmount = event.params.amount
 
-  saveToken(tokenId);
+  saveToken(tokenId)
 
   let vestingStreamId = createJointId([vestingModuleId, streamId.toString()])
   let vestingStream = new VestingStream(vestingStreamId)
@@ -94,15 +95,19 @@ export function handleCreateVestingStream(event: CreateVestingStream): void {
     txHash,
     logIdx.toString(),
   ])
-  let createVestingStreamEvent = new CreateVestingStreamEvent(
-    createVestingStreamEventId,
-  )
+
+  let createVestingStreamEvent = new AccountEvent(createVestingStreamEventId)
+  createVestingStreamEvent.eventType = 'createVestingStreamEvent'
   createVestingStreamEvent.timestamp = timestamp
   createVestingStreamEvent.transaction = txHash
-  createVestingStreamEvent.account = vestingModuleId
   createVestingStreamEvent.logIndex = logIdx
-  createVestingStreamEvent.token = tokenId
-  createVestingStreamEvent.amount = totalAmount
+  createVestingStreamEvent.account = vestingModuleId
+
+  let data = new Map<string, string>()
+  data.set('token', tokenId)
+  data.set('amount', totalAmount.toString())
+  createVestingStreamEvent.data = encodeDataJSON(data)
+
   createVestingStreamEvent.save()
 }
 
@@ -124,7 +129,7 @@ export function handleReleaseFromVestingStream(
   let vestingStreamId = createJointId([vestingModuleId, streamId])
   // must exist
   let vestingStream = VestingStream.load(vestingStreamId) as VestingStream
-  vestingStream.claimedAmount += transferAmount
+  vestingStream.claimedAmount = vestingStream.claimedAmount.plus(transferAmount)
   vestingStream.save()
 
   // Save event
@@ -137,15 +142,18 @@ export function handleReleaseFromVestingStream(
     txHash,
     logIdx.toString(),
   ])
-  let releaseVestingFundsEvent = new ReleaseVestingFundsEvent(
-    releaseVestingFundsEventId,
-  )
+  let releaseVestingFundsEvent = new AccountEvent(releaseVestingFundsEventId)
+  releaseVestingFundsEvent.eventType = 'releaseVestingFundsEvent'
   releaseVestingFundsEvent.timestamp = timestamp
   releaseVestingFundsEvent.transaction = txHash
-  releaseVestingFundsEvent.account = vestingModuleId
   releaseVestingFundsEvent.logIndex = logIdx
-  releaseVestingFundsEvent.token = vestingStream.token
-  releaseVestingFundsEvent.amount = transferAmount
+  releaseVestingFundsEvent.account = vestingModuleId
+
+  let data = new Map<string, string>()
+  data.set('token', vestingStream.token)
+  data.set('amount', transferAmount.toString())
+  releaseVestingFundsEvent.data = encodeDataJSON(data)
+
   releaseVestingFundsEvent.save()
 
   let receiveVestedFundsEventId = createJointId([
@@ -153,13 +161,14 @@ export function handleReleaseFromVestingStream(
     releaseVestingFundsEventId,
     vestingModule.beneficiary,
   ])
-  let receiveVestedFundsEvent = new ReceiveVestedFundsEvent(
-    receiveVestedFundsEventId,
-  )
+
+  let receiveVestedFundsEvent = new AccountEvent(receiveVestedFundsEventId)
+  receiveVestedFundsEvent.eventType = 'receiveVestedFundsEvent'
   receiveVestedFundsEvent.timestamp = timestamp
-  receiveVestedFundsEvent.account = vestingModule.beneficiary
+  receiveVestedFundsEvent.transaction = txHash
   receiveVestedFundsEvent.logIndex = logIdx
-  receiveVestedFundsEvent.releaseVestingFundsEvent = releaseVestingFundsEventId
+  receiveVestedFundsEvent.account = vestingModule.beneficiary
   receiveVestedFundsEvent.upstreamAccount = vestingModuleId
+  receiveVestedFundsEvent.upstreamEventId = releaseVestingFundsEventId
   receiveVestedFundsEvent.save()
 }

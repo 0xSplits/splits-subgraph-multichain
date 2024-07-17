@@ -8,8 +8,8 @@ dotenv.config()
 const sqlFiles = [
   '../src/pipelines/migrations/20240215221224_init.sql',
   '../src/pipelines/migrations/20240313201311_secondary_table_indexes.sql',
-  '../src/pipelines/migrations/20240317220533_event_indexes.sql',
   '../src/pipelines/migrations/20240506165700_v2_indexes.sql',
+  '../src/pipelines/migrations/20240712164750_account_event_indexes.sql',
 ]
 
 const host = process.env.SUBGRAPH_HOST
