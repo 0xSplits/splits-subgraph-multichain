@@ -263,6 +263,7 @@ export function saveSplitRecipientAddedEvent(
   accountId: string,
   idx: BigInt,
   ownership: BigInt,
+  totalAllocation: BigInt,
 ): void {
   let setSplitEventId = createJointId([
     SET_SPLIT_EVENT_PREFIX,
@@ -287,6 +288,7 @@ export function saveSplitRecipientAddedEvent(
 
   let data = new Map<string, string>()
   data.set('ownership', ownership.toString())
+  data.set('totalAllocation', totalAllocation.toString())
   data.set('idx', idx.toString())
   recipientAddedEvent.data = encodeDataJSON(data)
 

@@ -71,6 +71,7 @@ function handleSplitCreated(event: SplitCreated, distributeByPush: bool): void {
       recipient.account,
       recipient.idx,
       recipient.ownership,
+      splitParams.totalAllocation,
     )
   }
 
