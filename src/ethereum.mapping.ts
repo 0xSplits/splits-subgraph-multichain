@@ -45,6 +45,7 @@ import {
   getBasicContract,
   parseDataJSON,
   getBigIntFromAccountEventData,
+  PERCENTAGE_SCALE,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -151,6 +152,7 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
       accountId,
       recipient.idx,
       percentAllocations[i],
+      PERCENTAGE_SCALE,
     )
   }
 
@@ -658,6 +660,7 @@ function _updateSplit(
         accountId,
         recipient.idx,
         percentAllocations[i],
+        PERCENTAGE_SCALE,
       )
     }
   }

@@ -211,6 +211,7 @@ export function handleSplitUpdated(event: SplitUpdated): void {
         accountId,
         recipient.idx,
         allocations[i],
+        event.params._split.totalAllocation,
       )
     }
   }

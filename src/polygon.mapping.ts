@@ -28,6 +28,7 @@ import {
   updateAccount,
   AccountType,
   getBasicContract,
+  PERCENTAGE_SCALE,
 } from './helpers'
 
 export function handleCancelControlTransfer(
@@ -123,6 +124,7 @@ export function handleCreateSplit(event: CreateSplit): void {
       accountId,
       recipient.idx,
       percentAllocations[i],
+      PERCENTAGE_SCALE,
     )
   }
 
@@ -291,6 +293,7 @@ export function handleUpdateSplit(event: UpdateSplit): void {
         accountId,
         recipient.idx,
         percentAllocations[i],
+        PERCENTAGE_SCALE,
       )
     }
   }
