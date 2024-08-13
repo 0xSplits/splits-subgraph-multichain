@@ -79,6 +79,134 @@ sources:
       {{#deployments}}
       - id: {{id}}
       {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: split_recipient
+    referenceName: split_recipient
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: split
+    referenceName: split
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swap_balance
+    referenceName: swap_balance
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swap_diversifier_funds_balance
+    referenceName: swap_diversifier_funds_balance
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swapper
+    referenceName: swapper
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: swapper_pair_override
+    referenceName: swapper_pair_override
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token
+    referenceName: token
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token_distribution
+    referenceName: token_distribution
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: transaction
+    referenceName: transaction
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: uniswap_v3twap_oracle
+    referenceName: uniswap_v3twap_oracle
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: uniswap_v3twap_pair_detail
+    referenceName: uniswap_v3twap_pair_detail
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: unknown_oracle
+    referenceName: unknown_oracle
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: vesting_module
+    referenceName: vesting_module
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: vesting_stream
+    referenceName: vesting_stream
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: waterfall_module
+    referenceName: waterfall_module
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: waterfall_tranche
+    referenceName: waterfall_tranche
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
 transforms: []
 sinks:
   - secretName: {{secretName}}
@@ -162,3 +290,132 @@ sinks:
     referenceName: postgres.pass_through_wallet_swap_balance_output
     sourceStreamName: pass_through_wallet_swap_balance_output
     sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: split_recipients
+    schema: public
+    description: "Postgres sink for subgraph entity: split_recipient"
+    referenceName: postgres.split_recipient
+    sourceStreamName: split_recipient
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: splits
+    schema: public
+    description: "Postgres sink for subgraph entity: split"
+    referenceName: postgres.split
+    sourceStreamName: split
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swap_balances
+    schema: public
+    description: "Postgres sink for subgraph entity: swap_balance"
+    referenceName: postgres.swap_balance
+    sourceStreamName: swap_balance
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swap_diversifier_funds_balances
+    schema: public
+    description: "Postgres sink for subgraph entity: swap_diversifier_funds_balance"
+    referenceName: postgres.swap_diversifier_funds_balance
+    sourceStreamName: swap_diversifier_funds_balance
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swappers
+    schema: public
+    description: "Postgres sink for subgraph entity: swapper"
+    referenceName: postgres.swapper
+    sourceStreamName: swapper
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: swapper_pair_overrides
+    schema: public
+    description: "Postgres sink for subgraph entity: swapper_pair_override"
+    referenceName: postgres.swapper_pair_override
+    sourceStreamName: swapper_pair_override
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: tokens
+    schema: public
+    description: "Postgres sink for subgraph entity: token"
+    referenceName: postgres.token
+    sourceStreamName: token
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: token_distributions
+    schema: public
+    description: "Postgres sink for subgraph entity: token_distribution"
+    referenceName: postgres.token_distribution
+    sourceStreamName: token_distribution
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: transactions
+    schema: public
+    description: "Postgres sink for subgraph entity: transaction"
+    referenceName: postgres.transaction
+    sourceStreamName: transaction
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: uniswap_v3twap_oracles
+    schema: public
+    description: "Postgres sink for subgraph entity: uniswap_v3twap_oracle"
+    referenceName: postgres.uniswap_v3twap_oracle
+    sourceStreamName: uniswap_v3twap_oracle
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: uniswap_v3twap_pair_details
+    schema: public
+    description: "Postgres sink for subgraph entity: uniswap_v3twap_pair_detail"
+    referenceName: postgres.uniswap_v3twap_pair_detail
+    sourceStreamName: uniswap_v3twap_pair_detail
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: unknown_oracles
+    schema: public
+    description: "Postgres sink for subgraph entity: unknown_oracle"
+    referenceName: postgres.unknown_oracle
+    sourceStreamName: unknown_oracle
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: vesting_modules
+    schema: public
+    description: "Postgres sink for subgraph entity: vesting_module"
+    referenceName: postgres.vesting_module
+    sourceStreamName: vesting_module
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: vesting_streams
+    schema: public
+    description: "Postgres sink for subgraph entity: vesting_stream"
+    referenceName: postgres.vesting_stream
+    sourceStreamName: vesting_stream
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: waterfall_modules
+    schema: public
+    description: "Postgres sink for subgraph entity: waterfall_module"
+    referenceName: postgres.waterfall_module
+    sourceStreamName: waterfall_module
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: waterfall_tranches
+    schema: public
+    description: "Postgres sink for subgraph entity: waterfall_tranche"
+    referenceName: postgres.waterfall_tranche
+    sourceStreamName: waterfall_tranche
+    sinkBufferMaxRows: 1
+

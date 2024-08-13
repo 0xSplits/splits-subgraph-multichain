@@ -87,7 +87,7 @@ This will add the new secret to goldsky, and update the config files for the giv
 
 - Make sure a new version of each subgraph has been deployed for each network (if changes were made). Gather the deployment ID for each new version (the ID changes with each version that gets deployed).
 - In the pipeline config file, update the deployment ID's. TODO: automate creation of config file
-- If there are new entities from your subgraph updates, you'll need to add those in `pipeline.third.template.yaml` (in both the sources and sinks section). If any entities were removed, you should remove those (it shouldn't break if you forget to remove them, just nice to keep things clean).
+- If there are new entities from your subgraph updates, you'll need to add those in `pipeline.second.template.yaml` (in both the sources and sinks section). If any entities were removed, you should remove those (it shouldn't break if you forget to remove them, just nice to keep things clean).
 - To create new pipelines, use the deploy script and pass in the version and environment (prod or beta):
 
 `pnpm ts-node scripts/pipeline/deploy.ts --version=0.0.5 --env=prod`

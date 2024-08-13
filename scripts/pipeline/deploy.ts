@@ -9,7 +9,7 @@ interface CommandLineArgs {
   project?: string
 }
 
-const NUM_LABELS = ['first', 'second', 'third']
+const NUM_LABELS = ['first', 'second']
 
 const deployPipelines = (pipelineName: string, env: 'prod' | 'beta', isPublicGoods: boolean) => {
   NUM_LABELS.forEach((numLabel) => {
