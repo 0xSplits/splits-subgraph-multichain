@@ -349,6 +349,21 @@ function _getWithdrawEvent(
   return null
 }
 
+function _getWithdrawEvents(txHash: string, accountId: string): AccountEvent[] {
+  let events: AccountEvent[] = []
+  let tx = Transaction.load(txHash) as Transaction
+  let withdrawEvents = tx.withdrawEvents as Array<string>
+
+  for (let i = 0; i < withdrawEvents.length; i++) {
+    let withdrawEvent = AccountEvent.load(withdrawEvents[i]) as AccountEvent
+    if (withdrawEvent.account == accountId) {
+      events.push(withdrawEvent)
+    }
+  }
+
+  return events
+}
+
 export function handleInitiateControlTransfer(
   event: InitiateControlTransfer,
 ): void {
@@ -554,6 +569,32 @@ export function handleWithdrawal(event: Withdrawal): void {
   }
 }
 
+function findTokenWithdrawalEvent(
+  withdrawEvents: AccountEvent[],
+  tokenId: string,
+): AccountEvent | null {
+  let tokenWithdrawalEvent: AccountEvent | null = null
+  let i = 0
+
+  while (tokenWithdrawalEvent == null && i < withdrawEvents.length) {
+    let withdrawEvent = withdrawEvents[i]
+
+    let tokenWithdrawalEventId = createJointId([
+      TOKEN_PREFIX,
+      withdrawEvent.id,
+      tokenId,
+    ])
+
+    tokenWithdrawalEvent = AccountEvent.load(
+      tokenWithdrawalEventId,
+    ) as AccountEvent
+
+    i++
+  }
+
+  return tokenWithdrawalEvent
+}
+
 export function handleWithdrawCall(call: WithdrawCall): void {
   let blockNumber = call.block.number.toI32()
   let timestamp = call.block.timestamp
@@ -568,48 +609,41 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     timestamp,
   )
 
-  let withdrawEvent = _getWithdrawEvent(txHash, accountId) as AccountEvent
+  let withdrawEvents = _getWithdrawEvents(txHash, accountId) as AccountEvent[]
 
   if (withdrawEth != ZERO) {
-    let tokenWithdrawalEventId = createJointId([
-      TOKEN_PREFIX,
-      withdrawEvent.id,
+    let tokenWithdrawalEvent = findTokenWithdrawalEvent(
+      withdrawEvents,
       ZERO_ADDRESS,
-    ])
-    let tokenWithdrawalEvent = AccountEvent.load(
-      tokenWithdrawalEventId,
-    ) as AccountEvent
-    let amount = getBigIntFromAccountEventData(tokenWithdrawalEvent, 'amount')
-    handleTokenWithdrawal(
-      splitMain.id,
-      accountId,
-      ZERO_ADDRESS,
-      amount,
-      blockNumber,
-      timestamp,
     )
+    if (tokenWithdrawalEvent) {
+      let amount = getBigIntFromAccountEventData(tokenWithdrawalEvent, 'amount')
+      handleTokenWithdrawal(
+        splitMain.id,
+        accountId,
+        ZERO_ADDRESS,
+        amount,
+        blockNumber,
+        timestamp,
+      )
+    }
   }
 
   for (let i = 0; i < tokens.length; i++) {
     let tokenId = tokens[i].toHexString()
-    let tokenWithdrawalEventId = createJointId([
-      TOKEN_PREFIX,
-      withdrawEvent.id,
-      tokenId,
-    ])
-    let tokenWithdrawalEvent = AccountEvent.load(
-      tokenWithdrawalEventId,
-    ) as AccountEvent
 
-    let amount = getBigIntFromAccountEventData(tokenWithdrawalEvent, 'amount')
-    handleTokenWithdrawal(
-      splitMain.id,
-      accountId,
-      tokenId,
-      amount,
-      blockNumber,
-      timestamp,
-    )
+    let tokenWithdrawalEvent = findTokenWithdrawalEvent(withdrawEvents, tokenId)
+    if (tokenWithdrawalEvent) {
+      let amount = getBigIntFromAccountEventData(tokenWithdrawalEvent, 'amount')
+      handleTokenWithdrawal(
+        splitMain.id,
+        accountId,
+        tokenId,
+        amount,
+        blockNumber,
+        timestamp,
+      )
+    }
   }
 }
 
