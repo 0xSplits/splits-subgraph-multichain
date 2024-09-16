@@ -24,4 +24,4 @@ if (!parsedArgs.network || !parsedArgs.version) {
 
 // Deploy the subgraph to the specified network and version
 const authToken = getGoldskyAuthToken(parsedArgs.network)
-execSync(`goldsky subgraph delete splits-${parsedArgs.network}/${parsedArgs.version} --token ${authToken}`, { stdio: 'inherit' })
+execSync(`goldsky subgraph delete splits-${parsedArgs.network}/${parsedArgs.version} --force --token ${authToken}`, { stdio: 'inherit' })
