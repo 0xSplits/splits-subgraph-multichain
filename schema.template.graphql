@@ -8,6 +8,7 @@ enum AccountType {
   user
   split
   splitV2
+  splitV2o1
   vesting
   waterfall
   liquidSplit
@@ -127,6 +128,7 @@ type Split implements Contract @entity {
   distributionsPaused: Boolean!
   distributeDirection: DistributeDirection!
   creator: Account!
+  salt: String
 }
 
 type VestingModule implements Contract @entity {
