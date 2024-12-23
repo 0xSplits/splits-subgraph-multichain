@@ -808,6 +808,7 @@ export enum AccountType {
   user,
   split,
   splitV2,
+  splitV2o1,
   vesting,
   waterfall,
   liquidSplit,

@@ -397,11 +397,61 @@ dataSources:
           handler: handlePushSplitCreated
       file: ./src/split-factory-v2.mapping.ts
   {{/splits-v2}}
+  {{#splits-v2-1}}
+  - kind: ethereum/contract
+    name: PullSplitFactoryV2o1
+    network: {{network}}
+    source:
+      address: {{{pullSplitV2o1FactoryAddress}}}
+      abi: SplitFactoryV2o1
+      startBlock: {{pullSplitV2o1FactoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Split
+      abis:
+        - name: SplitFactoryV2o1
+          file: ./abis/SplitFactoryV2.1.json
+        - name: PullSplit
+          file: ./abis/PullSplit.json
+      eventHandlers:
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address)
+          handler: handlePullSplitCreated
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,bytes32)
+          handler: handlePullSplitCreated
+      file: ./src/split-factory-v2.mapping.ts
+  - kind: ethereum/contract
+    name: PushSplitFactoryV2o1
+    network: {{network}}
+    source:
+      address: {{{pushSplitV2o1FactoryAddress}}}
+      abi: SplitFactoryV2o1
+      startBlock: {{pushSplitV2o1FactoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Split
+      abis:
+        - name: SplitFactoryV2o1
+          file: ./abis/SplitFactoryV2.1.json
+        - name: PushSplit
+          file: ./abis/PushSplit.json
+      eventHandlers:
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address)
+          handler: handlePushSplitCreated
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,bytes32)
+          handler: handlePushSplitCreated
+      file: ./src/split-factory-v2.mapping.ts
+  {{/splits-v2-1}}
 templates:
   - kind: ethereum/contract
     name: VestingModule
     network: {{network}}
-    source: 
+    source:
       abi: VestingModule
     mapping:
       kind: ethereum/events
@@ -423,7 +473,7 @@ templates:
   - kind: ethereum/contract
     name: WaterfallModule
     network: {{network}}
-    source: 
+    source:
       abi: WaterfallModule
     mapping:
       kind: ethereum/events
@@ -445,7 +495,7 @@ templates:
   - kind: ethereum/contract
     name: LiquidSplit
     network: {{network}}
-    source: 
+    source:
       abi: FullLiquidSplit
     mapping:
       kind: ethereum/events
@@ -468,7 +518,7 @@ templates:
   - kind: ethereum/contract
     name: UniV3Oracle
     network: {{network}}
-    source: 
+    source:
       abi: UniV3Oracle
     mapping:
       kind: ethereum/events
@@ -522,7 +572,7 @@ templates:
   - kind: ethereum/contract
     name: Swapper
     network: {{network}}
-    source: 
+    source:
       abi: Swapper
     mapping:
       kind: ethereum/events
@@ -560,7 +610,7 @@ templates:
   - kind: ethereum/contract
     name: PassThroughWallet
     network: {{network}}
-    source: 
+    source:
       abi: PassThroughWallet
     mapping:
       kind: ethereum/events

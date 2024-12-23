@@ -1,5 +1,6 @@
 import { BigInt } from '@graphprotocol/graph-ts'
 import { SplitCreated } from '../generated/PullSplitFactory/SplitFactoryV2'
+import { SplitCreated as SplitCreatedV2o1 } from '../generated/PullSplitFactoryV2o1/SplitFactoryV2o1'
 import { Split, SplitRecipient } from '../generated/schema'
 import {
   AccountType,
@@ -12,15 +13,22 @@ import {
 } from './helpers'
 import { SplitWalletV2 } from '../generated/templates'
 
-export function handlePullSplitCreated(event: SplitCreated): void {
+export function handlePullSplitCreated(
+  event: SplitCreated | SplitCreatedV2o1,
+): void {
   handleSplitCreated(event, false)
 }
 
-export function handlePushSplitCreated(event: SplitCreated): void {
+export function handlePushSplitCreated(
+  event: SplitCreated | SplitCreatedV2o1,
+): void {
   handleSplitCreated(event, true)
 }
 
-function handleSplitCreated(event: SplitCreated, distributeByPush: bool): void {
+function handleSplitCreated(
+  event: SplitCreated | SplitCreatedV2o1,
+  distributeByPush: bool,
+): void {
   let splitAddress = event.params.split.toHexString()
   let splitOwner = event.params.owner.toHexString()
   let splitCreator = event.params.owner.toHexString()
@@ -30,7 +38,10 @@ function handleSplitCreated(event: SplitCreated, distributeByPush: bool): void {
   let blockNumber = event.block.number.toI32()
   let splitParams = event.params.splitParams
 
-  createAccount(splitAddress, AccountType.splitV2, blockNumber, timestamp)
+  let splitType =
+    'salt' in event.params ? AccountType.splitV2o1 : AccountType.splitV2
+
+  createAccount(splitAddress, splitType, blockNumber, timestamp)
 
   let split = new Split(splitAddress)
 
@@ -45,6 +56,7 @@ function handleSplitCreated(event: SplitCreated, distributeByPush: bool): void {
   split.distributeDirection = distributeByPush ? 'push' : 'pull'
 
   split.creator = splitCreator
+  split.salt = 'salt' in event.params ? event.params.salt.toHex() : null
 
   createAndUpdateAccount(split.controller, blockNumber, timestamp)
   createAndUpdateAccount(split.creator, blockNumber, timestamp)
