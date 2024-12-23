@@ -17,5 +17,10 @@
   "liquidSplitStartBlock": "1871609",
   "recoupStartBlock": "1871849",
   "polygon": true,
-  "splits-v2": true
+  "splits-v2": true,
+  "pullSplitV2o1FactoryAddress": "'0x5cbA88D55Cec83caD5A105Ad40C8c9aF20bE21d1'",
+  "pushSplitV2o1FactoryAddress": "'0xDc6259E13ec0621e6F19026b2e49D846525548Ed'",
+  "pullSplitV2o1FactoryStartBlock": "24130166",
+  "pushSplitV2o1FactoryStartBlock": "24130166",
+  "splits-v2-1": true
 }
