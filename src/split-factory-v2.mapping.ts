@@ -1,6 +1,6 @@
 import { BigInt } from '@graphprotocol/graph-ts'
 import { SplitCreated } from '../generated/PullSplitFactory/SplitFactoryV2'
-import { SplitCreated as SplitCreatedV2o1 } from '../generated/PullSplitFactoryV2o1/SplitFactoryV2o1'
+// import { SplitCreated as SplitCreatedV2o1 } from '../generated/PullSplitFactoryV2o1/SplitFactoryV2o1'
 import { Split, SplitRecipient } from '../generated/schema'
 import {
   AccountType,
@@ -14,19 +14,22 @@ import {
 import { SplitWalletV2 } from '../generated/templates'
 
 export function handlePullSplitCreated(
-  event: SplitCreated | SplitCreatedV2o1,
+  // event: SplitCreated | SplitCreatedV2o1,
+  event: SplitCreated,
 ): void {
   handleSplitCreated(event, false)
 }
 
 export function handlePushSplitCreated(
-  event: SplitCreated | SplitCreatedV2o1,
+  // event: SplitCreated | SplitCreatedV2o1,
+  event: SplitCreated,
 ): void {
   handleSplitCreated(event, true)
 }
 
 function handleSplitCreated(
-  event: SplitCreated | SplitCreatedV2o1,
+  // event: SplitCreated | SplitCreatedV2o1,
+  event: SplitCreated,
   distributeByPush: bool,
 ): void {
   let splitAddress = event.params.split.toHexString()
@@ -38,8 +41,9 @@ function handleSplitCreated(
   let blockNumber = event.block.number.toI32()
   let splitParams = event.params.splitParams
 
-  let splitType =
-    'salt' in event.params ? AccountType.splitV2o1 : AccountType.splitV2
+  let splitType = AccountType.splitV2
+  // let splitType =
+  //   'salt' in event.params ? AccountType.splitV2o1 : AccountType.splitV2
 
   createAccount(splitAddress, splitType, blockNumber, timestamp)
 
@@ -56,7 +60,7 @@ function handleSplitCreated(
   split.distributeDirection = distributeByPush ? 'push' : 'pull'
 
   split.creator = splitCreator
-  split.salt = 'salt' in event.params ? event.params.salt.toHex() : null
+  // split.salt = 'salt' in event.params ? event.params.salt.toHex() : null
 
   createAndUpdateAccount(split.controller, blockNumber, timestamp)
   createAndUpdateAccount(split.creator, blockNumber, timestamp)
