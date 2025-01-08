@@ -644,6 +644,8 @@ function updateSwapBalance(
   let swapBalanceId = createJointId([passThroughWalletId, inputTokenId])
   let swapBalance = PassThroughWalletSwapBalance.load(swapBalanceId)
   if (!swapBalance) {
+    saveToken(inputTokenId)
+
     swapBalance = new PassThroughWalletSwapBalance(swapBalanceId)
     swapBalance.passThroughWallet = passThroughWalletId
     swapBalance.inputToken = inputTokenId
@@ -656,6 +658,8 @@ function updateSwapBalance(
   let swapBalanceOutput =
     PassThroughWalletSwapBalanceOutput.load(swapBalanceOutputId)
   if (!swapBalanceOutput) {
+    saveToken(outputTokenId)
+
     swapBalanceOutput = new PassThroughWalletSwapBalanceOutput(
       swapBalanceOutputId,
     )
