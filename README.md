@@ -92,7 +92,7 @@ This will add the new secret to goldsky, and update the config files for the giv
 
 `pnpm ts-node scripts/pipeline/deploy.ts --version=0.0.5 --env=prod`
 
-This will create 3 pipeline in each project (splits and splits-publicgoods). We need to split up into multiple pipelines due to limitations in Goldsky on the number of entities supported in a single pipeline.
+This will create 2 pipelines in each project (splits and splits-publicgoods). We need to split up into multiple pipelines due to limitations in Goldsky on the number of entities supported in a single pipeline.
 
 ### DB Migrations
 
