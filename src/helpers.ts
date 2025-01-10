@@ -819,6 +819,7 @@ function accountTypeToString(type: AccountType): string {
   if (type == AccountType.user) return 'user'
   if (type == AccountType.split) return 'split'
   if (type == AccountType.splitV2) return 'splitV2'
+  if (type == AccountType.splitV2o1) return 'splitV2o1'
   if (type == AccountType.vesting) return 'vesting'
   if (type == AccountType.waterfall) return 'waterfall'
   if (type == AccountType.liquidSplit) return 'liquidSplit'
