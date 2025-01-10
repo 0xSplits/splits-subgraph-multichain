@@ -63,6 +63,54 @@ sources:
       {{#deployments}}
       - id: {{id}}
       {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token
+    referenceName: token
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: token_distribution
+    referenceName: token_distribution
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: transaction
+    referenceName: transaction
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: chainlink_feed
+    referenceName: chainlink_feed
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: chainlink_oracle
+    referenceName: chainlink_oracle
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
+  - type: subgraphEntity
+    entity:
+      name: chainlink_pair_detail
+    referenceName: chainlink_pair_detail
+    deployments:
+      {{#deployments}}
+      - id: {{id}}
+      {{/deployments}}
 transforms: []
 sinks:
   - secretName: {{secretName}}
@@ -128,5 +176,53 @@ sinks:
     description: "Postgres sink for subgraph entity: account_event"
     referenceName: postgres.account_event
     sourceStreamName: account_event
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: tokens
+    schema: public
+    description: "Postgres sink for subgraph entity: token"
+    referenceName: postgres.token
+    sourceStreamName: token
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: token_distributions
+    schema: public
+    description: "Postgres sink for subgraph entity: token_distribution"
+    referenceName: postgres.token_distribution
+    sourceStreamName: token_distribution
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: transactions
+    schema: public
+    description: "Postgres sink for subgraph entity: transaction"
+    referenceName: postgres.transaction
+    sourceStreamName: transaction
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: chainlink_feeds
+    schema: public
+    description: "Postgres sink for subgraph entity: chainlink_feed"
+    referenceName: postgres.chainlink_feed
+    sourceStreamName: chainlink_feed
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: chainlink_oracles
+    schema: public
+    description: "Postgres sink for subgraph entity: chainlink_oracle"
+    referenceName: postgres.chainlink_oracle
+    sourceStreamName: chainlink_oracle
+    sinkBufferMaxRows: 1
+  - secretName: {{secretName}}
+    type: postgres
+    table: chainlink_pair_details
+    schema: public
+    description: "Postgres sink for subgraph entity: chainlink_pair_detail"
+    referenceName: postgres.chainlink_pair_detail
+    sourceStreamName: chainlink_pair_detail
     sinkBufferMaxRows: 1
   
