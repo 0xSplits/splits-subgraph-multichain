@@ -1,6 +1,5 @@
-import { BigInt } from '@graphprotocol/graph-ts'
+import { Address, BigInt, Bytes } from '@graphprotocol/graph-ts'
 import { SplitCreated } from '../generated/PullSplitFactory/SplitFactoryV2'
-// import { SplitCreated as SplitCreatedV2o1 } from '../generated/PullSplitFactoryV2o1/SplitFactoryV2o1'
 import { Split, SplitRecipient } from '../generated/schema'
 import {
   AccountType,
@@ -20,77 +19,120 @@ export function handlePullSplitCreated(
   handleSplitCreated(event, false)
 }
 
-export function handlePushSplitCreated(
-  // event: SplitCreated | SplitCreatedV2o1,
-  event: SplitCreated,
-): void {
+export function handlePushSplitCreated(event: SplitCreated): void {
   handleSplitCreated(event, true)
 }
 
 function handleSplitCreated(
-  // event: SplitCreated | SplitCreatedV2o1,
   event: SplitCreated,
-  distributeByPush: bool,
+  distributeByPush: boolean,
 ): void {
-  let splitAddress = event.params.split.toHexString()
-  let splitOwner = event.params.owner.toHexString()
-  let splitCreator = event.params.owner.toHexString()
+  let splitAddress = event.params.split
+  let splitOwner = event.params.owner
+  let splitCreator = event.params.owner
   let timestamp = event.block.timestamp
-  let txHash = event.transaction.hash.toHexString()
-  let logIdx = event.logIndex
   let blockNumber = event.block.number.toI32()
   let splitParams = event.params.splitParams
 
-  let splitType = AccountType.splitV2
-  // let splitType =
-  //   'salt' in event.params ? AccountType.splitV2o1 : AccountType.splitV2
+  _handleSplitCreated({
+    splitAddress,
+    splitOwner,
+    splitCreator,
+    timestamp,
+    hash: event.transaction.hash,
+    logIndex: event.logIndex,
+    blockNumber,
+    splitParams: {
+      distributionIncentive: splitParams.distributionIncentive,
+      allocations: splitParams.allocations,
+      recipients: splitParams.recipients,
+      totalAllocation: splitParams.totalAllocation,
+    },
+    splitType: AccountType.splitV2,
+    distributeByPush,
+    salt: null,
+  })
+}
 
-  createAccount(splitAddress, splitType, blockNumber, timestamp)
+class SplitCreatedParams {
+  timestamp: BigInt
+  splitOwner: Address
+  splitCreator: Address
+  splitAddress: Address
+  distributeByPush: boolean
+  hash: Bytes
+  logIndex: BigInt
+  blockNumber: i32
+  splitParams: SplitParams
+  splitType: AccountType
+  salt: string | null
+}
+
+class SplitParams {
+  distributionIncentive: i32
+  recipients: Address[]
+  allocations: BigInt[]
+  totalAllocation: BigInt
+}
+
+export function _handleSplitCreated(params: SplitCreatedParams): void {
+  let splitAddress = params.splitAddress.toHexString()
+  let splitOwner = params.splitOwner.toHexString()
+  let splitCreator = params.splitCreator.toHexString()
+  let txHash = params.hash.toHexString()
+  let logIdx = params.logIndex
+
+  createAccount(
+    splitAddress,
+    params.splitType,
+    params.blockNumber,
+    params.timestamp,
+  )
 
   let split = new Split(splitAddress)
 
   split.account = splitAddress
   split.controller = splitOwner
   split.distributorFee = BigInt.fromI32(
-    event.params.splitParams.distributionIncentive,
+    params.splitParams.distributionIncentive,
   )
   split.distributionsPaused = false
   split.newPotentialController = ZERO_ADDRESS
+  split.salt = params.salt
 
-  split.distributeDirection = distributeByPush ? 'push' : 'pull'
+  split.distributeDirection = params.distributeByPush ? 'push' : 'pull'
 
   split.creator = splitCreator
-  // split.salt = 'salt' in event.params ? event.params.salt.toHex() : null
 
-  createAndUpdateAccount(split.controller, blockNumber, timestamp)
-  createAndUpdateAccount(split.creator, blockNumber, timestamp)
+  createAndUpdateAccount(split.controller, params.blockNumber, params.timestamp)
+  createAndUpdateAccount(split.creator, params.blockNumber, params.timestamp)
 
-  saveSetSplitEvent(timestamp, txHash, logIdx, splitAddress, 'create')
+  saveSetSplitEvent(params.timestamp, txHash, logIdx, splitAddress, 'create')
 
-  for (let i = 0; i < splitParams.recipients.length; i++) {
-    let userId = splitParams.recipients[i].toHexString()
-    createAndUpdateAccount(userId, blockNumber, timestamp)
+  for (let i = 0; i < params.splitParams.recipients.length; i++) {
+    let userId = params.splitParams.recipients[i].toHexString()
+    createAndUpdateAccount(userId, params.blockNumber, params.timestamp)
 
     let recipientId = createJointId([splitAddress, userId, i.toString()])
     let recipient = new SplitRecipient(recipientId)
     recipient.split = splitAddress
     recipient.account = userId
     recipient.idx = BigInt.fromI32(i)
-    recipient.ownership = splitParams.allocations[i]
+    recipient.ownership = params.splitParams.allocations[i]
     recipient.save()
 
     saveSplitRecipientAddedEvent(
-      timestamp,
+      params.timestamp,
       txHash,
       logIdx,
       split.id,
       recipient.account,
       recipient.idx,
       recipient.ownership,
-      splitParams.totalAllocation,
+      params.splitParams.totalAllocation,
     )
   }
 
-  SplitWalletV2.create(event.params.split)
+  SplitWalletV2.create(params.splitAddress)
   split.save()
 }
