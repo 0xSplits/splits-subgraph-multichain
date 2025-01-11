@@ -1,20 +1,24 @@
 import {
-  SplitCreated,
-  SplitCreated1,
+  SplitCreated as SplitCreatedWithSalt,
+  SplitCreated as SplitCreatedWithoutSalt,
 } from '../generated/PullSplitFactoryV2o1/SplitFactoryV2o1'
 import { AccountType } from './helpers'
 import { _handleSplitCreated } from './split-factory-v2.mapping'
 
-export function handlePullSplitCreatedWithSalt(event: SplitCreated): void {
+export function handlePullSplitCreatedWithSalt(
+  event: SplitCreatedWithSalt,
+): void {
   handleSplitCreatedWithSalt(event, false)
 }
 
-export function handlePushSplitCreatedWithSalt(event: SplitCreated): void {
+export function handlePushSplitCreatedWithSalt(
+  event: SplitCreatedWithSalt,
+): void {
   handleSplitCreatedWithSalt(event, true)
 }
 
 function handleSplitCreatedWithSalt(
-  event: SplitCreated,
+  event: SplitCreatedWithSalt,
   distributeByPush: boolean,
 ): void {
   let splitAddress = event.params.split
@@ -44,16 +48,16 @@ function handleSplitCreatedWithSalt(
   })
 }
 
-export function handlePullSplitCreated(event: SplitCreated1): void {
+export function handlePullSplitCreated(event: SplitCreatedWithoutSalt): void {
   handleSplitCreated(event, false)
 }
 
-export function handlePushSplitCreated(event: SplitCreated1): void {
+export function handlePushSplitCreated(event: SplitCreatedWithoutSalt): void {
   handleSplitCreated(event, true)
 }
 
 function handleSplitCreated(
-  event: SplitCreated1,
+  event: SplitCreatedWithoutSalt,
   distributeByPush: boolean,
 ): void {
   let splitAddress = event.params.split
