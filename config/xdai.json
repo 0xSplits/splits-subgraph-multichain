@@ -22,5 +22,5 @@
   "pushSplitV2o1FactoryAddress": "'0xDc6259E13ec0621e6F19026b2e49D846525548Ed'",
   "pullSplitV2o1FactoryStartBlock": "37671726",
   "pushSplitV2o1FactoryStartBlock": "37671726",
-  "splits-v2-1": false
+  "splits-v2-1": true
 }

@@ -420,8 +420,8 @@ dataSources:
         - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address)
           handler: handlePullSplitCreated
         - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,bytes32)
-          handler: handlePullSplitCreated
-      file: ./src/split-factory-v2.mapping.ts
+          handler: handlePullSplitCreatedWithSalt
+      file: ./src/split-factory-v2-1.mapping.ts
   - kind: ethereum/contract
     name: PushSplitFactoryV2o1
     network: {{network}}
@@ -444,8 +444,8 @@ dataSources:
         - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address)
           handler: handlePushSplitCreated
         - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,bytes32)
-          handler: handlePushSplitCreated
-      file: ./src/split-factory-v2.mapping.ts
+          handler: handlePushSplitCreatedWithSalt
+      file: ./src/split-factory-v2-1.mapping.ts
   {{/splits-v2-1}}
 templates:
   - kind: ethereum/contract
