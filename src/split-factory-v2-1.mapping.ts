@@ -1,6 +1,6 @@
 import {
   SplitCreated as SplitCreatedWithSalt,
-  SplitCreated as SplitCreatedWithoutSalt,
+  SplitCreated1 as SplitCreatedWithoutSalt,
 } from '../generated/PullSplitFactoryV2o1/SplitFactoryV2o1'
 import { AccountType } from './helpers'
 import { _handleSplitCreated } from './split-factory-v2.mapping'
