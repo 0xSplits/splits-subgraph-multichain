@@ -586,7 +586,7 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
             pendingOutputToken = ''
             pendingOutputAmount = ZERO
           }
-        } else if (toAddress == swapperId && pendingInputToken !== '') {
+        } else if (toAddress == swapperId && pendingInputToken != '') {
           updateSwapBalanceData(
             swapBalanceData,
             pendingInputToken,
