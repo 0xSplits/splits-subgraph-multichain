@@ -667,13 +667,14 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
             amount.neg(),
           )
         } else {
-          updateSwapBalanceData(
-            swapBalanceData,
-            pendingInputToken,
-            ZERO_ADDRESS,
-            pendingInputAmount,
-            amount,
-          )
+          if (pendingInputToken != '')
+            updateSwapBalanceData(
+              swapBalanceData,
+              pendingInputToken,
+              ZERO_ADDRESS,
+              pendingInputAmount,
+              amount,
+            )
         }
       }
     }
