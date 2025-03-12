@@ -102,13 +102,25 @@ There is a migration script at scripts/migrations.ts. Before calling it you need
 
 `pnpm ts-node scripts/migrations.ts`
 
-### Old Subgraph/Pipeline Cleanup
+### Updating ENV and Server
+
+After running migrations, go ahead and update the secrets in:
+
+1. production/app
+2. beta/app
+3. dev/app
+
+Once that is done release the changes for the prod, master and test pipelines through codepipeline.
+
+### Old Subgraph/Pipeline/DB Cleanup
 
 Once we are fully switched over to a new subgraph and pipeline, we can delete the old one. This is important so we don't continue to pay for Subgraphs and Pipelines that are no longer in use. Pipelines have to be manually deleted in the goldsky UI. You should delete both pipelines (one in Splits project and one in Splits publicgood project). Be very careful deleting pipelines, be absolutely certain we are not actively using it anymore in production.
 
 Once an old pipeline has been deleted, you can delete the subgraphs that are pointing to it. If you have not deleted all pipelines associated with these subgraphs, the delete request will fail. There is a script you can run to delete all subgraphs on a specific version:
 
 `pnpm ts-node scripts/subgraph/deleteAll.ts --version=0.0.3`
+
+After deleting all the subgraphs, modify the RDS instance using aws-console to remove delete protection and delete the old cluster (You will have to individually delete the reader and writer instances before deleting the entire cluster).
 
 ### Goldsky Auth
 
