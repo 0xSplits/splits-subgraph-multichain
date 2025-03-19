@@ -128,7 +128,7 @@ In the Goldsky UI, make sure you are on the Splits project and go to the Setting
 
 If you are going to manually run goldsky commands, you can run `goldsky login` and then paste in the API key depending on which project you want to interact with. If you just use the scripts you don't need to do that.
 
-### Recovering Failed subgraphs
+### Recovering failed subgraphs
 
 The fastest way to recover a failed subgraph is to graft a new subgraph on top of the failed one. Follow the steps outlined below to perform grafting:
 
