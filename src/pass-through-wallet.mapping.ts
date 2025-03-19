@@ -547,7 +547,7 @@ function handleOwnerSwap(
               logIdx,
             )
           }
-        } else {
+        } else if (pendingInputToken != '') {
           // It was a swap with eth as the output. Need to assume the order of events
           // to guess the beneficiary.
           let beneficiary = swapperBeneficiaries[pendingSwapperBeneficiaryIndex]
