@@ -130,7 +130,7 @@ If you are going to manually run goldsky commands, you can run `goldsky login` a
 
 ### Recovering failed subgraphs
 
-The fastest way to recover a failed subgraph is to graft a new subgraph on top of the failed one. Follow the steps outlined below to perform grafting:
+The fastest way to recover a failed subgraph is to graft a new subgraph on top of the failed one. The idea here is to recover a failed subgraph and not to replace all the subgraphs. We should use the normal flow outlined above to replace all the subgraphs. Follow the steps outlined below to perform grafting:
 
 1. Update the `subgraph.template.yaml`, by adding the following after `description`
 
@@ -148,8 +148,21 @@ The fastest way to recover a failed subgraph is to graft a new subgraph on top o
    pnpm ts-node scripts/subgraph/deploy.ts --network=$NetworkName --version=$VersionNumber
    ```
 
-3. Update the pipeline config file for the environment you are deploying to.
-4. Run a DB script to update all the rows for the Chain that failed.
+3. Update the pipeline config file for the environment you are deploying to. Update the id with the new subgraph id and update the comment with the new version. For example when fixing a base subgraph your config will look like this:
+
+   ```json
+   {
+     "deployments": [
+       {
+         "id": "QmcQua3LAZ3ehNigy6MKjrWxW3TQbW8tft5NSfzmYHC3tq",
+         "_comment": "splits-base/2.5.1"
+       }
+     ],
+     "secretName": "SPLITS_SUBGRAPH_PROD_2_5_0"
+   }
+   ```
+
+4. Run a DB script to update all the rows for the Chain that failed. You can get the username and password for the splits database from the aws secrets manager.
 
    ```sql
    DO $$ DECLARE
