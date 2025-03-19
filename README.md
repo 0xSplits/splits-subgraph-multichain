@@ -132,7 +132,7 @@ If you are going to manually run goldsky commands, you can run `goldsky login` a
 
 The fastest way to recover a failed subgraph is to graft a new subgraph on top of the failed one. The idea here is to recover a failed subgraph and not to replace all the subgraphs. We should use the normal flow outlined above to replace all the subgraphs. Follow the steps outlined below to perform grafting:
 
-1. Update the `subgraph.template.yaml`, by adding the following after `description`
+1. Update the `subgraph.template.yaml`, by adding the following after `description`. If you are trying to recover more than one subgraph then you will have to update this separately for each chain.
 
    ```yaml
    features:
@@ -142,13 +142,13 @@ The fastest way to recover a failed subgraph is to graft a new subgraph on top o
      block: XXXX # block number to start grafting from, this should be a few blocks before the block that caused the failure.
    ```
 
-2. Deploy the new subgraph using the deploy script.
+2. Deploy the new subgraph(s) using the deploy script.
 
    ```bash
    pnpm ts-node scripts/subgraph/deploy.ts --network=$NetworkName --version=$VersionNumber
    ```
 
-3. Update the pipeline config file for the environment you are deploying to. Update the id with the new subgraph id and update the comment with the new version. For example when fixing a base subgraph your config will look like this:
+3. Update the pipeline config file for the environment you are deploying to. Update the id with the new subgraph id and update the comment with the new version. If you deployed multiple subgraphs in the previous step then add all of them to the config. For example when fixing a base subgraph your config will look like this:
 
    ```json
    {
@@ -162,7 +162,7 @@ The fastest way to recover a failed subgraph is to graft a new subgraph on top o
    }
    ```
 
-4. Run a DB script to update all the rows for the Chain that failed. You can get the username and password for the splits database from the aws secrets manager.
+4. Run a DB script to update all the rows for the Chain that failed. You can get the username and password for the splits database from the aws secrets manager. This will update the vid to 0 for all the rows associated with the chain. This marks all the data in the db as stale ensuring that the new pipeline replaces it with the data coming from the new subgraph. You will have to run this script once for each chain. Make sure to replace `$CHAIN_NAME` with the name of the chain.
 
    ```sql
    DO $$ DECLARE
