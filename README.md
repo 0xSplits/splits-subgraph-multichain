@@ -130,7 +130,7 @@ If you are going to manually run goldsky commands, you can run `goldsky login` a
 
 ### Recovering Failed subgraphs
 
-The fastes way to recover a failed subgraph is to graft a new subgraph on top of the failed one. Follow the steps outlined below to perform grafting:
+The fastest way to recover a failed subgraph is to graft a new subgraph on top of the failed one. Follow the steps outlined below to perform grafting:
 
 1. Update the `subgraph.template.yaml`, by adding the following after `description`
 
@@ -138,8 +138,8 @@ The fastes way to recover a failed subgraph is to graft a new subgraph on top of
    features:
      - grafting # feature name
    graft:
-   base: XXXX # failed subgraph id
-   block: XXXX # block number to start grafting from, this should be a few blocks before the block that caused the failure.
+     base: XXXX # failed subgraph id
+     block: XXXX # block number to start grafting from, this should be a few blocks before the block that caused the failure.
    ```
 
 2. Deploy the new subgraph using the deploy script.
