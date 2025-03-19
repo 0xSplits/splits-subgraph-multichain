@@ -132,7 +132,8 @@ If you are going to manually run goldsky commands, you can run `goldsky login` a
 
 The fastes way to recover a failed subgraph is to graft a new subgraph on top of the failed one. Follow the steps outlined below to perform grafting:
 
-1. Update the `subgraph.template.yaml`, by adding the following after `description`:
+1. Update the `subgraph.template.yaml`, by adding the following after `description`
+
    ```yaml
    features:
      - grafting # feature name
@@ -140,9 +141,16 @@ The fastes way to recover a failed subgraph is to graft a new subgraph on top of
    base: XXXX # failed subgraph id
    block: XXXX # block number to start grafting from, this should be a few blocks before the block that caused the failure.
    ```
+
 2. Deploy the new subgraph using the deploy script.
+
+   ```bash
+   pnpm ts-node scripts/subgraph/deploy.ts --network=$NetworkName --version=$VersionNumber
+   ```
+
 3. Update the pipeline config file for the environment you are deploying to.
 4. Run a DB script to update all the rows for the Chain that failed.
+
    ```sql
    DO $$ DECLARE
        table_info RECORD;BEGIN
@@ -154,4 +162,9 @@ The fastes way to recover a failed subgraph is to graft a new subgraph on top of
            'UPDATE %I SET vid = 0 WHERE _gs_chain = %L', table_info.table_name, $CHAIN_NAME    );END    LOOP;
    END$$;
    ```
+
 5. Deploy the new pipeline.
+
+   ```bash
+   pnpm ts-node scripts/pipeline/deploy.ts --version=XXX --env=prod --project=(splits | publicgoods)
+   ```
