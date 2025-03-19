@@ -127,3 +127,57 @@ After deleting all the subgraphs, modify the RDS instance using aws-console to r
 In the Goldsky UI, make sure you are on the Splits project and go to the Settings tab. Create a new API key and save it in `.env` in this repo (you cannot access that key again from the UI). Then switch to the splits-publicgoods project in the Goldsky UI. Do the same thing, go to Settings and create a new API key. Also save that key in `.env` (the names matter, use the names in `.env.sample`).
 
 If you are going to manually run goldsky commands, you can run `goldsky login` and then paste in the API key depending on which project you want to interact with. If you just use the scripts you don't need to do that.
+
+### Recovering failed subgraphs
+
+The fastest way to recover a failed subgraph is to graft a new subgraph on top of the failed one. The idea here is to recover a failed subgraph and not to replace all the subgraphs. We should use the normal flow outlined above to replace all the subgraphs. Follow the steps outlined below to perform grafting:
+
+1. Update the `subgraph.template.yaml`, by adding the following after `description`. If you are trying to recover more than one subgraph then you will have to update this separately for each chain.
+
+   ```yaml
+   features:
+     - grafting # feature name
+   graft:
+     base: XXXX # failed subgraph id
+     block: XXXX # block number to start grafting from, this should be a few blocks before the block that caused the failure.
+   ```
+
+2. Deploy the new subgraph(s) using the deploy script.
+
+   ```bash
+   pnpm ts-node scripts/subgraph/deploy.ts --network=$NetworkName --version=$VersionNumber
+   ```
+
+3. Update the pipeline config file for the environment you are deploying to. Update the id with the new subgraph id and update the comment with the new version. If you deployed multiple subgraphs in the previous step then add all of them to the config. For example when fixing a base subgraph your config will look like this:
+
+   ```json
+   {
+     "deployments": [
+       {
+         "id": "QmcQua3LAZ3ehNigy6MKjrWxW3TQbW8tft5NSfzmYHC3tq",
+         "_comment": "splits-base/2.5.1"
+       }
+     ],
+     "secretName": "SPLITS_SUBGRAPH_PROD_2_5_0"
+   }
+   ```
+
+4. Run a DB script to update all the rows for the Chain that failed. You can get the username and password for the splits database from the aws secrets manager. This will update the vid to 0 for all the rows associated with the chain. This marks all the data in the db as stale ensuring that the new pipeline replaces it with the data coming from the new subgraph. You will have to run this script once for each chain. Make sure to replace `$CHAIN_NAME` with the name of the chain.
+
+   ```sql
+   DO $$ DECLARE
+       table_info RECORD;BEGIN
+       FOR table_info IN    SELECT DISTINCT
+           c.table_name    FROM information_schema.columns c
+           JOIN information_schema.columns c2 ON c.table_name = c2.table_name        AND c2.column_name = '_gs_chain'
+       WHERE        c.column_name = 'vid'
+           AND c.table_schema = 'public' LOOP    EXECUTE format(
+           'UPDATE %I SET vid = 0 WHERE _gs_chain = %L', table_info.table_name, $CHAIN_NAME    );END    LOOP;
+   END$$;
+   ```
+
+5. Deploy the new pipeline.
+
+   ```bash
+   pnpm ts-node scripts/pipeline/deploy.ts --version=XXX --env=prod --project=(splits | publicgoods)
+   ```
