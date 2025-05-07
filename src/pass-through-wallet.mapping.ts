@@ -376,6 +376,7 @@ function handleOwnerSwap(
 
     for (let logIndex: i32 = 0; logIndex < receiptLogs.length; logIndex++) {
       let receiptLog = receiptLogs[logIndex]
+      if (receiptLog.topics.length == 0) continue
       let topic0 = receiptLog.topics[0].toHexString()
 
       if (topic0 == TRANSFER_EVENT_TOPIC) {
