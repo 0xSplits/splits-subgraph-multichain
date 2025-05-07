@@ -10,7 +10,7 @@ WHERE
   c.column_name = 'vid'
   AND c.table_schema = 'public' LOOP EXECUTE format(
     'UPDATE %I SET vid = 0 WHERE _gs_chain = %L',
-    table_info.table_name, "<insert network name>"
+    table_info.table_name, '<insert network name>'
   );
 END LOOP;
 END$$;
