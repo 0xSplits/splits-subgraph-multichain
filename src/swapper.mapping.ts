@@ -551,6 +551,9 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
 
     for (let logsIndex: i32 = 0; logsIndex < receiptLogs.length; logsIndex++) {
       let receiptLog = receiptLogs[logsIndex]
+
+      if (receiptLog.topics.length == 0) continue
+
       let topic0 = receiptLog.topics[0].toHexString()
 
       if (topic0 == TRANSFER_EVENT_TOPIC) {
