@@ -67,7 +67,7 @@ It can take a while (20+ minutes) for the cluster to go fully live, so feel free
 
 We need to create a new user in the DB with read only access. Once the DB instances are created (can take several minutes) follow these steps:
 
-- Use the following command to connect to the database: `psql -h [host] -U [username] -d [database_name]`. Enter the master user's password when prompted.
+- Use the following command to connect to the database: `psql -h [host] -U [username] -d [database_name]` (need to use the writer endpoint in RDS for the host). Enter the master user's password when prompted.
 - Grab the credentials for the api user from your `.env` file (should be in the SUBGRAPH_DATABASE_URL). NOTE: You may need to uri decode the password before using it directly in a sql command. Can open a new tab in your terminal, start `node`, and run `decodeURIComponent(password)`. It's possible that function doesn't change the password at all, depends on the characters in it.
 - Run: `CREATE ROLE api WITH LOGIN PASSWORD '[password]';`
 - Run: `GRANT CONNECT ON DATABASE splits TO api;`
@@ -75,7 +75,7 @@ We need to create a new user in the DB with read only access. Once the DB instan
 - Run: `GRANT SELECT ON ALL TABLES IN SCHEMA public TO api;`
 - Run: `ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO api;`
 
-Connect to the database using the new user you created. Ensure you can run read operations.
+Connect to the database using the new user you created (need to use the reader endpoint). Ensure you can run read operations.
 
 ### Pipeline Setup Instructions
 
@@ -175,6 +175,8 @@ The fastest way to recover a failed subgraph is to graft a new subgraph on top o
            'UPDATE %I SET vid = 0 WHERE _gs_chain = %L', table_info.table_name, $CHAIN_NAME    );END    LOOP;
    END$$;
    ```
+
+You can run it with (MAKE SURE TO UPDATE THE CHAIN NAME in `vid_update.sql`): `pnpm ts-node scripts/sql/vid_update.ts`
 
 5. Deploy the new pipeline.
 
