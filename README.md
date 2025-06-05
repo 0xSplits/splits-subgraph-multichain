@@ -83,7 +83,7 @@ Connect to the database using the new user you created (need to use the reader e
 
 `pnpm ts-node scripts/pipeline/createSecrets.ts --version=0.0.5 --env=prod`
 
-This will add the new secret to goldsky, and update the config files for the given environemnt.
+This will add the new secret to goldsky, and update the config files for the given environment.
 
 - Make sure a new version of each subgraph has been deployed for each network (if changes were made). Gather the deployment ID for each new version (the ID changes with each version that gets deployed).
 - In the pipeline config file, update the deployment ID's. TODO: automate creation of config file
