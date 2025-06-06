@@ -706,6 +706,8 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
       let outputToken = outputTokens[outputTokensIndex]
       let outputAmount = swapData.outputs.get(outputToken)
 
+      saveToken(outputToken)
+
       updateSwapBalance(
         swapperId,
         swapper.beneficiary,
