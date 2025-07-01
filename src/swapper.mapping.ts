@@ -508,7 +508,10 @@ function updateSwapBalanceData(
   let swapData = swapBalanceData.get(inputToken)
   swapData.inputAmount += inputAmount
 
-  let currentOutputAmount = swapData.outputs.get(outputToken)
+  let currentOutputAmount = ZERO
+  if (swapData.outputs.has(outputToken)) {
+    currentOutputAmount = swapData.outputs.get(outputToken)
+  }
   swapData.outputs.set(outputToken, currentOutputAmount + outputAmount)
 }
 
@@ -702,6 +705,8 @@ function handleOwnerSwap(swapper: Swapper, event: ExecCalls): void {
     ) {
       let outputToken = outputTokens[outputTokensIndex]
       let outputAmount = swapData.outputs.get(outputToken)
+
+      saveToken(outputToken)
 
       updateSwapBalance(
         swapperId,
