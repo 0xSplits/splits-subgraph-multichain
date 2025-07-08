@@ -21,7 +21,6 @@
     "subgraph:prepare:base": "mustache config/base.json schema.template.graphql > schema.graphql && mustache config/base.json subgraph.template.yaml > subgraph.yaml && cp src/polygon.mapping.ts src/mapping.ts && cp abis/polygon.SplitMain.json abis/SplitMain.json && graph codegen",
     "subgraph:prepare:base-sepolia": "mustache config/base-sepolia.json schema.template.graphql > schema.graphql && mustache config/base-sepolia.json subgraph.template.yaml > subgraph.yaml && cp src/polygon.mapping.ts src/mapping.ts && cp abis/polygon.SplitMain.json abis/SplitMain.json && graph codegen",
     "subgraph:prepare:blast": "mustache config/blast.json schema.template.graphql > schema.graphql && mustache config/blast.json subgraph.template.yaml > subgraph.yaml && cp src/polygon.mapping.ts src/mapping.ts && cp abis/polygon.SplitMain.json abis/SplitMain.json && graph codegen",
-
     "pipeline:prepare:prod": "mustache src/pipelines/config/prod.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-prod-first.yaml && mustache src/pipelines/config/prod.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-prod-second.yaml",
     "pipeline:prepare:publicgoods-prod": "mustache src/pipelines/config/publicgoods-prod.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-publicgoods-prod-first.yaml && mustache src/pipelines/config/publicgoods-prod.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-publicgoods-prod-second.yaml",
     "pipeline:prepare:beta": "mustache src/pipelines/config/beta.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-beta-first.yaml && mustache src/pipelines/config/beta.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-beta-second.yaml",
@@ -40,5 +39,6 @@
     "mustache": "^4.2.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.3.3"
-  }
+  },
+  "packageManager": "pnpm@10.9.0+sha512.0486e394640d3c1fb3c9d43d49cf92879ff74f8516959c235308f5a8f62e2e19528a65cdc2a3058f587cde71eba3d5b56327c8c33a97e4c4051ca48a10ca2d5f"
 }
