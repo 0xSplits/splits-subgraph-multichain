@@ -5,12 +5,20 @@ import {
 import { AccountType } from './helpers'
 import { _handleSplitCreated } from './split-factory-v2.mapping'
 
+/**
+ * @dev This function is used to handle the event when a split is created with a salt.
+ * @param event The event object.
+ */
 export function handlePullSplitCreatedWithSalt(
   event: SplitCreatedWithSalt,
 ): void {
   handleSplitCreatedWithSalt(event, false)
 }
 
+/**
+ * @dev This function is used to handle the event when a split is created with a salt.
+ * @param event The event object.
+ */
 export function handlePushSplitCreatedWithSalt(
   event: SplitCreatedWithSalt,
 ): void {
@@ -48,12 +56,22 @@ function handleSplitCreatedWithSalt(
   })
 }
 
+/**
+ * @dev This function is used to handle the event when a split is created with a nonce.
+ * @dev nonce is the number of times the exact split has been created.
+ * @param event The event object.
+ */
 export function handlePullSplitCreatedWithNonce(
   event: SplitCreatedWithNonce,
 ): void {
   handleSplitCreated(event, false)
 }
 
+/**
+ * @dev This function is used to handle the event when a split is created with a nonce.
+ * @dev nonce is the number of times the exact split has been created.
+ * @param event The event object.
+ */
 export function handlePushSplitCreatedWithNonce(
   event: SplitCreatedWithNonce,
 ): void {

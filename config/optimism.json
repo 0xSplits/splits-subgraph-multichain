@@ -31,7 +31,12 @@
   "splits-v2": true,
   "pullSplitV2o1FactoryAddress": "'0x5cbA88D55Cec83caD5A105Ad40C8c9aF20bE21d1'",
   "pushSplitV2o1FactoryAddress": "'0xDc6259E13ec0621e6F19026b2e49D846525548Ed'",
-  "pullSplitV2o1FactoryStartBlock": "138165376",
-  "pushSplitV2o1FactoryStartBlock": "138165376",
-  "splits-v2-1": true
+  "pullSplitV2o1FactoryStartBlock": "129676643",
+  "pushSplitV2o1FactoryStartBlock": "129676643",
+  "splits-v2-1": true,
+  "pullSplitV2o2FactoryAddress": "'0x6B9118074aB15142d7524E8c4ea8f62A3Bdb98f1'",
+  "pushSplitV2o2FactoryAddress": "'0x8E8eB0cC6AE34A38B67D5Cf91ACa38f60bc3Ecf4'",
+  "pullSplitV2o2FactoryStartBlock": "138165376",
+  "pushSplitV2o2FactoryStartBlock": "138165376",
+  "splits-v2-2": true
 }
