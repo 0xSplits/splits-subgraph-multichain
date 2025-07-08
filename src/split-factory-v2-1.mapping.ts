@@ -48,15 +48,11 @@ function handleSplitCreatedWithSalt(
   })
 }
 
-export function handlePullSplitCreatedWithNonce(
-  event: SplitCreatedWithoutSalt,
-): void {
+export function handlePullSplitCreated(event: SplitCreatedWithoutSalt): void {
   handleSplitCreated(event, false)
 }
 
-export function handlePushSplitCreatedWithNonce(
-  event: SplitCreatedWithoutSalt,
-): void {
+export function handlePushSplitCreated(event: SplitCreatedWithoutSalt): void {
   handleSplitCreated(event, true)
 }
 
