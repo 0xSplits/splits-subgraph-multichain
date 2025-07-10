@@ -13,6 +13,14 @@
       "_comment": "splits-bsc/2.6.0"
     },
     {
+      "id": "QmS7qP1bYiUrqxHNfiGE9nXhkaXXfg7UtXktDawey5G4MF",
+      "_comment": "splits-blast/2.6.0"
+    },
+    {
+      "id": "Qma5HWhVTy85JBPysR3Jgh9LaYn5kQGaXQRqAvJ99zRtgg",
+      "_comment": "splits-sepolia/2.6.0"
+    },
+    {
       "id": "QmbPnheNUWhVXcUUYGLqS7v2q6SYuZdXoPKZQCcW8PG3MD",
       "_comment": "splits-holesky/2.6.0"
     },
@@ -23,14 +31,6 @@
     {
       "id": "QmS6uRCqZBdLJGJJPFuYauToiwNTYqXPvWQcuRjK9uMEgG",
       "_comment": "splits-base-sepolia/2.6.0"
-    },
-    {
-      "id": "Qma5HWhVTy85JBPysR3Jgh9LaYn5kQGaXQRqAvJ99zRtgg",
-      "_comment": "splits-sepolia/2.6.0"
-    },
-    {
-      "id": "QmS7qP1bYiUrqxHNfiGE9nXhkaXXfg7UtXktDawey5G4MF",
-      "_comment": "splits-blast/2.6.0"
     },
     {
       "id": "QmcSh1fGDcVWC1H5AqmMTwmHTQJGcBzxhLi8oTC4xRYWsN",

@@ -24,7 +24,8 @@
     "pipeline:prepare:prod": "mustache src/pipelines/config/prod.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-prod-first.yaml && mustache src/pipelines/config/prod.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-prod-second.yaml",
     "pipeline:prepare:publicgoods-prod": "mustache src/pipelines/config/publicgoods-prod.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-publicgoods-prod-first.yaml && mustache src/pipelines/config/publicgoods-prod.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-publicgoods-prod-second.yaml",
     "pipeline:prepare:beta": "mustache src/pipelines/config/beta.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-beta-first.yaml && mustache src/pipelines/config/beta.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-beta-second.yaml",
-    "pipeline:prepare:publicgoods-beta": "mustache src/pipelines/config/publicgoods-beta.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-publicgoods-beta-first.yaml && mustache src/pipelines/config/publicgoods-beta.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-publicgoods-beta-second.yaml"
+    "pipeline:prepare:publicgoods-beta": "mustache src/pipelines/config/publicgoods-beta.json src/pipelines/pipeline.first.template.yaml > src/pipelines/pipeline-publicgoods-beta-first.yaml && mustache src/pipelines/config/publicgoods-beta.json src/pipelines/pipeline.second.template.yaml > src/pipelines/pipeline-publicgoods-beta-second.yaml",
+    "config:generate": "ts-node scripts/pipeline/createConfig.ts"
   },
   "dependencies": {
     "@graphprotocol/graph-cli": "^0.65.0",
