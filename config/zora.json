@@ -22,5 +22,10 @@
   "pushSplitV2o1FactoryAddress": "'0xDc6259E13ec0621e6F19026b2e49D846525548Ed'",
   "pullSplitV2o1FactoryStartBlock": "24130166",
   "pushSplitV2o1FactoryStartBlock": "24130166",
-  "splits-v2-1": true
+  "splits-v2-1": true,
+  "pullSplitV2o2FactoryAddress": "'0x6B9118074aB15142d7524E8c4ea8f62A3Bdb98f1'",
+  "pushSplitV2o2FactoryAddress": "'0x8E8eB0cC6AE34A38B67D5Cf91ACa38f60bc3Ecf4'",
+  "pullSplitV2o2FactoryStartBlock": "32618553",
+  "pushSplitV2o2FactoryStartBlock": "32618553",
+  "splits-v2-2": true
 }

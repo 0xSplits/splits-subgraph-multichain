@@ -85,8 +85,15 @@ Connect to the database using the new user you created (need to use the reader e
 
 This will add the new secret to goldsky, and update the config files for the given environment.
 
-- Make sure a new version of each subgraph has been deployed for each network (if changes were made). Gather the deployment ID for each new version (the ID changes with each version that gets deployed).
-- In the pipeline config file, update the deployment ID's. TODO: automate creation of config file
+- Make sure a new version of each subgraph has been deployed for each network (if changes were made).
+- Generate updated pipeline config files with the new deployment IDs using the automated script:
+
+`pnpm run config:generate 2.6.0 prod`
+
+This will automatically fetch deployment IDs from goldsky and update both `prod.json` and `publicgoods-prod.json` config files. For beta environment, use:
+
+`pnpm run config:generate 2.6.0 beta`
+
 - If there are new entities from your subgraph updates, you'll need to add those in `pipeline.second.template.yaml` (in both the sources and sinks section). If any entities were removed, you should remove those (it shouldn't break if you forget to remove them, just nice to keep things clean).
 - To create new pipelines, use the deploy script and pass in the version and environment (prod or beta):
 

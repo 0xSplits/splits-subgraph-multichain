@@ -447,6 +447,56 @@ dataSources:
           handler: handlePushSplitCreatedWithSalt
       file: ./src/split-factory-v2-1.mapping.ts
   {{/splits-v2-1}}
+  {{#splits-v2-2}}
+  - kind: ethereum/contract
+    name: PullSplitFactoryV2o2
+    network: {{network}}
+    source:
+      address: {{{pullSplitV2o2FactoryAddress}}}
+      abi: SplitFactoryV2o2
+      startBlock: {{pullSplitV2o2FactoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Split
+      abis:
+        - name: SplitFactoryV2o2
+          file: ./abis/SplitFactoryV2.2.json
+        - name: PullSplit
+          file: ./abis/PullSplit.json
+      eventHandlers:
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,uint256)
+          handler: handlePullSplitCreatedWithNonce
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,bytes32)
+          handler: handlePullSplitCreatedWithSalt
+      file: ./src/split-factory-v2-2.mapping.ts
+  - kind: ethereum/contract
+    name: PushSplitFactoryV2o2
+    network: {{network}}
+    source:
+      address: {{{pushSplitV2o2FactoryAddress}}}
+      abi: SplitFactoryV2o2
+      startBlock: {{pushSplitV2o2FactoryStartBlock}}
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Split
+      abis:
+        - name: SplitFactoryV2o2
+          file: ./abis/SplitFactoryV2.2.json
+        - name: PushSplit
+          file: ./abis/PushSplit.json
+      eventHandlers:
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,uint256)
+          handler: handlePushSplitCreatedWithNonce
+        - event: SplitCreated(indexed address,(address[],uint256[],uint256,uint16),address,address,bytes32)
+          handler: handlePushSplitCreatedWithSalt
+      file: ./src/split-factory-v2-2.mapping.ts
+  {{/splits-v2-2}}
 templates:
   - kind: ethereum/contract
     name: VestingModule
