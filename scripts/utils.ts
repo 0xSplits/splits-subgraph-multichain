@@ -9,7 +9,6 @@ export const PUBLICGOODS_CHAINS = [
   'arbitrum',
   'xdai',
   'bsc',
-  'blast',
 
   // Testnets
   'sepolia',
