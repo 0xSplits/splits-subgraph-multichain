@@ -110,6 +110,12 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
   let splitId = call.outputs.split.toHexString()
   let blockNumber = call.block.number.toI32()
   let timestamp = call.block.timestamp
+  let txHash = call.transaction.hash.toHexString()
+
+  let setSplitEvent = _getSetSplitEvent(txHash, splitId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!setSplitEvent) return
+  let logIdx = setSplitEvent.logIndex
 
   let controllerId = call.inputs.controller.toHexString()
   createAccount(controllerId, AccountType.user, blockNumber, timestamp)
@@ -126,11 +132,6 @@ export function handleCreateSplitCall(call: CreateSplitCall): void {
 
   let accounts = call.inputs.accounts
   let percentAllocations = call.inputs.percentAllocations
-
-  let txHash = call.transaction.hash.toHexString()
-
-  let setSplitEvent = _getSetSplitEvent(txHash, splitId) as AccountEvent
-  let logIdx = setSplitEvent.logIndex
 
   for (let i: i32 = 0; i < accounts.length; i++) {
     let accountId = accounts[i].toHexString()
@@ -219,11 +220,9 @@ export function handleDistributeERC20Call(call: DistributeERC20Call): void {
     timestamp,
   )
 
-  let distributionEvent = _getDistributionEvent(
-    txHash,
-    splitId,
-    tokenId,
-  ) as AccountEvent
+  let distributionEvent = _getDistributionEvent(txHash, splitId, tokenId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!distributionEvent) return
   let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
@@ -257,11 +256,9 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
     timestamp,
   )
 
-  let distributionEvent = _getDistributionEvent(
-    txHash,
-    splitId,
-    tokenId,
-  ) as AccountEvent
+  let distributionEvent = _getDistributionEvent(txHash, splitId, tokenId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!distributionEvent) return
   let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
@@ -277,16 +274,22 @@ export function handleDistributeETHCall(call: DistributeETHCall): void {
   )
 }
 
+// Event handlers fire before call handlers, so the matching event normally
+// exists by the time a call handler runs. It is missing when the call itself
+// succeeded but a parent call reverted (e.g. a caught multicall revert): the
+// call's state and events are rolled back, but graph-node still triggers the
+// call handler because only the parent's trace is marked as errored.
 function _getDistributionEvent(
   txHash: string,
   splitId: string,
   tokenId: string,
 ): AccountEvent | null {
+  let tx = Transaction.load(txHash)
+  if (!tx) return null
+  let distEvents = tx.distributionEvents
+  if (!distEvents) return null
+
   let accountId = getAccountIdForSplitEvents(splitId)
-  // must exist (event handlers fire before call handlers)
-  let tx = Transaction.load(txHash) as Transaction
-  // must exist (event handlers fire before call handlers)
-  let distEvents = tx.distributionEvents as Array<string>
   for (let i = 0; i < distEvents.length; i++) {
     let distEvent = AccountEvent.load(distEvents[i]) as AccountEvent
     // take the earliest event that exists matching the split & token
@@ -314,10 +317,10 @@ function _getSetSplitEvent(
   txHash: string,
   splitId: string,
 ): AccountEvent | null {
-  // must exist (event handlers fire before call handlers)
-  let tx = Transaction.load(txHash) as Transaction
-  // must exist (event handlers fire before call handlers)
-  let setSplitEvents = tx.setSplitEvents as Array<string>
+  let tx = Transaction.load(txHash)
+  if (!tx) return null
+  let setSplitEvents = tx.setSplitEvents
+  if (!setSplitEvents) return null
 
   for (let i = 0; i < setSplitEvents.length; i++) {
     let setEvent = AccountEvent.load(setSplitEvents[i]) as AccountEvent
@@ -336,8 +339,10 @@ function _getWithdrawEvent(
   txHash: string,
   accountId: string,
 ): AccountEvent | null {
-  let tx = Transaction.load(txHash) as Transaction
-  let withdrawEvents = tx.withdrawEvents as Array<string>
+  let tx = Transaction.load(txHash)
+  if (!tx) return null
+  let withdrawEvents = tx.withdrawEvents
+  if (!withdrawEvents) return null
 
   for (let i = 0; i < withdrawEvents.length; i++) {
     let withdrawEvent = AccountEvent.load(withdrawEvents[i]) as AccountEvent
@@ -354,8 +359,10 @@ function _getTokenWithdrawalEvent(
   accountId: string,
   tokenId: string,
 ): AccountEvent | null {
-  let tx = Transaction.load(txHash) as Transaction
-  let withdrawEvents = tx.withdrawEvents as Array<string>
+  let tx = Transaction.load(txHash)
+  if (!tx) return null
+  let withdrawEvents = tx.withdrawEvents
+  if (!withdrawEvents) return null
 
   for (let i = 0; i < withdrawEvents.length; i++) {
     let withdrawEvent = AccountEvent.load(withdrawEvents[i]) as AccountEvent
@@ -466,11 +473,9 @@ export function handleUpdateAndDistributeETHCall(
     distributorFee,
   )
 
-  let distributionEvent = _getDistributionEvent(
-    txHash,
-    splitId,
-    tokenId,
-  ) as AccountEvent
+  let distributionEvent = _getDistributionEvent(txHash, splitId, tokenId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!distributionEvent) return
   let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
@@ -518,11 +523,9 @@ export function handleUpdateAndDistributeERC20Call(
     distributorFee,
   )
 
-  let distributionEvent = _getDistributionEvent(
-    txHash,
-    splitId,
-    tokenId,
-  ) as AccountEvent
+  let distributionEvent = _getDistributionEvent(txHash, splitId, tokenId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!distributionEvent) return
   let amount = getBigIntFromAccountEventData(distributionEvent, 'amount')
   let logIdx = distributionEvent.logIndex
   distributeSplit(
@@ -593,7 +596,9 @@ export function handleWithdrawCall(call: WithdrawCall): void {
     timestamp,
   )
 
-  let withdrawEvent = _getWithdrawEvent(txHash, accountId) as AccountEvent
+  let withdrawEvent = _getWithdrawEvent(txHash, accountId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!withdrawEvent) return
 
   if (withdrawEth != ZERO) {
     let tokenWithdrawalEventId = createJointId([
@@ -664,6 +669,11 @@ function _updateSplit(
   percentAllocations: BigInt[],
   distributorFee: BigInt,
 ): void {
+  let setSplitEvent = _getSetSplitEvent(txHash, splitId)
+  // no event: the call was rolled back by a reverted parent call
+  if (!setSplitEvent) return
+  let logIdx = setSplitEvent.logIndex
+
   updateAccount(splitId, blockNumber, timestamp)
 
   let split = getSplit(splitId)
@@ -672,9 +682,6 @@ function _updateSplit(
 
   let oldRecipients = split.recipients.load()
   let oldRecipientIds = oldRecipients.map<string>((recipient) => recipient.id)
-
-  let setSplitEvent = _getSetSplitEvent(txHash, splitId) as AccountEvent
-  let logIdx = setSplitEvent.logIndex
 
   let eventsAccountId = getAccountIdForSplitEvents(splitId)
   let shouldSaveRecipientEvents = eventsAccountId == splitId
