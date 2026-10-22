@@ -9,14 +9,10 @@ export const PUBLICGOODS_CHAINS = [
   'arbitrum',
   'xdai',
   'bsc',
-  'blast',
 
   // Testnets
   'sepolia',
-  'holesky',
-  'optimism-sepolia',
   'base-sepolia',
-  'zora-sepolia',
 ]
 
 export const getGoldskyAuthToken = (chain: string) => {

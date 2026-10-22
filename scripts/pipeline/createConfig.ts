@@ -46,9 +46,8 @@
  *
  *   - prod:
  *     - Main: splits-base, split-zora, splits-mainnet, splits-polygon, splits-optimism
- *     - Publicgoods: splits-arbitrum, splits-xdai, splits-bsc, splits-holesky,
- *                    splits-optimism-sepolia, splits-base-sepolia, splits-sepolia,
- *                    splits-blast, splits-zora-sepolia
+ *     - Publicgoods: splits-arbitrum, splits-xdai, splits-bsc, splits-sepolia,
+ *                    splits-base-sepolia
  *   - beta: Same subgraphs as prod but generates beta.json and publicgoods-beta.json
  */
 
