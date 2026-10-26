@@ -289,7 +289,6 @@ function _getDistributionEvent(
   let distEvents = tx.distributionEvents
   if (!distEvents) return null
 
-  let accountId = getAccountIdForSplitEvents(splitId)
   for (let i = 0; i < distEvents.length; i++) {
     let distEvent = AccountEvent.load(distEvents[i]) as AccountEvent
     // take the earliest event that exists matching the split & token
@@ -302,8 +301,11 @@ function _getDistributionEvent(
     }
     let token = data.getString('token')
 
+    // match on upstreamAccount (always the split) rather than account, which
+    // falls back to the split instead of its liquid split when the split was
+    // created in the same tx (see saveDistributeEvent)
     if (
-      distEvent.account == accountId &&
+      distEvent.upstreamAccount == splitId &&
       token &&
       token.toString() == tokenId
     ) {

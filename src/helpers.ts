@@ -360,8 +360,12 @@ export function saveDistributeEvent(
   let distEvents = tx.distributionEvents
   if (!distEvents) distEvents = new Array<string>()
 
-  // Handle regular split vs liquid split
-  let accountId = getAccountIdForSplitEvents(splitId)
+  // Handle regular split vs liquid split. On mainnet the split is created by a
+  // call handler, and call handlers run after event handlers in the same tx, so
+  // a split created and distributed in one tx doesn't exist yet. Save the event
+  // on the split itself in that case.
+  let accountId = splitId
+  if (Split.load(splitId)) accountId = getAccountIdForSplitEvents(splitId)
 
   let distEventId = createJointId([
     DISTRIBUTION_EVENT_PREFIX,
